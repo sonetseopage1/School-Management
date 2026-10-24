@@ -1,0 +1,659 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Little Stars Academy | School Management Portal</title>
+  <meta name="description" content="A modern, child-friendly school with smart learning, attendance, results and parent communication.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Nunito', 'Hind Siliguri', 'sans-serif']
+          },
+          colors: {
+            brand: '#4667F5',
+            sunshine: '#FFD75E',
+            mint: '#DDF7E9',
+            coral: '#FF8276',
+            ink: '#202D50'
+          },
+          boxShadow: {
+            soft: '0 12px 40px rgba(48, 68, 120, 0.08)'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Nunito', 'Hind Siliguri', sans-serif; }
+    .bn { font-family: 'Hind Siliguri', sans-serif; }
+    .blob { border-radius: 43% 57% 62% 38% / 44% 39% 61% 56%; }
+    .dots {
+      background-image: radial-gradient(#b7c6ff 1.5px, transparent 1.5px);
+      background-size: 18px 18px;
+    }
+    .animal-card { transition: transform .25s ease, box-shadow .25s ease; }
+    .animal-card:hover { transform: translateY(-6px) rotate(-1deg); }
+    .faq-answer[hidden] { display: none; }
+  </style>
+</head>
+
+<body class="bg-[#FFFEFA] text-ink">
+
+  <!-- Announcement bar -->
+  <div class="bg-ink px-4 py-2.5 text-center text-sm text-white">
+    <span class="mr-2">📢</span>
+    <span data-en="Admission Open for 2027 Session!" data-bn="২০২৭ শিক্ষাবর্ষে ভর্তি চলছে!">
+      ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে!
+    </span>
+    <a href="#admission" class="ml-2 font-extrabold text-sunshine underline underline-offset-4">
+      <span data-en="Apply Now →" data-bn="আবেদন করুন →">আবেদন করুন →</span>
+    </a>
+  </div>
+
+  <!-- Navigation -->
+  <header class="sticky top-0 z-50 border-b border-slate-100 bg-white/95 backdrop-blur-xl">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 lg:px-8">
+
+      <a href="#" class="flex shrink-0 items-center gap-3">
+        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand text-3xl shadow-lg shadow-blue-200">
+          🎒
+        </div>
+        <div>
+          <div class="text-xl font-black tracking-tight text-ink">Little Stars<span class="text-brand">.</span></div>
+          <div class="text-[10px] font-extrabold uppercase tracking-[.2em] text-slate-400">Academy & School</div>
+        </div>
+      </a>
+
+      <div id="navMenu" class="hidden items-center gap-7 lg:flex">
+        <a href="#home" class="text-sm font-bold hover:text-brand" data-en="Home" data-bn="হোম">হোম</a>
+        <a href="#about" class="text-sm font-bold hover:text-brand" data-en="About Us" data-bn="আমাদের সম্পর্কে">আমাদের সম্পর্কে</a>
+        <a href="#teachers" class="text-sm font-bold hover:text-brand" data-en="Teachers" data-bn="শিক্ষকমণ্ডলী">শিক্ষকমণ্ডলী</a>
+        <a href="#facilities" class="text-sm font-bold hover:text-brand" data-en="Facilities" data-bn="সুবিধাসমূহ">সুবিধাসমূহ</a>
+        <a href="#gallery" class="text-sm font-bold hover:text-brand" data-en="Gallery" data-bn="গ্যালারি">গ্যালারি</a>
+        <a href="#contact" class="text-sm font-bold hover:text-brand" data-en="Contact" data-bn="যোগাযোগ">যোগাযোগ</a>
+      </div>
+
+      <div class="flex shrink-0 items-center gap-2">
+        <button id="langToggle" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-black hover:bg-slate-50" aria-label="Change language">
+          EN
+        </button>
+        <a href="#portal" class="hidden rounded-xl bg-brand px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-blue-200 transition hover:bg-blue-700 sm:inline-flex">
+          <span data-en="Portal Login ↗" data-bn="পোর্টাল লগইন ↗">পোর্টাল লগইন ↗</span>
+        </a>
+        <button id="mobileMenuBtn" class="rounded-xl bg-slate-100 p-3 lg:hidden" aria-label="Open menu">☰</button>
+      </div>
+    </nav>
+    <div id="mobileMenu" class="hidden border-t border-slate-100 bg-white px-6 py-5 lg:hidden">
+      <div class="flex flex-col gap-4 font-bold">
+        <a href="#home">Home / হোম</a>
+        <a href="#about">About Us / আমাদের সম্পর্কে</a>
+        <a href="#teachers">Teachers / শিক্ষকমণ্ডলী</a>
+        <a href="#facilities">Facilities / সুবিধাসমূহ</a>
+        <a href="#gallery">Gallery / গ্যালারি</a>
+        <a href="#contact">Contact / যোগাযোগ</a>
+        <a href="#portal" class="text-brand">Portal Login / পোর্টাল লগইন ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section id="home" class="relative overflow-hidden">
+      <div class="absolute -left-24 top-20 h-72 w-72 rounded-full bg-yellow-100/70 blur-3xl"></div>
+      <div class="absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-blue-100/70 blur-3xl"></div>
+
+      <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 lg:grid-cols-2 lg:px-8 lg:py-24">
+        <div>
+          <div class="mb-7 inline-flex items-center gap-2 rounded-full border border-green-100 bg-green-50 px-4 py-2 text-xs font-extrabold text-green-700">
+            <span class="h-2 w-2 rounded-full bg-green-500"></span>
+            <span data-en="A happy place to learn & grow" data-bn="শেখা ও বেড়ে ওঠার আনন্দময় ঠিকানা">শেখা ও বেড়ে ওঠার আনন্দময় ঠিকানা</span>
+          </div>
+
+          <h1 class="max-w-2xl text-5xl font-black leading-[1.12] tracking-tight text-ink sm:text-6xl lg:text-[68px]">
+            <span data-en="Little Steps," data-bn="ছোট্ট পায়ে">ছোট্ট পায়ে</span>
+            <br>
+            <span class="relative inline-block text-brand">
+              <span data-en="Big Dreams!" data-bn="বড় স্বপ্ন!">বড় স্বপ্ন!</span>
+              <svg class="absolute -bottom-3 left-0 w-full" viewBox="0 0 250 12" fill="none" aria-hidden="true">
+                <path d="M4 8C65 1 171 1 245 7" stroke="#FFD75E" stroke-width="7" stroke-linecap="round"/>
+              </svg>
+            </span>
+          </h1>
+
+          <p class="mt-8 max-w-xl text-base leading-8 text-slate-500 sm:text-lg"
+             data-en="A nurturing school where curious minds explore, friendships blossom, and every child discovers their superpower."
+             data-bn="যেখানে কৌতূহলী মন নতুন কিছু শেখে, বন্ধুত্ব গড়ে ওঠে, আর প্রতিটি শিশু নিজের প্রতিভা আবিষ্কার করে।">
+            যেখানে কৌতূহলী মন নতুন কিছু শেখে, বন্ধুত্ব গড়ে ওঠে, আর প্রতিটি শিশু নিজের প্রতিভা আবিষ্কার করে।
+          </p>
+
+          <div class="mt-9 flex flex-wrap gap-3">
+            <a href="#admission" class="inline-flex items-center gap-3 rounded-2xl bg-brand px-7 py-4 font-extrabold text-white shadow-xl shadow-blue-200 transition hover:-translate-y-1 hover:bg-blue-700">
+              <span data-en="Explore Admissions" data-bn="ভর্তি সম্পর্কে জানুন">ভর্তি সম্পর্কে জানুন</span>
+              <span>→</span>
+            </a>
+            <a href="#about" class="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-7 py-4 font-extrabold transition hover:border-brand hover:text-brand">
+              <span class="flex h-7 w-7 items-center justify-center rounded-full bg-yellow-100 text-xs">▶</span>
+              <span data-en="Discover Our School" data-bn="আমাদের স্কুল দেখুন">আমাদের স্কুল দেখুন</span>
+            </a>
+          </div>
+
+          <div class="mt-10 flex items-center gap-4">
+            <div class="flex -space-x-3">
+              <img class="h-11 w-11 rounded-full border-4 border-white object-cover" src="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=100&q=80" alt="Happy student">
+              <img class="h-11 w-11 rounded-full border-4 border-white object-cover" src="https://images.unsplash.com/photo-1503919005314-30d93d07d823?auto=format&fit=crop&w=100&q=80" alt="Happy student">
+              <img class="h-11 w-11 rounded-full border-4 border-white object-cover" src="https://images.unsplash.com/photo-1516627145497-ae6968895b74?auto=format&fit=crop&w=100&q=80" alt="Happy student">
+            </div>
+            <div>
+              <div class="font-black text-ink">1,200+ Happy Learners</div>
+              <div class="text-xs text-slate-500" data-en="Loved by children & parents" data-bn="শিশু ও অভিভাবকদের ভালোবাসায়">শিশু ও অভিভাবকদের ভালোবাসায়</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero visual -->
+        <div class="relative mx-auto w-full max-w-xl">
+          <div class="absolute inset-7 rotate-6 rounded-[3rem] bg-sunshine"></div>
+          <div class="absolute -left-3 top-12 z-10 flex h-16 w-16 rotate-[-12deg] items-center justify-center rounded-2xl bg-white text-4xl shadow-soft">⭐</div>
+          <div class="absolute -right-2 top-20 z-10 flex h-14 w-14 rotate-12 items-center justify-center rounded-2xl bg-white text-3xl shadow-soft">🌈</div>
+
+          <div class="relative overflow-hidden rounded-[2.5rem] border-[8px] border-white bg-mint shadow-2xl">
+            <img class="h-[390px] w-full object-cover sm:h-[470px]"
+              src="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=1000&q=85"
+              alt="A happy child enjoying school life">
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/80 via-ink/30 to-transparent p-7 pt-24 text-white">
+              <div class="text-xs font-extrabold uppercase tracking-[.2em] text-yellow-300">Learn • Play • Shine</div>
+              <div class="mt-2 text-2xl font-black" data-en="Every child is a little star ✨" data-bn="প্রতিটি শিশুই একেকটি ছোট্ট তারা ✨">প্রতিটি শিশুই একেকটি ছোট্ট তারা ✨</div>
+            </div>
+          </div>
+
+          <div class="absolute -bottom-6 -left-4 rounded-2xl bg-white p-4 shadow-xl sm:-left-10">
+            <div class="flex items-center gap-3">
+              <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-100 text-2xl">🏆</div>
+              <div>
+                <div class="text-lg font-black">15+ Years</div>
+                <div class="text-xs text-slate-500" data-en="Of educational excellence" data-bn="মানসম্মত শিক্ষার অভিজ্ঞতা">মানসম্মত শিক্ষার অভিজ্ঞতা</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="absolute -bottom-6 -right-1 rotate-6 rounded-2xl bg-white px-5 py-4 shadow-xl sm:-right-5">
+            <div class="text-3xl">🎨 📚 🧩</div>
+            <div class="mt-1 text-center text-xs font-extrabold" data-en="Learn through play" data-bn="খেলার ছলে শেখা">খেলার ছলে শেখা</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Animal friends -->
+    <section class="relative overflow-hidden bg-[#F4F7FF] py-16">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="text-center">
+          <div class="text-xs font-black uppercase tracking-[.25em] text-brand" data-en="Meet our little friends" data-bn="আমাদের মজার বন্ধুদের চেনো">আমাদের মজার বন্ধুদের চেনো</div>
+          <h2 class="mt-3 text-3xl font-black sm:text-4xl" data-en="Learning is a wild adventure!" data-bn="শেখা মানেই মজার অভিযান!">শেখা মানেই মজার অভিযান!</h2>
+          <p class="mx-auto mt-3 max-w-xl text-slate-500" data-en="Every day is full of stories, discoveries and wonderful new things." data-bn="প্রতিদিনই নতুন গল্প, আবিষ্কার আর দারুণ সব অভিজ্ঞতা।">প্রতিদিনই নতুন গল্প, আবিষ্কার আর দারুণ সব অভিজ্ঞতা।</p>
+        </div>
+
+        <div class="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          <div class="animal-card rounded-3xl border border-orange-100 bg-white p-5 text-center shadow-soft">
+            <div class="mx-auto flex h-28 items-center justify-center rounded-2xl bg-orange-50 text-7xl">🦒</div>
+            <h3 class="mt-4 font-black" data-en="Gigi Giraffe" data-bn="জিরাফ গিগি">জিরাফ গিগি</h3>
+            <p class="mt-1 text-xs text-slate-400" data-en="Reach for the stars!" data-bn="স্বপ্ন ছুঁয়ে ফেলো!">স্বপ্ন ছুঁয়ে ফেলো!</p>
+          </div>
+          <div class="animal-card rounded-3xl border border-yellow-100 bg-white p-5 text-center shadow-soft">
+            <div class="mx-auto flex h-28 items-center justify-center rounded-2xl bg-yellow-50 text-7xl">🦁</div>
+            <h3 class="mt-4 font-black" data-en="Leo Lion" data-bn="সিংহ লিও">সিংহ লিও</h3>
+            <p class="mt-1 text-xs text-slate-400" data-en="Be brave, be kind!" data-bn="সাহসী হও, ভালোবাসো!">সাহসী হও, ভালোবাসো!</p>
+          </div>
+          <div class="animal-card rounded-3xl border border-red-100 bg-white p-5 text-center shadow-soft">
+            <div class="mx-auto flex h-28 items-center justify-center rounded-2xl bg-red-50 text-7xl">🐯</div>
+            <h3 class="mt-4 font-black" data-en="Toby Tiger" data-bn="বাঘ টবি">বাঘ টবি</h3>
+            <p class="mt-1 text-xs text-slate-400" data-en="Try something new!" data-bn="নতুন কিছু চেষ্টা করো!">নতুন কিছু চেষ্টা করো!</p>
+          </div>
+          <div class="animal-card rounded-3xl border border-green-100 bg-white p-5 text-center shadow-soft">
+            <div class="mx-auto flex h-28 items-center justify-center rounded-2xl bg-green-50 text-7xl">🐼</div>
+            <h3 class="mt-4 font-black" data-en="Penny Panda" data-bn="পান্ডা পেনি">পান্ডা পেনি</h3>
+            <p class="mt-1 text-xs text-slate-400" data-en="Share and care!" data-bn="ভাগ করে নাও, যত্ন করো!">ভাগ করে নাও, যত্ন করো!</p>
+          </div>
+          <div class="animal-card col-span-2 rounded-3xl border border-purple-100 bg-white p-5 text-center shadow-soft sm:col-span-1">
+            <div class="mx-auto flex h-28 items-center justify-center rounded-2xl bg-purple-50 text-7xl">🦅</div>
+            <h3 class="mt-4 font-black" data-en="Eddie Eagle" data-bn="ঈগল এডি">ঈগল এডি</h3>
+            <p class="mt-1 text-xs text-slate-400" data-en="Explore the world!" data-bn="পৃথিবীকে আবিষ্কার করো!">পৃথিবীকে আবিষ্কার করো!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Broadcast notices -->
+    <section id="notices" class="py-16">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <div class="text-xs font-black uppercase tracking-[.25em] text-coral" data-en="Stay in the loop" data-bn="জেনে রাখুন সব খবর">জেনে রাখুন সব খবর</div>
+            <h2 class="mt-3 text-3xl font-black sm:text-4xl" data-en="Latest Notices & Updates" data-bn="সর্বশেষ নোটিশ ও আপডেট">সর্বশেষ নোটিশ ও আপডেট</h2>
+          </div>
+          <a href="#contact" class="font-extrabold text-brand hover:underline" data-en="View all notices →" data-bn="সব নোটিশ দেখুন →">সব নোটিশ দেখুন →</a>
+        </div>
+
+        <div class="mt-8 grid gap-4 md:grid-cols-3">
+          <article class="flex gap-4 rounded-3xl border border-slate-100 bg-white p-5 shadow-soft">
+            <div class="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-red-50 text-red-500">
+              <span class="text-xl font-black">15</span><span class="text-[9px] font-black uppercase">Nov</span>
+            </div>
+            <div>
+              <span class="rounded-full bg-red-50 px-2 py-1 text-[10px] font-black text-red-500" data-en="Important" data-bn="জরুরি">জরুরি</span>
+              <h3 class="mt-2 font-black" data-en="Annual Examination Schedule" data-bn="বার্ষিক পরীক্ষার সময়সূচি">বার্ষিক পরীক্ষার সময়সূচি</h3>
+              <p class="mt-1 text-xs leading-5 text-slate-500" data-en="Please check the exam routine and prepare accordingly." data-bn="পরীক্ষার রুটিন দেখে প্রস্তুতি নেওয়ার অনুরোধ করা হচ্ছে।">পরীক্ষার রুটিন দেখে প্রস্তুতি নেওয়ার অনুরোধ করা হচ্ছে।</p>
+            </div>
+          </article>
+
+          <article class="flex gap-4 rounded-3xl border border-slate-100 bg-white p-5 shadow-soft">
+            <div class="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-blue-50 text-brand">
+              <span class="text-xl font-black">20</span><span class="text-[9px] font-black uppercase">Nov</span>
+            </div>
+            <div>
+              <span class="rounded-full bg-blue-50 px-2 py-1 text-[10px] font-black text-brand" data-en="Event" data-bn="অনুষ্ঠান">অনুষ্ঠান</span>
+              <h3 class="mt-2 font-black" data-en="Annual Sports Day" data-bn="বার্ষিক ক্রীড়া দিবস">বার্ষিক ক্রীড়া দিবস</h3>
+              <p class="mt-1 text-xs leading-5 text-slate-500" data-en="Get ready for a fun-filled day of games and activities!" data-bn="খেলাধুলা ও আনন্দে ভরা একটি দিনের জন্য প্রস্তুত হও!">খেলাধুলা ও আনন্দে ভরা একটি দিনের জন্য প্রস্তুত হও!</p>
+            </div>
+          </article>
+
+          <article class="flex gap-4 rounded-3xl border border-slate-100 bg-white p-5 shadow-soft">
+            <div class="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-green-50 text-green-600">
+              <span class="text-xl font-black">01</span><span class="text-[9px] font-black uppercase">Dec</span>
+            </div>
+            <div>
+              <span class="rounded-full bg-green-50 px-2 py-1 text-[10px] font-black text-green-600" data-en="Admission" data-bn="ভর্তি">ভর্তি</span>
+              <h3 class="mt-2 font-black" data-en="New Session Admission" data-bn="নতুন শিক্ষাবর্ষে ভর্তি">নতুন শিক্ষাবর্ষে ভর্তি</h3>
+              <p class="mt-1 text-xs leading-5 text-slate-500" data-en="Applications are welcome for the upcoming academic session." data-bn="আসন্ন শিক্ষাবর্ষে ভর্তির আবেদন গ্রহণ করা হচ্ছে।">আসন্ন শিক্ষাবর্ষে ভর্তির আবেদন গ্রহণ করা হচ্ছে।</p>
+            </div>
+          </article>
+        </div>
+        <p class="mt-3 text-xs text-slate-400" data-en="Demo notices — connect these cards to the admin notice system." data-bn="ডেমো নোটিশ — এগুলো Admin Notice System-এর সঙ্গে যুক্ত করতে হবে।">ডেমো নোটিশ — এগুলো Admin Notice System-এর সঙ্গে যুক্ত করতে হবে।</p>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="about" class="bg-[#FFF9E9] py-20">
+      <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 lg:grid-cols-2 lg:px-8">
+        <div class="relative">
+          <div class="absolute -left-3 -top-3 h-full w-full rounded-[2.5rem] border-2 border-dashed border-yellow-400"></div>
+          <img class="relative h-[360px] w-full rounded-[2.5rem] object-cover shadow-xl sm:h-[440px]"
+            src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1000&q=85"
+            alt="Children learning together in a classroom">
+          <div class="absolute -bottom-5 right-5 rounded-2xl bg-white p-5 shadow-xl">
+            <div class="text-3xl font-black text-brand">98%</div>
+            <div class="text-xs font-bold text-slate-500" data-en="Parent Satisfaction" data-bn="অভিভাবক সন্তুষ্টি">অভিভাবক সন্তুষ্টি</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-xs font-black uppercase tracking-[.25em] text-orange-500" data-en="A little about us" data-bn="আমাদের পরিচয়">আমাদের পরিচয়</div>
+          <h2 class="mt-4 text-4xl font-black leading-tight sm:text-5xl" data-en="More than a school, a second home." data-bn="স্কুল নয় শুধু, শিশুর আরেকটি আপন ঠিকানা।">স্কুল নয় শুধু, শিশুর আরেকটি আপন ঠিকানা।</h2>
+          <p class="mt-5 leading-8 text-slate-600" data-en="We believe every child learns differently. Our caring teachers, joyful classrooms and engaging activities help children build confidence, creativity and a love for learning." data-bn="আমরা বিশ্বাস করি, প্রতিটি শিশুর শেখার ধরন আলাদা। যত্নশীল শিক্ষক, আনন্দময় শ্রেণিকক্ষ ও আকর্ষণীয় কার্যক্রমের মাধ্যমে শিশুদের আত্মবিশ্বাস, সৃজনশীলতা ও শেখার আগ্রহ বাড়িয়ে তুলি।">
+            আমরা বিশ্বাস করি, প্রতিটি শিশুর শেখার ধরন আলাদা। যত্নশীল শিক্ষক, আনন্দময় শ্রেণিকক্ষ ও আকর্ষণীয় কার্যক্রমের মাধ্যমে শিশুদের আত্মবিশ্বাস, সৃজনশীলতা ও শেখার আগ্রহ বাড়িয়ে তুলি।
+          </p>
+
+          <div class="mt-7 grid grid-cols-2 gap-4">
+            <div class="flex gap-3"><span class="text-2xl">💛</span><div><h3 class="font-black" data-en="Caring Teachers" data-bn="যত্নশীল শিক্ষক">যত্নশীল শিক্ষক</h3><p class="mt-1 text-xs text-slate-500" data-en="Personal attention" data-bn="প্রতিটি শিশুর প্রতি নজর">প্রতিটি শিশুর প্রতি নজর</p></div></div>
+            <div class="flex gap-3"><span class="text-2xl">🧠</span><div><h3 class="font-black" data-en="Smart Learning" data-bn="আধুনিক শিক্ষা">আধুনিক শিক্ষা</h3><p class="mt-1 text-xs text-slate-500" data-en="Skills for tomorrow" data-bn="আগামীর দক্ষতা">আগামীর দক্ষতা</p></div></div>
+            <div class="flex gap-3"><span class="text-2xl">🛡️</span><div><h3 class="font-black" data-en="Safe Campus" data-bn="নিরাপদ ক্যাম্পাস">নিরাপদ ক্যাম্পাস</h3><p class="mt-1 text-xs text-slate-500" data-en="Safety comes first" data-bn="নিরাপত্তাই অগ্রাধিকার">নিরাপত্তাই অগ্রাধিকার</p></div></div>
+            <div class="flex gap-3"><span class="text-2xl">🤝</span><div><h3 class="font-black" data-en="Parent Partnership" data-bn="অভিভাবকের অংশীদারত্ব">অভিভাবকের অংশীদারত্ব</h3><p class="mt-1 text-xs text-slate-500" data-en="Growing together" data-bn="একসঙ্গে এগিয়ে চলা">একসঙ্গে এগিয়ে চলা</p></div></div>
+          </div>
+          <a href="#facilities" class="mt-8 inline-flex items-center gap-2 font-extrabold text-brand" data-en="Discover our approach →" data-bn="আমাদের শিক্ষাপদ্ধতি জানুন →">আমাদের শিক্ষাপদ্ধতি জানুন →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Statistics -->
+    <section class="bg-brand py-12 text-white">
+      <div class="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-5 text-center md:grid-cols-4 lg:px-8">
+        <div><div class="text-4xl font-black sm:text-5xl">1,200+</div><div class="mt-2 text-sm text-blue-100" data-en="Happy Students" data-bn="আনন্দিত শিক্ষার্থী">আনন্দিত শিক্ষার্থী</div></div>
+        <div><div class="text-4xl font-black sm:text-5xl">65+</div><div class="mt-2 text-sm text-blue-100" data-en="Expert Teachers" data-bn="দক্ষ শিক্ষক">দক্ষ শিক্ষক</div></div>
+        <div><div class="text-4xl font-black sm:text-5xl">25+</div><div class="mt-2 text-sm text-blue-100" data-en="Modern Classrooms" data-bn="আধুনিক শ্রেণিকক্ষ">আধুনিক শ্রেণিকক্ষ</div></div>
+        <div><div class="text-4xl font-black sm:text-5xl">15+</div><div class="mt-2 text-sm text-blue-100" data-en="Years of Excellence" data-bn="শিক্ষার অভিজ্ঞতা (বছর)">শিক্ষার অভিজ্ঞতা (বছর)</div></div>
+      </div>
+      <p class="mt-6 text-center text-xs text-blue-200" data-en="Illustrative demo statistics — replace with actual school data." data-bn="নমুনা পরিসংখ্যান — প্রকৃত স্কুলের তথ্য দিয়ে পরিবর্তন করুন।">নমুনা পরিসংখ্যান — প্রকৃত স্কুলের তথ্য দিয়ে পরিবর্তন করুন।</p>
+    </section>
+
+    <!-- Facilities -->
+    <section id="facilities" class="py-20">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <div class="text-xs font-black uppercase tracking-[.25em] text-brand" data-en="Our facilities" data-bn="আমাদের সুবিধাসমূহ">আমাদের সুবিধাসমূহ</div>
+          <h2 class="mt-3 text-3xl font-black sm:text-4xl" data-en="Everything your child needs to shine" data-bn="শিশুর সুন্দর ভবিষ্যতের সব আয়োজন">শিশুর সুন্দর ভবিষ্যতের সব আয়োজন</h2>
+          <p class="mt-4 leading-7 text-slate-500" data-en="A thoughtfully designed environment for learning, growing, and discovering new possibilities." data-bn="শেখা, বেড়ে ওঠা ও নতুন সম্ভাবনা আবিষ্কারের জন্য সুন্দর পরিবেশ।">শেখা, বেড়ে ওঠা ও নতুন সম্ভাবনা আবিষ্কারের জন্য সুন্দর পরিবেশ।</p>
+        </div>
+
+        <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <article class="rounded-3xl border border-slate-100 p-7 transition hover:-translate-y-1 hover:shadow-soft"><div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-3xl">📚</div><h3 class="mt-5 text-xl font-black" data-en="Smart Classrooms" data-bn="স্মার্ট শ্রেণিকক্ষ">স্মার্ট শ্রেণিকক্ষ</h3><p class="mt-2 text-sm leading-7 text-slate-500" data-en="Interactive lessons, creative activities and age-appropriate learning resources." data-bn="ইন্টার‌্যাক্টিভ পাঠ, সৃজনশীল কার্যক্রম ও বয়স উপযোগী শিক্ষাসামগ্রী।">ইন্টার‌্যাক্টিভ পাঠ, সৃজনশীল কার্যক্রম ও বয়স উপযোগী শিক্ষাসামগ্রী।</p></article>
+          <article class="rounded-3xl border border-slate-100 p-7 transition hover:-translate-y-1 hover:shadow-soft"><div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-green-50 text-3xl">🌳</div><h3 class="mt-5 text-xl font-black" data-en="Play & Explore" data-bn="খেলা ও আবিষ্কার">খেলা ও আবিষ্কার</h3><p class="mt-2 text-sm leading-7 text-slate-500" data-en="Outdoor play, teamwork and fun activities that build healthy habits." data-bn="খেলাধুলা, দলগত কাজ ও স্বাস্থ্যকর অভ্যাস গড়ার আনন্দময় কার্যক্রম।">খেলাধুলা, দলগত কাজ ও স্বাস্থ্যকর অভ্যাস গড়ার আনন্দময় কার্যক্রম।</p></article>
+          <article class="rounded-3xl border border-slate-100 p-7 transition hover:-translate-y-1 hover:shadow-soft"><div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-50 text-3xl">🧪</div><h3 class="mt-5 text-xl font-black" data-en="Creative Learning" data-bn="সৃজনশীল শিক্ষা">সৃজনশীল শিক্ষা</h3><p class="mt-2 text-sm leading-7 text-slate-500" data-en="Art, science, reading and hands-on projects that inspire young minds." data-bn="শিল্প, বিজ্ঞান, পাঠাভ্যাস ও হাতে-কলমে কাজের মাধ্যমে শেখা।">শিল্প, বিজ্ঞান, পাঠাভ্যাস ও হাতে-কলমে কাজের মাধ্যমে শেখা।</p></article>
+          <article class="rounded-3xl border border-slate-100 p-7 transition hover:-translate-y-1 hover:shadow-soft"><div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-yellow-50 text-3xl">🚌</div><h3 class="mt-5 text-xl font-black" data-en="Safe Transport" data-bn="নিরাপদ যাতায়াত">নিরাপদ যাতায়াত</h3><p class="mt-2 text-sm leading-7 text-slate-500" data-en="Organized school transport and a focus on student safety." data-bn="সুশৃঙ্খল স্কুল পরিবহন ও শিক্ষার্থীদের নিরাপত্তার প্রতি গুরুত্ব।">সুশৃঙ্খল স্কুল পরিবহন ও শিক্ষার্থীদের নিরাপত্তার প্রতি গুরুত্ব।</p></article>
+          <article class="rounded-3xl border border-slate-100 p-7 transition hover:-translate-y-1 hover:shadow-soft"><div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-pink-50 text-3xl">💻</div><h3 class="mt-5 text-xl font-black" data-en="Smart School Portal" data-bn="স্মার্ট স্কুল পোর্টাল">স্মার্ট স্কুল পোর্টাল</h3><p class="mt-2 text-sm leading-7 text-slate-500" data-en="Track attendance, exam results, notices and fees in one place." data-bn="এক জায়গায় উপস্থিতি, পরীক্ষার ফলাফল, নোটিশ ও ফি দেখার সুবিধা।">এক জায়গায় উপস্থিতি, পরীক্ষার ফলাফল, নোটিশ ও ফি দেখার সুবিধা।</p></article>
+          <article class="rounded-3xl border border-slate-100 p-7 transition hover:-translate-y-1 hover:shadow-soft"><div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-50 text-3xl">💬</div><h3 class="mt-5 text-xl font-black" data-en="Parent Communication" data-bn="অভিভাবকের সঙ্গে যোগাযোগ">অভিভাবকের সঙ্গে যোগাযোগ</h3><p class="mt-2 text-sm leading-7 text-slate-500" data-en="Stay connected with teachers through messages, updates and feedback." data-bn="বার্তা, আপডেট ও মতামতের মাধ্যমে শিক্ষকদের সঙ্গে যোগাযোগ রাখুন।">বার্তা, আপডেট ও মতামতের মাধ্যমে শিক্ষকদের সঙ্গে যোগাযোগ রাখুন।</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Portal login -->
+    <section id="portal" class="bg-[#F4F7FF] py-20">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="text-center">
+          <div class="text-xs font-black uppercase tracking-[.25em] text-brand" data-en="One school, one smart system" data-bn="এক স্কুল, এক স্মার্ট সিস্টেম">এক স্কুল, এক স্মার্ট সিস্টেম</div>
+          <h2 class="mt-3 text-3xl font-black sm:text-4xl" data-en="Welcome to your school portal" data-bn="আপনার স্কুল পোর্টালে স্বাগতম">আপনার স্কুল পোর্টালে স্বাগতম</h2>
+          <p class="mt-3 text-slate-500" data-en="Choose your account type to access your dedicated dashboard." data-bn="নিজের অ্যাকাউন্টের ধরন নির্বাচন করে নির্দিষ্ট ড্যাশবোর্ডে প্রবেশ করুন।">নিজের অ্যাকাউন্টের ধরন নির্বাচন করে নির্দিষ্ট ড্যাশবোর্ডে প্রবেশ করুন।</p>
+        </div>
+
+        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+          <a href="/login?role=admin" class="group rounded-3xl border border-slate-100 bg-white p-6 text-center shadow-soft transition hover:-translate-y-2 hover:border-brand">
+            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-3xl transition group-hover:bg-brand">🛡️</div>
+            <h3 class="mt-4 font-black" data-en="Admin" data-bn="অ্যাডমিন">অ্যাডমিন</h3>
+            <p class="mt-2 text-xs leading-5 text-slate-500" data-en="Manage the entire school" data-bn="সম্পূর্ণ স্কুল পরিচালনা">সম্পূর্ণ স্কুল পরিচালনা</p>
+            <div class="mt-4 text-sm font-extrabold text-brand">Login ↗</div>
+          </a>
+
+          <a href="/login?role=accounts" class="group rounded-3xl border border-slate-100 bg-white p-6 text-center shadow-soft transition hover:-translate-y-2 hover:border-green-400">
+            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-green-50 text-3xl">💰</div>
+            <h3 class="mt-4 font-black" data-en="Accounts" data-bn="হিসাব বিভাগ">হিসাব বিভাগ</h3>
+            <p class="mt-2 text-xs leading-5 text-slate-500" data-en="Fees, expenses & reports" data-bn="ফি, খরচ ও রিপোর্ট">ফি, খরচ ও রিপোর্ট</p>
+            <div class="mt-4 text-sm font-extrabold text-brand">Login ↗</div>
+          </a>
+
+          <a href="/login?role=teacher" class="group rounded-3xl border border-slate-100 bg-white p-6 text-center shadow-soft transition hover:-translate-y-2 hover:border-orange-400">
+            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-50 text-3xl">👩‍🏫</div>
+            <h3 class="mt-4 font-black" data-en="Teacher" data-bn="শিক্ষক">শিক্ষক</h3>
+            <p class="mt-2 text-xs leading-5 text-slate-500" data-en="Attendance, exams & notes" data-bn="উপস্থিতি, পরীক্ষা ও নোট">উপস্থিতি, পরীক্ষা ও নোট</p>
+            <div class="mt-4 text-sm font-extrabold text-brand">Login ↗</div>
+          </a>
+
+          <a href="/login?role=guardian" class="group rounded-3xl border border-slate-100 bg-white p-6 text-center shadow-soft transition hover:-translate-y-2 hover:border-pink-400">
+            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-pink-50 text-3xl">👨‍👩‍👧</div>
+            <h3 class="mt-4 font-black" data-en="Guardian" data-bn="অভিভাবক">অভিভাবক</h3>
+            <p class="mt-2 text-xs leading-5 text-slate-500" data-en="Track your child's progress" data-bn="সন্তানের অগ্রগতি দেখুন">সন্তানের অগ্রগতি দেখুন</p>
+            <div class="mt-4 text-sm font-extrabold text-brand">Login ↗</div>
+          </a>
+
+          <a href="/login?role=student" class="group rounded-3xl border border-slate-100 bg-white p-6 text-center shadow-soft transition hover:-translate-y-2 hover:border-purple-400">
+            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-purple-50 text-3xl">🎒</div>
+            <h3 class="mt-4 font-black" data-en="Student" data-bn="শিক্ষার্থী">শিক্ষার্থী</h3>
+            <p class="mt-2 text-xs leading-5 text-slate-500" data-en="Lessons, results & homework" data-bn="পাঠ, ফলাফল ও বাড়ির কাজ">পাঠ, ফলাফল ও বাড়ির কাজ</p>
+            <div class="mt-4 text-sm font-extrabold text-brand">Login ↗</div>
+          </a>
+        </div>
+        <p class="mt-5 text-center text-xs text-slate-400" data-en="Demo links — replace with your Laravel authentication routes." data-bn="ডেমো লিংক — Laravel authentication route দিয়ে পরিবর্তন করতে হবে।">ডেমো লিংক — Laravel authentication route দিয়ে পরিবর্তন করতে হবে।</p>
+      </div>
+    </section>
+
+    <!-- Teachers -->
+    <section id="teachers" class="py-20">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <div class="text-xs font-black uppercase tracking-[.25em] text-coral" data-en="Meet our team" data-bn="আমাদের শিক্ষকবৃন্দ">আমাদের শিক্ষকবৃন্দ</div>
+            <h2 class="mt-3 text-3xl font-black sm:text-4xl" data-en="Teachers who inspire" data-bn="যাঁরা অনুপ্রেরণা জোগান">যাঁরা অনুপ্রেরণা জোগান</h2>
+            <p class="mt-3 text-slate-500" data-en="Kind hearts, brilliant minds and a passion for teaching." data-bn="যত্নশীল মন, মেধা ও শেখানোর প্রতি ভালোবাসা।">যত্নশীল মন, মেধা ও শেখানোর প্রতি ভালোবাসা।</p>
+          </div>
+          <a href="/teachers" class="font-extrabold text-brand hover:underline" data-en="Meet all teachers →" data-bn="সব শিক্ষক দেখুন →">সব শিক্ষক দেখুন →</a>
+        </div>
+
+        <div class="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <article class="overflow-hidden rounded-3xl border border-slate-100 bg-white transition hover:-translate-y-1 hover:shadow-soft">
+            <img class="h-64 w-full object-cover object-top" src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=600&q=80" alt="Sample teacher portrait">
+            <div class="p-5"><div class="text-xs font-extrabold text-brand">HEAD TEACHER</div><h3 class="mt-2 text-xl font-black">Ms. Sarah Ahmed</h3><p class="mt-1 text-sm text-slate-500" data-en="M.Ed. · 12 years of experience" data-bn="এম.এড. · ১২ বছরের অভিজ্ঞতা">এম.এড. · ১২ বছরের অভিজ্ঞতা</p><div class="mt-4 border-t border-slate-100 pt-4 text-sm text-slate-500">📚 <span data-en="Academic Leadership" data-bn="শিক্ষা পরিচালনা">শিক্ষা পরিচালনা</span></div></div>
+          </article>
+          <article class="overflow-hidden rounded-3xl border border-slate-100 bg-white transition hover:-translate-y-1 hover:shadow-soft">
+            <img class="h-64 w-full object-cover object-top" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80" alt="Sample teacher portrait">
+            <div class="p-5"><div class="text-xs font-extrabold text-green-600">MATHEMATICS</div><h3 class="mt-2 text-xl font-black">Mr. Arif Hasan</h3><p class="mt-1 text-sm text-slate-500" data-en="B.Sc. · 8 years of experience" data-bn="বি.এসসি. · ৮ বছরের অভিজ্ঞতা">বি.এসসি. · ৮ বছরের অভিজ্ঞতা</p><div class="mt-4 border-t border-slate-100 pt-4 text-sm text-slate-500">🔢 <span data-en="Math & Science" data-bn="গণিত ও বিজ্ঞান">গণিত ও বিজ্ঞান</span></div></div>
+          </article>
+          <article class="overflow-hidden rounded-3xl border border-slate-100 bg-white transition hover:-translate-y-1 hover:shadow-soft">
+            <img class="h-64 w-full object-cover object-top" src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=600&q=80" alt="Sample teacher portrait">
+            <div class="p-5"><div class="text-xs font-extrabold text-orange-500">ENGLISH</div><h3 class="mt-2 text-xl font-black">Ms. Nabila Rahman</h3><p class="mt-1 text-sm text-slate-500" data-en="M.A. in English · 7 years" data-bn="ইংরেজিতে এম.এ. · ৭ বছরের অভিজ্ঞতা">ইংরেজিতে এম.এ. · ৭ বছরের অভিজ্ঞতা</p><div class="mt-4 border-t border-slate-100 pt-4 text-sm text-slate-500">✍️ <span data-en="Language & Literature" data-bn="ভাষা ও সাহিত্য">ভাষা ও সাহিত্য</span></div></div>
+          </article>
+          <article class="overflow-hidden rounded-3xl border border-slate-100 bg-white transition hover:-translate-y-1 hover:shadow-soft">
+            <img class="h-64 w-full object-cover object-top" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80" alt="Sample teacher portrait">
+            <div class="p-5"><div class="text-xs font-extrabold text-purple-600">ART & CREATIVITY</div><h3 class="mt-2 text-xl font-black">Ms. Tania Islam</h3><p class="mt-1 text-sm text-slate-500" data-en="BFA · 5 years of experience" data-bn="চারুকলায় স্নাতক · ৫ বছরের অভিজ্ঞতা">চারুকলায় স্নাতক · ৫ বছরের অভিজ্ঞতা</p><div class="mt-4 border-t border-slate-100 pt-4 text-sm text-slate-500">🎨 <span data-en="Art & Activities" data-bn="শিল্প ও কার্যক্রম">শিল্প ও কার্যক্রম</span></div></div>
+          </article>
+        </div>
+        <p class="mt-4 text-xs text-slate-400" data-en="Sample teacher profiles and portraits. Use real, approved staff information before publishing." data-bn="শিক্ষক পরিচিতি ও ছবি নমুনা। প্রকাশের আগে অনুমোদিত প্রকৃত তথ্য ব্যবহার করুন।">শিক্ষক পরিচিতি ও ছবি নমুনা। প্রকাশের আগে অনুমোদিত প্রকৃত তথ্য ব্যবহার করুন।</p>
+      </div>
+    </section>
+
+    <!-- School life gallery -->
+    <section id="gallery" class="bg-[#F4F7FF] py-20">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="text-center">
+          <div class="text-xs font-black uppercase tracking-[.25em] text-brand" data-en="Little moments, big memories" data-bn="ছোট্ট মুহূর্ত, বড় স্মৃতি">ছোট্ট মুহূর্ত, বড় স্মৃতি</div>
+          <h2 class="mt-3 text-3xl font-black sm:text-4xl" data-en="A peek into school life" data-bn="আমাদের স্কুলের কিছু ঝলক">আমাদের স্কুলের কিছু ঝলক</h2>
+        </div>
+
+        <div class="mt-10 grid auto-rows-[180px] grid-cols-2 gap-4 md:auto-rows-[220px] md:grid-cols-4">
+          <div class="group relative col-span-2 row-span-2 overflow-hidden rounded-3xl">
+            <img class="h-full w-full object-cover transition duration-500 group-hover:scale-105" src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=900&q=80" alt="Students in class">
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-5 pt-16 text-white"><div class="text-xl font-black" data-en="Learning together" data-bn="একসঙ্গে শেখা">একসঙ্গে শেখা</div></div>
+          </div>
+          <div class="group relative overflow-hidden rounded-3xl"><img class="h-full w-full object-cover transition duration-500 group-hover:scale-105" src="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=600&q=80" alt="Happy child"></div>
+          <div class="group relative overflow-hidden rounded-3xl"><img class="h-full w-full object-cover transition duration-500 group-hover:scale-105" src="https://images.unsplash.com/photo-1472162314594-eca3c3d90cfd?auto=format&fit=crop&w=600&q=80" alt="Outdoor activity"></div>
+          <div class="group relative overflow-hidden rounded-3xl"><img class="h-full w-full object-cover transition duration-500 group-hover:scale-105" src="https://images.unsplash.com/photo-1516627145497-ae6968895b74?auto=format&fit=crop&w=600&q=80" alt="Children spending time together"></div>
+          <div class="group relative overflow-hidden rounded-3xl"><img class="h-full w-full object-cover transition duration-500 group-hover:scale-105" src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=600&q=80" alt="School classroom"></div>
+        </div>
+        <div class="mt-7 text-center"><a href="/gallery" class="inline-flex rounded-xl border border-brand px-6 py-3 font-extrabold text-brand transition hover:bg-brand hover:text-white" data-en="Explore full gallery →" data-bn="সম্পূর্ণ গ্যালারি দেখুন →">সম্পূর্ণ গ্যালারি দেখুন →</a></div>
+      </div>
+    </section>
+
+    <!-- Guardian testimonials -->
+    <section id="testimonials" class="py-20">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <div class="text-xs font-black uppercase tracking-[.25em] text-orange-500" data-en="Words from our families" data-bn="অভিভাবকদের অভিজ্ঞতা">অভিভাবকদের অভিজ্ঞতা</div>
+          <h2 class="mt-3 text-3xl font-black sm:text-4xl" data-en="Parents are part of our family" data-bn="অভিভাবকরাও আমাদের পরিবারের অংশ">অভিভাবকরাও আমাদের পরিবারের অংশ</h2>
+        </div>
+
+        <div class="mt-10 grid gap-5 md:grid-cols-3">
+          <article class="rounded-3xl bg-[#FFF8E8] p-7">
+            <div class="text-xl tracking-widest text-yellow-500">★★★★★</div>
+            <p class="mt-5 leading-7 text-slate-600" data-en="“My daughter looks forward to school every morning. The teachers make learning joyful and meaningful.”" data-bn="“আমার মেয়ে প্রতিদিন সকালে স্কুলে যাওয়ার জন্য অপেক্ষা করে। শিক্ষকেরা শেখার অভিজ্ঞতাকে আনন্দময় করে তুলেছেন।”">“আমার মেয়ে প্রতিদিন সকালে স্কুলে যাওয়ার জন্য অপেক্ষা করে। শিক্ষকেরা শেখার অভিজ্ঞতাকে আনন্দময় করে তুলেছেন।”</p>
+            <div class="mt-6 flex items-center gap-3"><div class="flex h-11 w-11 items-center justify-center rounded-full bg-white text-xl">👩</div><div><div class="font-black">Mrs. Farzana</div><div class="text-xs text-slate-500" data-en="Parent of Grade 2 student" data-bn="দ্বিতীয় শ্রেণির শিক্ষার্থীর অভিভাবক">দ্বিতীয় শ্রেণির শিক্ষার্থীর অভিভাবক</div></div></div>
+          </article>
+          <article class="rounded-3xl bg-[#EAF8F0] p-7">
+            <div class="text-xl tracking-widest text-yellow-500">★★★★★</div>
+            <p class="mt-5 leading-7 text-slate-600" data-en="“I can check attendance and exam results online. It gives me peace of mind and helps me support my son.”" data-bn="“আমি অনলাইনেই উপস্থিতি ও পরীক্ষার ফলাফল দেখতে পারি। এতে নিশ্চিন্ত থাকি এবং ছেলেকে আরও ভালোভাবে সাহায্য করতে পারি।”">“আমি অনলাইনেই উপস্থিতি ও পরীক্ষার ফলাফল দেখতে পারি। এতে নিশ্চিন্ত থাকি এবং ছেলেকে আরও ভালোভাবে সাহায্য করতে পারি।”</p>
+            <div class="mt-6 flex items-center gap-3"><div class="flex h-11 w-11 items-center justify-center rounded-full bg-white text-xl">👨</div><div><div class="font-black">Mr. Imran</div><div class="text-xs text-slate-500" data-en="Parent of Grade 4 student" data-bn="চতুর্থ শ্রেণির শিক্ষার্থীর অভিভাবক">চতুর্থ শ্রেণির শিক্ষার্থীর অভিভাবক</div></div></div>
+          </article>
+          <article class="rounded-3xl bg-[#F2EDFF] p-7">
+            <div class="text-xl tracking-widest text-yellow-500">★★★★★</div>
+            <p class="mt-5 leading-7 text-slate-600" data-en="“The school keeps us informed and welcomes our feedback. We feel involved in our child's education.”" data-bn="“স্কুল থেকে নিয়মিত খবর জানানো হয় এবং আমাদের মতামতকে গুরুত্ব দেওয়া হয়। সন্তানের শিক্ষায় নিজেদের সম্পৃক্ত মনে হয়।”">“স্কুল থেকে নিয়মিত খবর জানানো হয় এবং আমাদের মতামতকে গুরুত্ব দেওয়া হয়। সন্তানের শিক্ষায় নিজেদের সম্পৃক্ত মনে হয়।”</p>
+            <div class="mt-6 flex items-center gap-3"><div class="flex h-11 w-11 items-center justify-center rounded-full bg-white text-xl">👩</div><div><div class="font-black">Mrs. Nusrat</div><div class="text-xs text-slate-500" data-en="Parent of Grade 1 student" data-bn="প্রথম শ্রেণির শিক্ষার্থীর অভিভাবক">প্রথম শ্রেণির শিক্ষার্থীর অভিভাবক</div></div></div>
+          </article>
+        </div>
+        <p class="mt-4 text-xs text-slate-400" data-en="Sample testimonials. Replace with consented, genuine parent feedback." data-bn="নমুনা মতামত। অনুমতি নিয়ে প্রকৃত অভিভাবকের মতামত ব্যবহার করুন।">নমুনা মতামত। অনুমতি নিয়ে প্রকৃত অভিভাবকের মতামত ব্যবহার করুন।</p>
+      </div>
+    </section>
+
+    <!-- Admission CTA -->
+    <section id="admission" class="px-5 pb-20 lg:px-8">
+      <div class="relative mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] bg-ink px-6 py-14 text-center text-white sm:px-14 sm:py-20">
+        <div class="absolute -right-10 -top-16 h-56 w-56 rounded-full bg-brand/40 blur-2xl"></div>
+        <div class="absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-orange-400/20 blur-2xl"></div>
+        <div class="relative">
+          <div class="text-5xl">🎒 🌟 🎈</div>
+          <h2 class="mx-auto mt-6 max-w-3xl text-3xl font-black sm:text-5xl" data-en="Give your little star a bright beginning!" data-bn="আপনার ছোট্ট তারার যাত্রা শুরু হোক সুন্দরভাবে!">আপনার ছোট্ট তারার যাত্রা শুরু হোক সুন্দরভাবে!</h2>
+          <p class="mx-auto mt-5 max-w-xl leading-7 text-slate-300" data-en="Join a community where children feel safe, valued and excited to learn every day." data-bn="এমন একটি শিক্ষাপরিবারে যোগ দিন, যেখানে শিশুরা নিরাপদ বোধ করে, ভালোবাসা পায় এবং প্রতিদিন আনন্দ নিয়ে শেখে।">এমন একটি শিক্ষাপরিবারে যোগ দিন, যেখানে শিশুরা নিরাপদ বোধ করে, ভালোবাসা পায় এবং প্রতিদিন আনন্দ নিয়ে শেখে।</p>
+          <div class="mt-8 flex flex-wrap justify-center gap-3">
+            <a href="/admission" class="rounded-2xl bg-sunshine px-7 py-4 font-black text-ink transition hover:bg-yellow-300" data-en="Apply for Admission →" data-bn="ভর্তির আবেদন করুন →">ভর্তির আবেদন করুন →</a>
+            <a href="#contact" class="rounded-2xl border border-white/30 px-7 py-4 font-black text-white transition hover:bg-white/10" data-en="Talk to Us" data-bn="আমাদের সঙ্গে কথা বলুন">আমাদের সঙ্গে কথা বলুন</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="bg-[#F4F7FF] py-20">
+      <div class="mx-auto grid max-w-7xl gap-10 px-5 lg:grid-cols-5 lg:px-8">
+        <div class="lg:col-span-2">
+          <div class="text-xs font-black uppercase tracking-[.25em] text-brand" data-en="Got questions?" data-bn="কিছু জানতে চান?">কিছু জানতে চান?</div>
+          <h2 class="mt-3 text-3xl font-black sm:text-4xl" data-en="Frequently asked questions" data-bn="সাধারণ জিজ্ঞাসা">সাধারণ জিজ্ঞাসা</h2>
+          <p class="mt-4 leading-7 text-slate-500" data-en="Find quick answers about admission, school life and our online portal." data-bn="ভর্তি, স্কুলজীবন ও অনলাইন পোর্টাল সম্পর্কে প্রয়োজনীয় তথ্য জেনে নিন।">ভর্তি, স্কুলজীবন ও অনলাইন পোর্টাল সম্পর্কে প্রয়োজনীয় তথ্য জেনে নিন।</p>
+          <div class="mt-7 rounded-3xl bg-white p-5 shadow-soft"><div class="text-3xl">💌</div><h3 class="mt-3 font-black" data-en="Still curious?" data-bn="আরও কিছু জানতে চান?">আরও কিছু জানতে চান?</h3><p class="mt-2 text-sm text-slate-500" data-en="Our team is happy to help." data-bn="আমাদের টিম সাহায্য করতে প্রস্তুত।">আমাদের টিম সাহায্য করতে প্রস্তুত।</p><a href="#contact" class="mt-4 inline-block font-extrabold text-brand" data-en="Contact us →" data-bn="যোগাযোগ করুন →">যোগাযোগ করুন →</a></div>
+        </div>
+
+        <div class="space-y-3 lg:col-span-3">
+          <details open class="group rounded-2xl border border-slate-100 bg-white p-5">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-extrabold"><span data-en="How can I apply for admission?" data-bn="ভর্তির আবেদন কীভাবে করব?">ভর্তির আবেদন কীভাবে করব?</span><span class="text-xl text-brand">+</span></summary>
+            <p class="mt-4 leading-7 text-slate-500" data-en="Visit our admission page, complete the application form and follow the instructions provided by the school office." data-bn="আমাদের ভর্তি পেজে গিয়ে আবেদন ফর্ম পূরণ করুন এবং স্কুল অফিসের নির্দেশনা অনুসরণ করুন।">আমাদের ভর্তি পেজে গিয়ে আবেদন ফর্ম পূরণ করুন এবং স্কুল অফিসের নির্দেশনা অনুসরণ করুন।</p>
+          </details>
+          <details class="group rounded-2xl border border-slate-100 bg-white p-5">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-extrabold"><span data-en="Can parents check attendance and results online?" data-bn="অভিভাবকেরা কি অনলাইনে উপস্থিতি ও ফলাফল দেখতে পারবেন?">অভিভাবকেরা কি অনলাইনে উপস্থিতি ও ফলাফল দেখতে পারবেন?</span><span class="text-xl text-brand">+</span></summary>
+            <p class="mt-4 leading-7 text-slate-500" data-en="Yes. Authorized guardians can log in to the portal to view their linked child's attendance, results, progress and school notices." data-bn="হ্যাঁ। অনুমোদিত অভিভাবকেরা পোর্টালে লগইন করে সংযুক্ত সন্তানের উপস্থিতি, ফলাফল, অগ্রগতি ও স্কুলের নোটিশ দেখতে পারবেন।">হ্যাঁ। অনুমোদিত অভিভাবকেরা পোর্টালে লগইন করে সংযুক্ত সন্তানের উপস্থিতি, ফলাফল, অগ্রগতি ও স্কুলের নোটিশ দেখতে পারবেন।</p>
+          </details>
+          <details class="group rounded-2xl border border-slate-100 bg-white p-5">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-extrabold"><span data-en="Does the school support Bangla and English?" data-bn="স্কুলের ওয়েবসাইটে বাংলা ও ইংরেজি থাকবে কি?">স্কুলের ওয়েবসাইটে বাংলা ও ইংরেজি থাকবে কি?</span><span class="text-xl text-brand">+</span></summary>
+            <p class="mt-4 leading-7 text-slate-500" data-en="This design includes a language toggle. The full software should also translate dashboard labels, notices, reports and messages." data-bn="এই ডিজাইনে ভাষা পরিবর্তনের সুবিধা রয়েছে। পূর্ণাঙ্গ সফটওয়্যারে ড্যাশবোর্ড, নোটিশ, রিপোর্ট ও বার্তাও অনুবাদযোগ্য করতে হবে।">এই ডিজাইনে ভাষা পরিবর্তনের সুবিধা রয়েছে। পূর্ণাঙ্গ সফটওয়্যারে ড্যাশবোর্ড, নোটিশ, রিপোর্ট ও বার্তাও অনুবাদযোগ্য করতে হবে।</p>
+          </details>
+          <details class="group rounded-2xl border border-slate-100 bg-white p-5">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-extrabold"><span data-en="How can I contact my child's teacher?" data-bn="সন্তানের শিক্ষকের সঙ্গে কীভাবে যোগাযোগ করব?">সন্তানের শিক্ষকের সঙ্গে কীভাবে যোগাযোগ করব?</span><span class="text-xl text-brand">+</span></summary>
+            <p class="mt-4 leading-7 text-slate-500" data-en="Guardians can use the secure school messaging portal to communicate with authorized teachers, subject to school policy." data-bn="স্কুলের নীতিমালা অনুযায়ী অভিভাবকেরা নিরাপদ স্কুল মেসেজিং পোর্টালের মাধ্যমে সংশ্লিষ্ট শিক্ষকের সঙ্গে যোগাযোগ করতে পারবেন।">স্কুলের নীতিমালা অনুযায়ী অভিভাবকেরা নিরাপদ স্কুল মেসেজিং পোর্টালের মাধ্যমে সংশ্লিষ্ট শিক্ষকের সঙ্গে যোগাযোগ করতে পারবেন।</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="py-20">
+      <div class="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-2 lg:px-8">
+        <div>
+          <div class="text-xs font-black uppercase tracking-[.25em] text-brand" data-en="We'd love to hear from you" data-bn="আপনার সঙ্গে কথা বলতে চাই">আপনার সঙ্গে কথা বলতে চাই</div>
+          <h2 class="mt-3 text-4xl font-black" data-en="Let's start a conversation" data-bn="চলুন, কথা বলা শুরু করি">চলুন, কথা বলা শুরু করি</h2>
+          <p class="mt-4 max-w-lg leading-7 text-slate-500" data-en="Have a question about admissions, classes or school facilities? Send us a message." data-bn="ভর্তি, ক্লাস বা স্কুলের সুবিধা নিয়ে কোনো প্রশ্ন আছে? আমাদের বার্তা পাঠান।">ভর্তি, ক্লাস বা স্কুলের সুবিধা নিয়ে কোনো প্রশ্ন আছে? আমাদের বার্তা পাঠান।</p>
+          <div class="mt-8 space-y-5">
+            <div class="flex items-center gap-4"><div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-xl">📍</div><div><div class="font-black" data-en="Visit our campus" data-bn="আমাদের ক্যাম্পাস">আমাদের ক্যাম্পাস</div><div class="mt-1 text-sm text-slate-500" data-en="Your School Address, Dhaka, Bangladesh" data-bn="আপনার স্কুলের ঠিকানা, ঢাকা, বাংলাদেশ">আপনার স্কুলের ঠিকানা, ঢাকা, বাংলাদেশ</div></div></div>
+            <div class="flex items-center gap-4"><div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-green-50 text-xl">📞</div><div><div class="font-black" data-en="Call the school office" data-bn="স্কুল অফিসে ফোন করুন">স্কুল অফিসে ফোন করুন</div><div class="mt-1 text-sm text-slate-500">+880 1XXX-XXXXXX</div></div></div>
+            <div class="flex items-center gap-4"><div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-xl">✉️</div><div><div class="font-black" data-en="Email us" data-bn="ইমেইল করুন">ইমেইল করুন</div><div class="mt-1 text-sm text-slate-500">info@yourschool.edu.bd</div></div></div>
+          </div>
+        </div>
+
+        <form id="contactForm" class="rounded-3xl border border-slate-100 bg-white p-6 shadow-soft sm:p-8">
+          <h3 class="text-2xl font-black" data-en="Send us a message" data-bn="আমাদের বার্তা পাঠান">আমাদের বার্তা পাঠান</h3>
+          <p class="mt-2 text-sm text-slate-500" data-en="We'll get back to you as soon as possible." data-bn="যত দ্রুত সম্ভব আপনার সঙ্গে যোগাযোগ করা হবে।">যত দ্রুত সম্ভব আপনার সঙ্গে যোগাযোগ করা হবে।</p>
+          <div class="mt-6 space-y-4">
+            <div><label class="mb-2 block text-sm font-bold" for="name" data-en="Your name" data-bn="আপনার নাম">আপনার নাম</label><input id="name" name="name" required class="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-brand focus:ring-4 focus:ring-blue-50" placeholder="Your full name"></div>
+            <div><label class="mb-2 block text-sm font-bold" for="email" data-en="Email address" data-bn="ইমেইল ঠিকানা">ইমেইল ঠিকানা</label><input id="email" name="email" type="email" required class="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-brand focus:ring-4 focus:ring-blue-50" placeholder="you@example.com"></div>
+            <div><label class="mb-2 block text-sm font-bold" for="subject" data-en="Subject" data-bn="বিষয়">বিষয়</label><select id="subject" name="subject" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-brand"><option value="admission">Admission / ভর্তি</option><option value="general">General Inquiry / সাধারণ জিজ্ঞাসা</option><option value="portal">School Portal / স্কুল পোর্টাল</option></select></div>
+            <div><label class="mb-2 block text-sm font-bold" for="message" data-en="Your message" data-bn="আপনার বার্তা">আপনার বার্তা</label><textarea id="message" name="message" required rows="4" class="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-brand focus:ring-4 focus:ring-blue-50" placeholder="How can we help?"></textarea></div>
+            <button type="submit" class="w-full rounded-xl bg-brand px-6 py-4 font-extrabold text-white transition hover:bg-blue-700" data-en="Send Message →" data-bn="বার্তা পাঠান →">বার্তা পাঠান →</button>
+            <p id="formMessage" class="hidden rounded-xl bg-yellow-50 p-3 text-sm text-yellow-800" role="status"></p>
+            <p class="text-xs leading-5 text-slate-400" data-en="Demo form only. Connect it to a Laravel endpoint to send and store messages." data-bn="এটি ডেমো ফর্ম। বার্তা পাঠানো ও সংরক্ষণের জন্য Laravel endpoint যুক্ত করতে হবে।">এটি ডেমো ফর্ম। বার্তা পাঠানো ও সংরক্ষণের জন্য Laravel endpoint যুক্ত করতে হবে।</p>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-ink text-white">
+    <div class="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
+      <div class="sm:col-span-2 lg:col-span-1">
+        <a href="#" class="flex items-center gap-3">
+          <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand text-3xl">🎒</div>
+          <div><div class="text-xl font-black">Little Stars.</div><div class="text-[10px] font-bold uppercase tracking-[.2em] text-slate-400">Academy & School</div></div>
+        </a>
+        <p class="mt-5 max-w-xs text-sm leading-7 text-slate-300" data-en="Growing curious minds, nurturing kind hearts and building brighter futures — one little star at a time." data-bn="কৌতূহলী মন গড়ে তুলি, মানবিকতার চর্চা করি এবং প্রতিটি শিশুর জন্য উজ্জ্বল ভবিষ্যৎ নির্মাণ করি।">কৌতূহলী মন গড়ে তুলি, মানবিকতার চর্চা করি এবং প্রতিটি শিশুর জন্য উজ্জ্বল ভবিষ্যৎ নির্মাণ করি।</p>
+        <div class="mt-5 flex gap-3"><a href="#" aria-label="Facebook" class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 hover:bg-brand">f</a><a href="#" aria-label="Instagram" class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 hover:bg-brand">◎</a><a href="#" aria-label="YouTube" class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 hover:bg-brand">▶</a></div>
+      </div>
+
+      <div><h3 class="font-black" data-en="Quick Links" data-bn="গুরুত্বপূর্ণ লিংক">গুরুত্বপূর্ণ লিংক</h3><div class="mt-5 space-y-3 text-sm text-slate-300"><a class="block hover:text-sunshine" href="#about" data-en="About Our School" data-bn="আমাদের স্কুল">আমাদের স্কুল</a><a class="block hover:text-sunshine" href="#teachers" data-en="Our Teachers" data-bn="শিক্ষকমণ্ডলী">শিক্ষকমণ্ডলী</a><a class="block hover:text-sunshine" href="#gallery" data-en="Photo Gallery" data-bn="ছবি গ্যালারি">ছবি গ্যালারি</a><a class="block hover:text-sunshine" href="#faq" data-en="FAQs" data-bn="সাধারণ জিজ্ঞাসা">সাধারণ জিজ্ঞাসা</a></div></div>
+
+      <div><h3 class="font-black" data-en="School Portal" data-bn="স্কুল পোর্টাল">স্কুল পোর্টাল</h3><div class="mt-5 space-y-3 text-sm text-slate-300"><a class="block hover:text-sunshine" href="/login?role=student" data-en="Student Login" data-bn="শিক্ষার্থী লগইন">শিক্ষার্থী লগইন</a><a class="block hover:text-sunshine" href="/login?role=guardian" data-en="Guardian Login" data-bn="অভিভাবক লগইন">অভিভাবক লগইন</a><a class="block hover:text-sunshine" href="/login?role=teacher" data-en="Teacher Login" data-bn="শিক্ষক লগইন">শিক্ষক লগইন</a><a class="block hover:text-sunshine" href="/login?role=admin" data-en="Admin Login" data-bn="অ্যাডমিন লগইন">অ্যাডমিন লগইন</a></div></div>
+
+      <div><h3 class="font-black" data-en="Get in Touch" data-bn="যোগাযোগ">যোগাযোগ</h3><div class="mt-5 space-y-4 text-sm text-slate-300"><p>📍 Dhaka, Bangladesh</p><p>📞 +880 1XXX-XXXXXX</p><p>✉️ info@yourschool.edu.bd</p><p data-en="Sun – Thu · 8:00 AM – 4:00 PM" data-bn="রবি – বৃহস্পতি · সকাল ৮টা – বিকেল ৪টা">রবি – বৃহস্পতি · সকাল ৮টা – বিকেল ৪টা</p></div></div>
+    </div>
+
+    <div class="border-t border-white/10">
+      <div class="mx-auto flex max-w-7xl flex-col justify-between gap-3 px-5 py-6 text-xs text-slate-400 sm:flex-row lg:px-8">
+        <p>© <span id="year"></span> Little Stars Academy. <span data-en="All rights reserved." data-bn="সর্বস্বত্ব সংরক্ষিত।">সর্বস্বত্ব সংরক্ষিত।</span></p>
+        <div class="flex gap-5"><a href="/privacy" class="hover:text-white" data-en="Privacy Policy" data-bn="গোপনীয়তা নীতি">গোপনীয়তা নীতি</a><a href="/terms" class="hover:text-white" data-en="Terms & Conditions" data-bn="শর্তাবলি">শর্তাবলি</a></div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Back to top -->
+  <button id="backToTop" class="fixed bottom-5 right-5 z-40 hidden h-12 w-12 rounded-2xl bg-brand text-xl font-black text-white shadow-xl transition hover:-translate-y-1" aria-label="Back to top">↑</button>
+
+  <script>
+    // Language toggle: Bangla <-> English
+    let currentLanguage = 'bn';
+    const langToggle = document.getElementById('langToggle');
+
+    function setLanguage(lang) {
+      currentLanguage = lang;
+      document.documentElement.lang = lang;
+
+      document.querySelectorAll('[data-en][data-bn]').forEach(element => {
+        const translation = element.dataset[lang];
+        if (translation !== undefined) element.textContent = translation;
+      });
+
+      langToggle.textContent = lang === 'bn' ? 'EN' : 'বাংলা';
+      document.title = lang === 'bn'
+        ? 'Little Stars Academy | School Management Portal'
+        : 'Little Stars Academy | School Management Portal';
+    }
+
+    langToggle.addEventListener('click', () => {
+      setLanguage(currentLanguage === 'bn' ? 'en' : 'bn');
+    });
+
+    // Mobile navigation
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // FAQ: keep only one item open at a time
+    document.querySelectorAll('#faq details').forEach(item => {
+      item.addEventListener('toggle', () => {
+        if (item.open) {
+          document.querySelectorAll('#faq details').forEach(other => {
+            if (other !== item) other.open = false;
+          });
+        }
+      });
+    });
+
+    // Demo contact form: no actual data is submitted
+    document.getElementById('contactForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const formMessage = document.getElementById('formMessage');
+      formMessage.textContent = currentLanguage === 'bn'
+        ? 'এটি ডেমো ফর্ম। বার্তা পাঠাতে Laravel backend যুক্ত করতে হবে।'
+        : 'This is a demo form. Connect a Laravel backend to send your message.';
+      formMessage.classList.remove('hidden');
+    });
+
+    // Back to top
+    const backToTop = document.getElementById('backToTop');
+    window.addEventListener('scroll', () => {
+      backToTop.classList.toggle('hidden', window.scrollY < 500);
+    });
+    backToTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+
+</body>
+</html>

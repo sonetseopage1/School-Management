@@ -1,0 +1,106 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Exam;
+use App\Models\Student;
+
+class ResultService
+{
+    /** Bangladesh GPA-5 scale. */
+    public static function grade(float $percent): array
+    {
+        return match (true) {
+            $percent >= 80 => ['A+', 5.0],
+            $percent >= 70 => ['A', 4.0],
+            $percent >= 60 => ['A-', 3.5],
+            $percent >= 50 => ['B', 3.0],
+            $percent >= 40 => ['C', 2.0],
+            $percent >= 33 => ['D', 1.0],
+            default => ['F', 0.0],
+        };
+    }
+
+    /**
+     * Build the full result sheet of an exam: one row per student, ranked.
+     *
+     * @return array{exam: Exam, subjects: \Illuminate\Support\Collection, rows: \Illuminate\Support\Collection}
+     */
+    public static function compile(Exam $exam, ?int $sectionId = null): array
+    {
+        $exam->loadMissing('schoolClass');
+        $subjects = $exam->examSubjects()->with('subject')->get();
+        $students = Student::active()
+            ->where('school_class_id', $exam->school_class_id)
+            ->when($sectionId, fn ($q) => $q->where('section_id', $sectionId))
+            ->with('section')
+            ->orderBy('roll')->orderBy('name')
+            ->get();
+        $marks = $exam->marks()->get()->groupBy('student_id');
+
+        $rows = $students->map(function (Student $s) use ($subjects, $marks) {
+            $mine = ($marks[$s->id] ?? collect())->keyBy('subject_id');
+            $total = 0;
+            $full = 0;
+            $points = 0;
+            $fails = 0;
+            $entered = 0;
+            $lines = [];
+            foreach ($subjects as $es) {
+                $m = $mine[$es->subject_id] ?? null;
+                $obtained = $m && ! $m->absent && $m->marks !== null ? (float) $m->marks : null;
+                $pct = $obtained !== null && $es->full_marks ? $obtained / $es->full_marks * 100 : 0;
+                [$letter, $gp] = self::grade($pct);
+                if ($obtained !== null && $obtained < $es->pass_marks) {
+                    $letter = 'F';
+                    $gp = 0.0;
+                }
+                if ($obtained === null) {
+                    $letter = $m && $m->absent ? 'AB' : '—';
+                    $gp = 0.0;
+                    $fails += $m && $m->absent ? 1 : 0;
+                } else {
+                    $entered++;
+                    $fails += $letter === 'F' ? 1 : 0;
+                }
+                $total += $obtained ?? 0;
+                $full += $es->full_marks;
+                $points += $gp;
+                $lines[$es->subject_id] = ['marks' => $obtained, 'letter' => $letter, 'gp' => $gp, 'absent' => (bool) ($m?->absent)];
+            }
+            $count = max(1, $subjects->count());
+            $gpa = $fails > 0 || $entered === 0 ? 0.0 : min(5.0, round($points / $count, 2));
+            $percent = $full ? round($total / $full * 100, 1) : 0;
+
+            return [
+                'student' => $s,
+                'lines' => $lines,
+                'total' => $total,
+                'full' => $full,
+                'percent' => $percent,
+                'gpa' => $gpa,
+                'letter' => $fails > 0 || $entered === 0 ? 'F' : self::grade($percent)[0],
+                'passed' => $fails === 0 && $entered > 0,
+                'complete' => $entered === $subjects->count(),
+            ];
+        });
+
+        $ranked = $rows->sortBy([['passed', 'desc'], ['gpa', 'desc'], ['total', 'desc']])->values()
+            ->map(function ($r, $i) {
+                $r['position'] = $r['passed'] ? $i + 1 : null;
+
+                return $r;
+            });
+
+        return ['exam' => $exam, 'subjects' => $subjects, 'rows' => $ranked];
+    }
+
+    /** Result of a single student in an exam (with position among class). */
+    public static function forStudent(Exam $exam, Student $student): ?array
+    {
+        $sheet = self::compile($exam);
+        $row = $sheet['rows']->firstWhere(fn ($r) => $r['student']->id === $student->id);
+
+        return $row ? ['exam' => $exam, 'subjects' => $sheet['subjects'], 'row' => $row, 'classSize' => $sheet['rows']->count()] : null;
+    }
+}

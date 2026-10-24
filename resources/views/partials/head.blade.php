@@ -1,0 +1,26 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>{{ $title ?? config('school.name') }}</title>
+<meta name="description" content="{{ $description ?? __('A modern, child-friendly school with smart learning, attendance, results and parent communication.') }}">
+<meta name="theme-color" content="#4667F5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Little Stars">
+<link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+<link rel="icon" href="{{ asset('icon.svg') }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ asset('icon.svg') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+@php
+    $cropText = [
+        'title' => __('Adjust photo'),
+        'hint' => __('Drag to move · scroll, pinch or use the slider to zoom'),
+        'replace' => __('Replace'),
+        'reset' => __('Fit'),
+        'apply' => __('Use photo'),
+    ];
+@endphp
+<script>window.__cropText = {!! json_encode($cropText, JSON_UNESCAPED_UNICODE) !!};</script>
+@vite(['resources/css/app.css', 'resources/js/app.js'])
