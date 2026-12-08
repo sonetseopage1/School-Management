@@ -23,7 +23,7 @@ function build() {
         </div>
         <div class="mx-auto mt-4 flex max-w-[320px] items-center gap-3">
           <button type="button" data-act="out" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-xl font-black">−</button>
-          <input id="cropZoom" type="range" min="1" max="4" step="0.01" value="1" class="w-full accent-[#4667F5]">
+          <input id="cropZoom" type="range" min="1" max="4" step="0.01" value="1" class="w-full accent-brand">
           <button type="button" data-act="in" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-xl font-black">+</button>
         </div>
         <div class="mt-5 grid grid-cols-3 gap-2">

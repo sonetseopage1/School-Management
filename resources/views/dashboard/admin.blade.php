@@ -2,7 +2,7 @@
 @section('title', __('Dashboard'))
 @section('subtitle', dfmt(now(), 'l, d F Y'))
 @section('content')
-    <div class="rounded-3xl bg-linear-to-r from-brand to-indigo-500 p-6 text-white shadow-xl shadow-blue-200">
+    <div class="rounded-3xl border-b-4 border-sunshine bg-brand p-6 text-white shadow-xl">
         <div class="text-sm font-bold text-blue-100">{{ __('Welcome back') }} 👋</div>
         <div class="mt-1 text-2xl font-black">{{ auth()->user()->displayName() }}</div>
         <div class="mt-4 flex flex-wrap gap-2">

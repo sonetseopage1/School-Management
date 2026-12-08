@@ -7,7 +7,7 @@
 
     <div class="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
         @foreach ($roles as $r)
-            <a href="{{ route('app.users.index', ['role' => $r]) }}" class="shrink-0 rounded-full px-4 py-2 text-sm font-extrabold {{ $r === $role ? 'bg-brand text-white shadow-md shadow-blue-200' : 'bg-white text-slate-500' }}">{{ __(ucfirst($r)) }}</a>
+            <a href="{{ route('app.users.index', ['role' => $r]) }}" class="shrink-0 rounded-full px-4 py-2 text-sm font-extrabold {{ $r === $role ? 'bg-brand text-white shadow-md' : 'bg-white text-slate-500' }}">{{ __(ucfirst($r)) }}</a>
         @endforeach
     </div>
 

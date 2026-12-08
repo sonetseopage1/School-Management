@@ -2,8 +2,8 @@
 @section('title', __('Dashboard'))
 @section('subtitle', dfmt(now(), 'l, d F Y'))
 @section('content')
-    <div class="rounded-3xl bg-linear-to-r from-green-500 to-emerald-600 p-6 text-white shadow-xl shadow-green-200">
-        <div class="text-sm font-bold text-green-100">{{ __('Welcome back') }} 👋</div>
+    <div class="rounded-3xl border-b-4 border-sunshine bg-brand p-6 text-white shadow-xl">
+        <div class="text-sm font-bold text-blue-100">{{ __('Welcome back') }} 👋</div>
         <div class="mt-1 text-2xl font-black">{{ auth()->user()->displayName() }}</div>
         <div class="mt-4 flex flex-wrap gap-2">
             <a href="{{ route('app.fees.create') }}" class="rounded-xl bg-white/20 px-4 py-2 text-sm font-extrabold hover:bg-white/30">➕ {{ __('Create invoices') }}</a>

@@ -12,68 +12,45 @@
 
 @section('content')
     {{-- Hero --}}
-    <section id="home" class="relative overflow-hidden">
-        <div class="absolute -left-24 top-20 h-72 w-72 rounded-full bg-yellow-100/70 blur-3xl"></div>
-        <div class="absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-blue-100/70 blur-3xl"></div>
-        <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-5 py-12 lg:grid-cols-2 lg:px-8 lg:py-24">
+    <section id="home" class="bg-cream">
+        <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 py-14 lg:grid-cols-2 lg:px-8 lg:py-24">
             <div>
-                <div class="mb-7 inline-flex items-center gap-2 rounded-full border border-green-100 bg-green-50 px-4 py-2 text-xs font-extrabold text-green-700">
-                    <span class="h-2 w-2 rounded-full bg-green-500"></span>{{ __('School & College · Class Six to HSC') }}
-                </div>
-                <h1 class="max-w-2xl text-4xl font-black leading-[1.15] tracking-tight text-ink sm:text-5xl">
+                <div class="eyebrow">{{ __('School & College · Class Six to HSC') }}</div>
+                <h1 class="mt-6 text-5xl font-bold leading-[1.15] text-brand sm:text-6xl">
                     {{ __('Learn with purpose,') }}<br>
-                    <span class="relative inline-block text-brand">{{ __('lead with confidence.') }}
-                        <svg class="absolute -bottom-3 left-0 w-full" viewBox="0 0 250 12" fill="none" aria-hidden="true"><path d="M4 8C65 1 171 1 245 7" stroke="#F5B83D" stroke-width="7" stroke-linecap="round"/></svg>
-                    </span>
+                    <span class="italic text-gold">{{ __('lead with confidence.') }}</span>
                 </h1>
-                <p class="mt-8 max-w-xl text-base leading-8 text-slate-500 sm:text-lg">{{ __('Dedicated teachers, well-equipped laboratories and a disciplined campus that prepares students for SSC, HSC and university admission.') }}</p>
+                <p class="mt-6 max-w-xl border-l-2 border-sunshine pl-5 text-lg leading-8 text-slate-600">{{ __('Dedicated teachers, well-equipped laboratories and a disciplined campus that prepares students for SSC, HSC and university admission.') }}</p>
                 <div class="mt-9 flex flex-wrap gap-3">
-                    <a href="{{ route('admission') }}" class="inline-flex items-center gap-3 rounded-2xl bg-brand px-7 py-4 font-extrabold text-white shadow-xl shadow-blue-200 transition hover:-translate-y-1 hover:bg-blue-700">{{ __('Explore Admissions') }} <span>→</span></a>
-                    <a href="#about" class="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-7 py-4 font-extrabold transition hover:border-brand hover:text-brand">
-                        <span class="flex h-7 w-7 items-center justify-center rounded-full bg-yellow-100 text-xs">▶</span>{{ __('Discover Our School') }}
-                    </a>
-                </div>
-                <div class="mt-10 flex items-center gap-4">
-                    <div class="flex -space-x-3">
-                        @foreach (['photo-1571260899304-425eee4c7efc', 'photo-1517486808906-6ca8b3f04846', 'photo-1522202176988-66273c2fd55f'] as $p)
-                            <img class="h-11 w-11 rounded-full border-4 border-white object-cover" src="https://images.unsplash.com/{{ $p }}?auto=format&fit=crop&w=100&q=80" alt="{{ __('Our students') }}">
-                        @endforeach
-                    </div>
-                    <div>
-                        <div class="font-black text-ink">{{ n(max($stats['students'], 1200)) }}+ {{ __('Students') }}</div>
-                        <div class="text-xs text-slate-500">{{ __('Trusted by students & guardians') }}</div>
-                    </div>
+                    <a href="{{ route('admission') }}" class="inline-flex items-center gap-3 rounded-xl bg-brand px-7 py-4 text-sm font-bold uppercase tracking-wider text-white transition hover:bg-blue-700">{{ __('Explore Admissions') }} <span>→</span></a>
+                    <a href="#about" class="inline-flex items-center rounded-xl border border-brand px-7 py-4 text-sm font-bold uppercase tracking-wider text-brand transition hover:bg-brand hover:text-white">{{ __('Discover Our School') }}</a>
                 </div>
             </div>
 
-            <div class="relative mx-auto w-full max-w-xl">
-                <div class="absolute -right-3 -top-3 h-2/3 w-2/3 rounded-3xl bg-sunshine"></div>
-                <div class="relative overflow-hidden rounded-3xl border-4 border-white bg-slate-100 shadow-2xl">
-                    <img class="h-[390px] w-full object-cover sm:h-[470px]" src="https://images.unsplash.com/photo-1571260899304-425eee4c7efc?auto=format&fit=crop&w=1000&q=85" alt="{{ __('College students in a classroom') }}">
-                    <div class="absolute inset-x-0 bottom-0 bg-linear-to-t from-ink/80 via-ink/30 to-transparent p-7 pb-20 pt-24 text-white">
-                        <div class="text-xs font-extrabold uppercase tracking-[.2em] text-yellow-300">Knowledge • Discipline • Excellence</div>
-                        <div class="mt-2 text-2xl font-black">{{ __('Preparing for SSC, HSC and beyond') }}</div>
-                    </div>
-                </div>
-                <div class="absolute -bottom-6 -left-4 rounded-2xl bg-white p-4 shadow-xl sm:-left-10">
-                    <div class="flex items-center gap-3">
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-100 text-2xl">🏆</div>
-                        <div><div class="text-lg font-black">{{ n(15) }}+ {{ __('Years') }}</div><div class="text-xs text-slate-500">{{ __('Of educational excellence') }}</div></div>
-                    </div>
-                </div>
-                <div class="absolute -bottom-6 -right-1 hidden rounded-2xl sm:block bg-white px-5 py-4 shadow-xl sm:-right-5">
-                    <div class="text-center text-2xl">🔬 📊 📚</div>
-                    <div class="mt-1 text-center text-xs font-extrabold">{{ __('Three academic groups') }}</div>
-                </div>
+            <figure class="mx-auto w-full max-w-xl border border-sunshine bg-white p-3">
+                <img class="h-80 w-full object-cover sm:h-[440px]" src="https://images.unsplash.com/photo-1571260899304-425eee4c7efc?auto=format&fit=crop&w=1000&q=85" alt="{{ __('College students in a classroom') }}">
+                <figcaption class="px-2 pb-1 pt-4 text-center font-display text-xl italic text-brand">{{ __('Preparing for SSC, HSC and beyond') }}</figcaption>
+            </figure>
+        </div>
+
+        <div class="border-y border-slate-200 bg-white">
+            <div class="mx-auto grid max-w-7xl divide-y divide-slate-200 px-5 text-center sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:px-8">
+                @foreach ([
+                    [n(max($stats['students'], 1200)).'+ '.__('Students'), __('Trusted by students & guardians')],
+                    [n(15).'+ '.__('Years'), __('Of educational excellence')],
+                    [__('Three academic groups'), __('Science').' · '.__('Business Studies').' · '.__('Humanities')],
+                ] as [$h, $s])
+                    <div class="px-4 py-6"><div class="font-display text-2xl font-bold text-brand">{{ $h }}</div><div class="mt-1 text-sm text-slate-500">{{ $s }}</div></div>
+                @endforeach
             </div>
         </div>
     </section>
 
     {{-- Academic programmes --}}
-    <section id="programmes" class="bg-[#F5F7FB] py-16">
+    <section id="programmes" class="bg-cream py-16">
         <div class="mx-auto max-w-7xl px-5 lg:px-8">
             <div class="text-center">
-                <div class="text-xs font-black uppercase tracking-[.25em] text-brand">{{ __('Academic programmes') }}</div>
+                <div class="eyebrow">{{ __('Academic programmes') }}</div>
                 <h2 class="mt-3 text-3xl font-black sm:text-4xl">{{ __('A clear path from Class Six to HSC') }}</h2>
                 <p class="mx-auto mt-3 max-w-xl text-slate-500">{{ __('National curriculum with board exam preparation at every stage.') }}</p>
             </div>
@@ -99,7 +76,7 @@
         <div class="mx-auto max-w-7xl px-5 lg:px-8">
             <div class="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <div class="text-xs font-black uppercase tracking-[.25em] text-coral">{{ __('Stay in the loop') }}</div>
+                    <div class="eyebrow">{{ __('Stay in the loop') }}</div>
                     <h2 class="mt-3 text-3xl font-black sm:text-4xl">{{ __('Latest Notices & Updates') }}</h2>
                 </div>
                 <a href="{{ route('public.notices') }}" class="font-extrabold text-brand hover:underline">{{ __('View all notices →') }}</a>
@@ -126,7 +103,7 @@
     </section>
 
     {{-- About --}}
-    <section id="about" class="bg-[#F5F7FB] py-20">
+    <section id="about" class="bg-cream py-20">
         <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 lg:grid-cols-2 lg:px-8">
             <div class="relative">
                 <div class="absolute -left-3 -top-3 h-full w-full rounded-3xl bg-brand/10"></div>
@@ -137,12 +114,12 @@
                 </div>
             </div>
             <div>
-                <div class="text-xs font-black uppercase tracking-[.25em] text-orange-500">{{ __('About us') }}</div>
+                <div class="eyebrow">{{ __('About us') }}</div>
                 <h2 class="mt-4 text-4xl font-black leading-tight sm:text-5xl">{{ __('Where ambition meets discipline.') }}</h2>
                 <p class="mt-5 leading-8 text-slate-600">{{ __('We help students think critically, study consistently and take responsibility. Subject teachers, regular assessments and mentoring support every learner towards their goals.') }}</p>
                 <div class="mt-7 grid grid-cols-2 gap-4">
-                    @foreach ([['👨‍🏫', 'Subject Specialists', 'Experienced faculty'], ['📝', 'Regular Model Tests', 'Board exam readiness'], ['🛡️', 'Safe Campus', 'Safety comes first'], ['🤝', 'Guardian Partnership', 'Progress shared regularly']] as [$ic, $h, $s])
-                        <div class="flex gap-3"><span class="text-2xl">{{ $ic }}</span><div><h3 class="font-black">{{ __($h) }}</h3><p class="mt-1 text-xs text-slate-500">{{ __($s) }}</p></div></div>
+                    @foreach ([['👩‍🏫', 'Subject Specialists', 'Experienced faculty'], ['📝', 'Regular Model Tests', 'Board exam readiness'], ['🛡️', 'Safe Campus', 'Safety comes first'], ['🤝', 'Guardian Partnership', 'Progress shared regularly']] as [$ic, $h, $s])
+                        <div class="flex gap-3"><span class="text-2xl text-gold"><x-icon :name="$ic" /></span><div><h3 class="font-black">{{ __($h) }}</h3><p class="mt-1 text-xs text-slate-500">{{ __($s) }}</p></div></div>
                     @endforeach
                 </div>
                 <a href="#facilities" class="mt-8 inline-flex items-center gap-2 font-extrabold text-brand">{{ __('Discover our approach →') }}</a>
@@ -164,7 +141,7 @@
     <section id="facilities" class="py-20">
         <div class="mx-auto max-w-7xl px-5 lg:px-8">
             <div class="mx-auto max-w-2xl text-center">
-                <div class="text-xs font-black uppercase tracking-[.25em] text-brand">{{ __('Our facilities') }}</div>
+                <div class="eyebrow">{{ __('Our facilities') }}</div>
                 <h2 class="mt-3 text-3xl font-black sm:text-4xl">{{ __('Everything students need to achieve') }}</h2>
                 <p class="mt-4 leading-7 text-slate-500">{{ __('Facilities that support serious study, practical skills and life beyond the classroom.') }}</p>
             </div>
@@ -178,7 +155,7 @@
                     ['💬', 'bg-orange-50', 'Guardian Communication', 'Stay connected with teachers through messages, updates and feedback.'],
                 ] as [$ic, $bg, $h, $d])
                     <article class="rounded-3xl border border-slate-100 p-7 transition hover:-translate-y-1 hover:shadow-soft">
-                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl {{ $bg }} text-3xl">{{ $ic }}</div>
+                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-sunshine text-3xl text-brand"><x-icon :name="$ic" /></div>
                         <h3 class="mt-5 text-xl font-black">{{ __($h) }}</h3>
                         <p class="mt-2 text-sm leading-7 text-slate-500">{{ __($d) }}</p>
                     </article>
@@ -188,10 +165,10 @@
     </section>
 
     {{-- Portal login --}}
-    <section id="portal" class="bg-[#F5F7FB] py-20">
+    <section id="portal" class="bg-cream py-20">
         <div class="mx-auto max-w-7xl px-5 lg:px-8">
             <div class="text-center">
-                <div class="text-xs font-black uppercase tracking-[.25em] text-brand">{{ __('One school, one smart system') }}</div>
+                <div class="eyebrow">{{ __('One school, one smart system') }}</div>
                 <h2 class="mt-3 text-3xl font-black sm:text-4xl">{{ __('Welcome to your school portal') }}</h2>
                 <p class="mt-3 text-slate-500">{{ __('Choose your account type to access your dedicated dashboard.') }}</p>
             </div>
@@ -204,7 +181,7 @@
                     ['student', '🎓', 'bg-purple-50', 'Student', 'Notes, results & routine'],
                 ] as [$role, $ic, $bg, $h, $d])
                     <a href="{{ route('login', ['role' => $role]) }}" class="group rounded-3xl border border-slate-100 bg-white p-5 text-center shadow-soft transition hover:-translate-y-2 hover:border-brand sm:p-6 {{ $loop->last ? 'col-span-2 lg:col-span-1' : '' }}">
-                        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl {{ $bg }} text-3xl">{{ $ic }}</div>
+                        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-sunshine text-3xl text-brand"><x-icon :name="$ic" /></div>
                         <h3 class="mt-4 font-black">{{ __($h) }}</h3>
                         <p class="mt-2 text-xs leading-5 text-slate-500">{{ __($d) }}</p>
                         <div class="mt-4 text-sm font-extrabold text-brand">{{ __('Login') }} ↗</div>
@@ -219,7 +196,7 @@
         <div class="mx-auto max-w-7xl px-5 lg:px-8">
             <div class="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <div class="text-xs font-black uppercase tracking-[.25em] text-coral">{{ __('Meet our team') }}</div>
+                    <div class="eyebrow">{{ __('Meet our team') }}</div>
                     <h2 class="mt-3 text-3xl font-black sm:text-4xl">{{ __('Teachers who inspire') }}</h2>
                     <p class="mt-3 text-slate-500">{{ __('Qualified subject teachers who mentor as well as teach.') }}</p>
                 </div>
@@ -235,10 +212,10 @@
 
     {{-- Gallery --}}
     @if ($gallery->count())
-    <section id="gallery" class="bg-[#F5F7FB] py-20">
+    <section id="gallery" class="bg-cream py-20">
         <div class="mx-auto max-w-7xl px-5 lg:px-8">
             <div class="text-center">
-                <div class="text-xs font-black uppercase tracking-[.25em] text-brand">{{ __('Campus life') }}</div>
+                <div class="eyebrow">{{ __('Campus life') }}</div>
                 <h2 class="mt-3 text-3xl font-black sm:text-4xl">{{ __('A peek into school life') }}</h2>
             </div>
             <div class="mt-10 grid auto-rows-[160px] grid-cols-2 gap-3 md:auto-rows-[220px] md:grid-cols-4 md:gap-4">
@@ -261,12 +238,12 @@
     <section id="testimonials" class="py-20">
         <div class="mx-auto max-w-7xl px-5 lg:px-8">
             <div class="mx-auto max-w-2xl text-center">
-                <div class="text-xs font-black uppercase tracking-[.25em] text-orange-500">{{ __('Words from our families') }}</div>
+                <div class="eyebrow">{{ __('Words from our families') }}</div>
                 <h2 class="mt-3 text-3xl font-black sm:text-4xl">{{ __('What guardians say') }}</h2>
             </div>
             <div class="mt-10 grid gap-5 md:grid-cols-3">
                 @foreach ($opinions as $o)
-                    @php $bgs = ['bg-[#FFF8E8]', 'bg-[#EAF8F0]', 'bg-[#F2EDFF]']; @endphp
+                    @php $bgs = ['bg-cream', 'bg-cream', 'bg-cream']; @endphp
                     <article class="rounded-3xl {{ $bgs[$loop->index % 3] }} p-7">
                         <div class="text-xl tracking-widest text-yellow-500">{{ str_repeat('★', $o->rating) }}<span class="text-yellow-200">{{ str_repeat('★', 5 - $o->rating) }}</span></div>
                         <p class="mt-5 leading-7 text-slate-600">“{{ $o->body }}”</p>
@@ -283,9 +260,7 @@
 
     {{-- Admission CTA --}}
     <section id="admission" class="px-5 pb-20 pt-4 lg:px-8">
-        <div class="relative mx-auto max-w-7xl overflow-hidden rounded-3xl bg-ink px-6 py-14 text-center text-white sm:px-14 sm:py-20">
-            <div class="absolute -right-10 -top-16 h-56 w-56 rounded-full bg-brand/40 blur-2xl"></div>
-            <div class="absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-orange-400/20 blur-2xl"></div>
+        <div class="relative mx-auto max-w-7xl overflow-hidden rounded-3xl border-4 border-double border-sunshine bg-brand px-6 py-14 text-center text-white sm:px-14 sm:py-20">
             <div class="relative">
                 <h2 class="mx-auto max-w-3xl text-3xl font-black sm:text-5xl">{{ __('Take the next step towards your future') }}</h2>
                 <p class="mx-auto mt-5 max-w-xl leading-7 text-slate-300">{{ __('Join a community where students are challenged, supported and prepared for what comes next.') }}</p>
@@ -299,13 +274,13 @@
 
     {{-- FAQ --}}
     @if ($faqs->count())
-    <section id="faq" class="bg-[#F5F7FB] py-20">
+    <section id="faq" class="bg-cream py-20">
         <div class="mx-auto grid max-w-7xl gap-10 px-5 lg:grid-cols-5 lg:px-8">
             <div class="lg:col-span-2">
-                <div class="text-xs font-black uppercase tracking-[.25em] text-brand">{{ __('Got questions?') }}</div>
+                <div class="eyebrow">{{ __('Got questions?') }}</div>
                 <h2 class="mt-3 text-3xl font-black sm:text-4xl">{{ __('Frequently asked questions') }}</h2>
                 <p class="mt-4 leading-7 text-slate-500">{{ __('Find quick answers about admission, school life and our online portal.') }}</p>
-                <div class="mt-7 rounded-3xl bg-white p-5 shadow-soft"><div class="text-3xl">💌</div><h3 class="mt-3 font-black">{{ __('Still curious?') }}</h3><p class="mt-2 text-sm text-slate-500">{{ __('Our team is happy to help.') }}</p><a href="#contact" class="mt-4 inline-block font-extrabold text-brand">{{ __('Contact us →') }}</a></div>
+                <div class="mt-7 rounded-3xl bg-white p-5 shadow-soft"><div class="text-3xl text-gold"><x-icon name="✉️" /></div><h3 class="mt-3 font-black">{{ __('Still curious?') }}</h3><p class="mt-2 text-sm text-slate-500">{{ __('Our team is happy to help.') }}</p><a href="#contact" class="mt-4 inline-block font-extrabold text-brand">{{ __('Contact us →') }}</a></div>
             </div>
             <div class="space-y-3 lg:col-span-3">
                 @include('public.partials.faq-list', ['faqs' => $faqs])
@@ -318,13 +293,13 @@
     <section id="contact" class="py-20">
         <div class="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-2 lg:px-8">
             <div>
-                <div class="text-xs font-black uppercase tracking-[.25em] text-brand">{{ __("We'd love to hear from you") }}</div>
+                <div class="eyebrow">{{ __("We'd love to hear from you") }}</div>
                 <h2 class="mt-3 text-4xl font-black">{{ __("Let's start a conversation") }}</h2>
                 <p class="mt-4 max-w-lg leading-7 text-slate-500">{{ __('Have a question about admissions, classes or school facilities? Send us a message.') }}</p>
                 <div class="mt-8 space-y-5">
-                    <div class="flex items-center gap-4"><div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-xl">📍</div><div><div class="font-black">{{ __('Visit our campus') }}</div><div class="mt-1 text-sm text-slate-500">{{ $bn ? config('school.address_bn') : config('school.address') }}</div></div></div>
-                    <div class="flex items-center gap-4"><div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-green-50 text-xl">📞</div><div><div class="font-black">{{ __('Call the school office') }}</div><div class="mt-1 text-sm text-slate-500">{{ config('school.phone') }}</div></div></div>
-                    <div class="flex items-center gap-4"><div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-xl">✉️</div><div><div class="font-black">{{ __('Email us') }}</div><div class="mt-1 text-sm text-slate-500">{{ config('school.email') }}</div></div></div>
+                    <div class="flex items-center gap-4"><div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-xl text-brand"><x-icon name="📍" /></div><div><div class="font-black">{{ __('Visit our campus') }}</div><div class="mt-1 text-sm text-slate-500">{{ $bn ? config('school.address_bn') : config('school.address') }}</div></div></div>
+                    <div class="flex items-center gap-4"><div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-green-50 text-xl text-brand"><x-icon name="📞" /></div><div><div class="font-black">{{ __('Call the school office') }}</div><div class="mt-1 text-sm text-slate-500">{{ config('school.phone') }}</div></div></div>
+                    <div class="flex items-center gap-4"><div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-xl text-brand"><x-icon name="✉️" /></div><div><div class="font-black">{{ __('Email us') }}</div><div class="mt-1 text-sm text-slate-500">{{ config('school.email') }}</div></div></div>
                 </div>
             </div>
             @include('public.partials.contact-form')

@@ -6,7 +6,7 @@
         @if ($me->hasRole('admin'))
             <a href="{{ route('app.students.edit', $student) }}" class="btn-soft">✏️ {{ __('Edit') }}</a>
         @endif
-        <a href="{{ route('app.idcards.print', ['students' => [$student->id]]) }}" target="_blank" class="btn-ghost">🪪 {{ __('ID Card') }}</a>
+        <a href="{{ route('app.idcards.print', ['students' => [$student->id]]) }}" target="_blank" class="btn-ghost"><x-icon name="🪪" /> {{ __('ID Card') }}</a>
     </x-head>
 
     <div class="card flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">

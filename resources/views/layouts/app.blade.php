@@ -10,22 +10,22 @@
     $isActive = fn ($item) => request()->routeIs($item['match']);
     $moreActive = collect($nav['more'])->contains($isActive);
 @endphp
-<body class="bg-[#F5F7FB] text-ink antialiased">
+<body class="bg-cream text-ink antialiased">
 
     {{-- Desktop sidebar --}}
     <aside class="no-print fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-slate-100 bg-white lg:flex">
         <a href="{{ route('home') }}" class="flex items-center gap-3 px-5 py-5">
-            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand text-2xl shadow-lg shadow-blue-200">🎓</span>
+            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand text-sunshine text-2xl shadow-lg"><x-icon name="🎓" /></span>
             <span>
-                <span class="block text-lg font-black leading-tight">{{ config('school.short_name') }}<span class="text-brand">.</span></span>
+                <span class="block font-display text-xl font-bold leading-tight">{{ config('school.short_name') }}<span class="text-brand">.</span></span>
                 <span class="block text-[10px] font-extrabold uppercase tracking-[.2em] text-slate-400">{{ $me->roleLabel() }}</span>
             </span>
         </a>
         <nav class="flex-1 space-y-1 overflow-y-auto px-3 pb-4">
             @foreach (array_merge($nav['main'], $nav['more']) as $item)
                 <a href="{{ route($item['route']) }}"
-                   class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition {{ $isActive($item) ? 'bg-brand text-white shadow-md shadow-blue-200' : 'text-slate-600 hover:bg-slate-50' }}">
-                    <span class="w-6 text-center text-lg">{{ $item['icon'] }}</span>
+                   class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition {{ $isActive($item) ? 'bg-brand text-white shadow-md' : 'text-slate-600 hover:bg-slate-50' }}">
+                    <span class="flex w-6 justify-center text-lg"><x-icon :name="$item['icon']" /></span>
                     <span>{{ $item['label'] }}</span>
                     @if ($item['route'] === 'app.messages' && $unread)
                         <span class="ml-auto rounded-full bg-coral px-2 py-0.5 text-[10px] font-black text-white">{{ n($unread) }}</span>
@@ -36,7 +36,7 @@
         <form method="POST" action="{{ route('logout') }}" class="border-t border-slate-100 p-3">
             @csrf
             <button class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold text-red-500 hover:bg-red-50">
-                <span class="w-6 text-center text-lg">🚪</span> {{ __('Logout') }}
+                <span class="flex w-6 justify-center text-lg"><x-icon name="🚪" /></span> {{ __('Logout') }}
             </button>
         </form>
     </aside>
@@ -45,7 +45,7 @@
         {{-- Top app bar --}}
         <header class="no-print sticky top-0 z-30 border-b border-slate-100 bg-white/95 backdrop-blur-xl">
             <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 lg:px-8">
-                <a href="{{ route('app.dashboard') }}" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand text-xl shadow-md shadow-blue-200 lg:hidden">🎓</a>
+                <a href="{{ route('app.dashboard') }}" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand text-sunshine text-xl shadow-md lg:hidden"><x-icon name="🎓" /></a>
                 <div class="min-w-0 flex-1">
                     <div class="truncate text-lg font-black leading-tight">@yield('title', __('Dashboard'))</div>
                     @hasSection('subtitle')
@@ -54,7 +54,7 @@
                 </div>
                 @include('partials.lang-switch')
                 <a href="{{ route('app.messages') }}" class="relative flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-lg" aria-label="{{ __('Messages') }}">
-                    🔔
+                    <x-icon name="🔔" />
                     @if ($unread)<span class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-coral px-1 text-[10px] font-black text-white">{{ n($unread) }}</span>@endif
                 </a>
                 <a href="{{ route('app.profile') }}" class="shrink-0"><img src="{{ $me->avatarUrl() }}" class="h-10 w-10 rounded-xl object-cover" alt=""></a>
@@ -82,13 +82,13 @@
         <div class="mx-auto grid max-w-lg grid-cols-5">
             @foreach ($nav['main'] as $item)
                 <a href="{{ route($item['route']) }}" class="relative flex flex-col items-center gap-0.5 py-2 text-[11px] font-extrabold {{ $isActive($item) ? 'text-brand' : 'text-slate-400' }}">
-                    <span class="flex h-8 w-12 items-center justify-center rounded-full text-xl transition {{ $isActive($item) ? 'bg-blue-50' : '' }}">{{ $item['icon'] }}</span>
+                    <span class="flex h-8 w-12 items-center justify-center rounded-full text-xl transition {{ $isActive($item) ? 'bg-blue-50' : '' }}"><x-icon :name="$item['icon']" /></span>
                     <span class="max-w-full truncate px-1">{{ $item['label'] }}</span>
                     @if ($item['route'] === 'app.messages' && $unread)<span class="absolute right-4 top-1 h-2.5 w-2.5 rounded-full bg-coral"></span>@endif
                 </a>
             @endforeach
             <button type="button" data-toggle="#moreSheet" class="flex flex-col items-center gap-0.5 py-2 text-[11px] font-extrabold {{ $moreActive ? 'text-brand' : 'text-slate-400' }}">
-                <span class="flex h-8 w-12 items-center justify-center rounded-full text-xl {{ $moreActive ? 'bg-blue-50' : '' }}">☰</span>
+                <span class="flex h-8 w-12 items-center justify-center rounded-full text-xl {{ $moreActive ? 'bg-blue-50' : '' }}"><x-icon name="☰" /></span>
                 <span>{{ __('More') }}</span>
             </button>
         </div>
@@ -109,11 +109,11 @@
             <div class="grid grid-cols-3 gap-3 sm:grid-cols-4">
                 @foreach ($nav['more'] as $item)
                     <a href="{{ route($item['route']) }}" class="flex flex-col items-center gap-1.5 rounded-2xl p-3 text-center text-xs font-extrabold {{ $isActive($item) ? 'bg-blue-50 text-brand' : 'bg-slate-50 text-slate-600' }}">
-                        <span class="text-2xl">{{ $item['icon'] }}</span>
+                        <span class="text-2xl"><x-icon :name="$item['icon']" /></span>
                         <span class="leading-tight">{{ $item['label'] }}</span>
                     </a>
                 @endforeach
-                <a href="{{ route('home') }}" class="flex flex-col items-center gap-1.5 rounded-2xl bg-slate-50 p-3 text-center text-xs font-extrabold text-slate-600"><span class="text-2xl">🌐</span><span>{{ __('Website') }}</span></a>
+                <a href="{{ route('home') }}" class="flex flex-col items-center gap-1.5 rounded-2xl bg-slate-50 p-3 text-center text-xs font-extrabold text-slate-600"><span class="text-2xl"><x-icon name="🌐" /></span><span>{{ __('Website') }}</span></a>
             </div>
             <form method="POST" action="{{ route('logout') }}" class="mt-4">
                 @csrf

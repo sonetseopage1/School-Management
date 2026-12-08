@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
 <head>@include('partials.head', ['title' => __('Portal Login').' | '.config('school.name')])</head>
-<body class="min-h-screen bg-[#F5F7FB] text-ink antialiased">
+<body class="min-h-screen bg-cream text-ink antialiased">
     @php
         $roles = [
             'admin' => ['🛡️', 'Admin'], 'accounts' => ['💰', 'Accounts'], 'teacher' => ['👩‍🏫', 'Teacher'],
@@ -20,17 +20,17 @@
 
         <div class="flex flex-1 flex-col justify-center py-8">
             <div class="text-center">
-                <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-brand text-5xl shadow-xl shadow-blue-200">🎓</div>
+                <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-4 border-double border-sunshine bg-brand text-sunshine text-4xl shadow-xl"><x-icon name="🎓" /></div>
                 <h1 class="mt-5 text-3xl font-black">{{ __('Welcome back!') }}</h1>
                 <p class="mt-2 text-slate-500">{{ __('Log in to your school portal') }}</p>
             </div>
 
-            <form method="POST" action="{{ route('login') }}" class="mt-8 rounded-3xl border border-slate-100 bg-white p-6 shadow-soft">
+            <form method="POST" action="{{ route('login') }}" class="mt-8 border border-slate-200 border-t-4 border-t-brand bg-white p-6">
                 @csrf
                 <div class="mb-5 grid grid-cols-5 gap-1.5">
                     @foreach ($roles as $key => [$icon, $label])
                         <button type="button" data-demo="{{ $demo[$key] }}" class="role-pick flex flex-col items-center gap-1 rounded-2xl border-2 py-2 text-[10px] font-extrabold {{ $role === $key ? 'border-brand bg-blue-50 text-brand' : 'border-transparent bg-slate-50 text-slate-500' }}">
-                            <span class="text-xl">{{ $icon }}</span>{{ __($label) }}
+                            <span class="text-xl"><x-icon :name="$icon" /></span>{{ __($label) }}
                         </button>
                     @endforeach
                 </div>
@@ -48,7 +48,7 @@
                     <button class="btn-primary w-full py-4 text-base">{{ __('Login') }} →</button>
                 </div>
                 @if (app()->environment('local'))
-                    <p class="mt-4 rounded-xl bg-yellow-50 p-3 text-xs leading-5 text-yellow-800">🔑 {{ __('Demo accounts: tap a role above to fill the email. Password for all:') }} <b>password</b></p>
+                    <p class="mt-4 rounded-xl bg-yellow-50 p-3 text-xs leading-5 text-yellow-800">{{ __('Demo accounts: tap a role above to fill the email. Password for all:') }} <b>password</b></p>
                 @endif
             </form>
         </div>

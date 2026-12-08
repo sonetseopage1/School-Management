@@ -9,13 +9,13 @@
     @else
         <div class="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
             @foreach ($exams as $e)
-                <a href="{{ route('app.my.results', ['student' => $student->id, 'exam' => $e->id]) }}" class="shrink-0 rounded-full px-4 py-2 text-sm font-extrabold {{ $exam->id === $e->id ? 'bg-brand text-white shadow-md shadow-blue-200' : 'bg-white text-slate-500' }}">{{ $e->t('name') }}</a>
+                <a href="{{ route('app.my.results', ['student' => $student->id, 'exam' => $e->id]) }}" class="shrink-0 rounded-full px-4 py-2 text-sm font-extrabold {{ $exam->id === $e->id ? 'bg-brand text-white shadow-md' : 'bg-white text-slate-500' }}">{{ $e->t('name') }}</a>
             @endforeach
         </div>
 
         @if ($res)
             @php $row = $res['row']; @endphp
-            <div class="rounded-3xl p-6 text-white shadow-xl {{ $row['passed'] ? 'bg-linear-to-r from-green-500 to-emerald-600 shadow-green-200' : 'bg-linear-to-r from-red-500 to-orange-500 shadow-red-200' }}">
+            <div class="rounded-3xl p-6 text-white shadow-xl {{ $row['passed'] ? 'border-b-4 border-sunshine bg-brand' : 'bg-linear-to-r from-red-500 to-orange-500 shadow-red-200' }}">
                 <div class="flex items-center justify-between gap-4">
                     <div>
                         <div class="text-sm font-bold opacity-80">{{ $exam->t('name') }}</div>

@@ -1,7 +1,7 @@
 @extends('layouts.public')
 @section('title', __('Our Teachers'))
 @section('content')
-    <section class="bg-[#F4F7FF] py-14">
+    <section class="bg-cream py-14">
         <div class="mx-auto max-w-7xl px-5 text-center lg:px-8">
             <div class="text-xs font-black uppercase tracking-[.25em] text-coral">{{ __('Meet our team') }}</div>
             <h1 class="mt-3 text-4xl font-black">{{ __('Teachers who inspire') }}</h1>

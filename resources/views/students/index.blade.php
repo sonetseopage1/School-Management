@@ -5,7 +5,7 @@
         @if (auth()->user()->hasRole('admin'))
             <a href="{{ route('app.students.create') }}" class="btn-primary">➕ {{ __('Add student') }}</a>
         @endif
-        <a href="{{ route('app.idcards.index', request()->only('class', 'section')) }}" class="btn-ghost">🪪 {{ __('ID Cards') }}</a>
+        <a href="{{ route('app.idcards.index', request()->only('class', 'section')) }}" class="btn-ghost"><x-icon name="🪪" /> {{ __('ID Cards') }}</a>
     </x-head>
 
     <form method="GET" class="card mb-4 space-y-3 !p-4">
