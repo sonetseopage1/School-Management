@@ -14,7 +14,7 @@
     <div class="sheet mx-auto my-4 max-w-[210mm] bg-white p-6 shadow-xl sm:p-10">
         @unless (View::hasSection('noletterhead'))
             <div class="mb-5 flex items-center gap-4 border-b-2 border-ink pb-4">
-                <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand text-3xl text-white print:border">🎓</div>
+                <x-school-logo class="h-14 w-14"><div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand text-3xl text-white print:border">🎓</div></x-school-logo>
                 <div>
                     <div class="text-2xl font-black leading-tight">{{ app()->getLocale() === 'bn' ? config('school.name_bn') : config('school.name') }}</div>
                     <div class="text-xs text-slate-500">{{ app()->getLocale() === 'bn' ? config('school.address_bn') : config('school.address') }} · {{ config('school.phone') }}</div>

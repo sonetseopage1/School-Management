@@ -93,6 +93,36 @@
     .tbl tr:hover td { @apply bg-slate-50/50; }
 }
 
+/* public website: bright, rounded, sans-serif (the portal keeps the classic theme) */
+.landing {
+    --font-sans: 'Inter', 'Hind Siliguri', sans-serif;
+    --font-display: 'Inter', 'Hind Siliguri', sans-serif;
+    --color-brand: #0A2A5E;
+    --color-ink: #14213D;
+    --color-sunshine: #FFD25A;
+    --color-cream: #F7F5F0;
+    --color-blue-50: #E9F0FC;
+    --color-blue-100: #D6E3F8;
+    --color-blue-200: #B4CBF0;
+    --color-blue-700: #17448A;
+    --color-slate-50: #F6F8FB;
+    --color-slate-100: #E9EDF4;
+    --color-slate-200: #DAE0EA;
+    --color-slate-300: #C3CCDA;
+    --color-slate-400: #8793A8;
+    --color-slate-500: #5B677D;
+    --color-slate-600: #404B61;
+    --radius-lg: 0.5rem;
+    --radius-xl: 0.75rem;
+    --radius-2xl: 1rem;
+    --radius-3xl: 1.5rem;
+    font-family: var(--font-sans);
+}
+.landing .eyebrow { @apply gap-2 text-xs font-semibold normal-case tracking-normal text-ink; }
+.landing .eyebrow::before { @apply h-1 w-5 rounded-full; }
+.landing .hand { font-family: 'Caveat', 'Hind Siliguri', cursive; line-height: 1.1; }
+.shadow-panel { box-shadow: 0 10px 35px -8px rgb(10 42 94 / 0.16); }
+
 /* app shell: bottom bar safe area */
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
 .no-scrollbar::-webkit-scrollbar { display: none; }

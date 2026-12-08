@@ -20,7 +20,7 @@
 
         <div class="flex flex-1 flex-col justify-center py-8">
             <div class="text-center">
-                <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-4 border-double border-sunshine bg-brand text-sunshine text-4xl shadow-xl"><x-icon name="🎓" /></div>
+                <x-school-logo class="mx-auto h-20 w-20"><div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-4 border-double border-sunshine bg-brand text-sunshine text-4xl shadow-xl"><x-icon name="🎓" /></div></x-school-logo>
                 <h1 class="mt-5 text-3xl font-black">{{ __('Welcome back!') }}</h1>
                 <p class="mt-2 text-slate-500">{{ __('Log in to your school portal') }}</p>
             </div>

@@ -1,6 +1,6 @@
 // Minimal service worker: lets the portal be installed like an app and
 // shows a friendly offline page when the network is unavailable.
-const CACHE = 'bright-future-v5';
+const CACHE = 'school-portal-v6';
 const OFFLINE = '/offline.html';
 
 self.addEventListener('install', (e) => {

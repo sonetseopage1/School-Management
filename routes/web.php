@@ -26,6 +26,8 @@ Route::controller(PublicController::class)->group(function () {
     Route::get('/notices', 'notices')->name('public.notices');
     Route::get('/notices/{notice}', 'notice')->name('public.notice');
     Route::get('/faq', 'faq')->name('faq');
+    Route::get('/contact', 'contact')->name('contact');
+    Route::get('/manifest.webmanifest', 'manifest')->name('manifest');
     Route::get('/admission', 'admission')->name('admission');
     Route::post('/inquiry', 'inquiry')->name('inquiry')->middleware('throttle:10,1');
     Route::get('/page/{page}', 'page')->name('page');
@@ -177,6 +179,14 @@ Route::middleware('auth')->prefix('app')->name('app.')->group(function () {
         Route::delete('/exams/{exam}', [ExamController::class, 'destroy'])->name('exams.destroy');
         Route::post('/exams/{exam}/publish', [ExamController::class, 'publish'])->name('exams.publish');
 
+        Route::get('/site/settings', [Site::class, 'settings'])->name('site.settings');
+        Route::put('/site/settings', [Site::class, 'settingsUpdate'])->name('site.settings.update');
+        Route::get('/site/hero', [Site::class, 'hero'])->name('site.hero');
+        Route::put('/site/hero', [Site::class, 'heroUpdate'])->name('site.hero.update');
+        Route::get('/site/campus', [Site::class, 'campus'])->name('site.campus');
+        Route::put('/site/campus', [Site::class, 'campusUpdate'])->name('site.campus.update');
+        Route::post('/site/facilities', [Site::class, 'facilityStore'])->name('site.facilities.store');
+        Route::delete('/site/facilities/{facility}', [Site::class, 'facilityDestroy'])->name('site.facilities.destroy');
         Route::get('/site/gallery', [Site::class, 'gallery'])->name('site.gallery');
         Route::post('/site/gallery', [Site::class, 'galleryStore'])->name('site.gallery.store');
         Route::delete('/site/gallery/{item}', [Site::class, 'galleryDestroy'])->name('site.gallery.destroy');

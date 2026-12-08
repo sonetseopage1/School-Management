@@ -8,11 +8,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="{{ config('school.short_name') }}">
-<link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
-<link rel="icon" href="{{ asset('icon.svg') }}" type="image/svg+xml">
-<link rel="apple-touch-icon" href="{{ asset('icon.svg') }}">
+<link rel="manifest" href="{{ route('manifest') }}">
+<link rel="icon" href="{{ media(config('school.logo'), asset('icon.svg')) }}">
+<link rel="apple-touch-icon" href="{{ media(config('school.logo'), asset('icon.svg')) }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,700&family=Noto+Serif+Bengali:wght@600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Caveat:wght@700&family=Inter:wght@400;500;600;700;800&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,700&family=Noto+Serif+Bengali:wght@600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
 @php
     $cropText = [
         'title' => __('Adjust photo'),

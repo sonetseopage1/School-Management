@@ -25,7 +25,7 @@ class SmokeTest extends TestCase
         $student = Student::where('school_class_id', $exam->school_class_id)->first();
 
         return [
-            route('home'), route('teachers'), route('gallery'), route('public.notices'), route('faq'), route('admission'), route('page', 'privacy'), route('login'),
+            route('home'), route('teachers'), route('gallery'), route('public.notices'), route('faq'), route('admission'), route('contact'), route('page', 'privacy'), route('login'),
             route('public.notice', Notice::where('is_public', true)->first()),
             route('app.dashboard'), route('app.profile'), route('app.notices'), route('app.notices.show', Notice::where('audience', 'all')->first()),
             route('app.messages'), route('app.messages.new'), route('app.notes'), route('app.notes.create'), route('app.notices.create'),
@@ -41,7 +41,7 @@ class SmokeTest extends TestCase
             route('app.exams.marks', $exam), route('app.exams.results', $exam), route('app.exams.reportcards', $exam), route('app.exams.reportcard', [$exam, $student]),
             route('app.questions.index'), route('app.questions.create'), route('app.papers.index'), route('app.papers.generate'),
             route('app.fees.index'), route('app.fees.create'), route('app.fees.show', Fee::first()), route('app.receipts.show', Payment::first()), route('app.expenses.index'),
-            route('app.site.gallery'), route('app.site.faqs'), route('app.site.opinions'), route('app.site.inquiries'),
+            route('app.site.settings'), route('app.site.hero'), route('app.site.campus'), route('app.site.gallery'), route('app.site.faqs'), route('app.site.opinions'), route('app.site.inquiries'),
         ];
     }
 

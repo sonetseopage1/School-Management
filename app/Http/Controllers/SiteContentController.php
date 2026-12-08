@@ -2,15 +2,139 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CampusFacility;
+use App\Models\CampusSection;
 use App\Models\Faq;
 use App\Models\GalleryItem;
+use App\Models\HomeHero;
 use App\Models\Inquiry;
 use App\Models\Opinion;
+use App\Models\SchoolSetting;
 use Illuminate\Http\Request;
 
-/** Admin: gallery, FAQ, opinions and inquiries; guardians/teachers: submit opinions. */
+/** Admin: campus section, gallery, FAQ, opinions and inquiries; guardians/teachers: submit opinions. */
 class SiteContentController extends Controller
 {
+    // ---- school settings -------------------------------------------------
+
+    public function settings()
+    {
+        return view('admin.site.settings');
+    }
+
+    public function settingsUpdate(Request $request)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:120',
+            'name_bn' => 'required|string|max:120',
+            'short_name' => 'required|string|max:30',
+            'tagline' => 'nullable|string|max:60',
+            'motto' => 'nullable|string|max:80',
+            'phone' => 'nullable|string|max:40',
+            'email' => 'nullable|email|max:120',
+            'address' => 'nullable|string|max:200',
+            'address_bn' => 'nullable|string|max:200',
+            'facebook' => 'nullable|url:http,https|max:255',
+            'youtube' => 'nullable|url:http,https|max:255',
+            'linkedin' => 'nullable|url:http,https|max:255',
+            'logo' => 'nullable|image|extensions:png,jpg,jpeg,webp|max:2048',
+        ]);
+        unset($data['logo']);
+
+        $setting = SchoolSetting::firstOrNew();
+        if ($request->hasFile('logo') || $request->boolean('remove_logo')) {
+            delete_upload($setting->logo);
+            $data['logo'] = $request->hasFile('logo') ? store_upload($request->file('logo'), 'logo') : null;
+        }
+        $setting->fill($data)->save();
+
+        return back()->with('ok', __('Saved.'));
+    }
+
+    // ---- hero banner -----------------------------------------------------
+
+    public function hero()
+    {
+        return view('admin.site.hero', ['hero' => HomeHero::firstOrNew()]);
+    }
+
+    public function heroUpdate(Request $request)
+    {
+        $request->validate(['image' => 'nullable|image|extensions:jpg,jpeg,png,webp|max:6144']);
+
+        $hero = HomeHero::firstOrNew();
+        if ($request->hasFile('image') || $request->boolean('remove_image')) {
+            delete_upload($hero->image);
+            $hero->image = $request->hasFile('image') ? store_upload($request->file('image'), 'hero') : null;
+            $hero->save();
+        }
+
+        return back()->with('ok', __('Saved.'));
+    }
+
+    // ---- campus & facilities ---------------------------------------------
+
+    public function campus()
+    {
+        return view('admin.site.campus', [
+            'section' => CampusSection::firstOrNew(),
+            'facilities' => CampusFacility::ordered()->get(),
+        ]);
+    }
+
+    public function campusUpdate(Request $request)
+    {
+        $data = $request->validate([
+            'youtube_url' => ['nullable', 'string', 'max:255', function (string $attribute, mixed $value, \Closure $fail): void {
+                if (! CampusSection::youtubeIdFrom($value)) {
+                    $fail(__('Enter a valid YouTube video link.'));
+                }
+            }],
+            'image' => 'nullable|image|extensions:jpg,jpeg,png,webp|max:6144',
+            'badge' => 'nullable|string|max:80',
+            'badge_bn' => 'nullable|string|max:80',
+            'title' => 'nullable|string|max:120',
+            'title_bn' => 'nullable|string|max:120',
+            'description' => 'nullable|string|max:400',
+            'description_bn' => 'nullable|string|max:400',
+        ]);
+        unset($data['image']);
+
+        $section = CampusSection::firstOrNew();
+        if ($request->hasFile('image') || $request->boolean('remove_image')) {
+            delete_upload($section->image);
+            $data['image'] = $request->hasFile('image') ? store_upload($request->file('image'), 'campus') : null;
+        }
+        $section->fill($data)->save();
+
+        return back()->with('ok', __('Saved.'));
+    }
+
+    public function facilityStore(Request $request)
+    {
+        $data = $request->validate([
+            'facility_title' => 'required|string|max:60',
+            'facility_title_bn' => 'nullable|string|max:60',
+            'facility_image' => 'required|image|extensions:jpg,jpeg,png,webp|max:6144',
+        ]);
+        CampusFacility::create([
+            'title' => $data['facility_title'],
+            'title_bn' => $data['facility_title_bn'] ?? null,
+            'image' => store_upload($request->file('facility_image'), 'campus'),
+            'sort_order' => CampusFacility::max('sort_order') + 1,
+        ]);
+
+        return back()->with('ok', __('Photo added.'));
+    }
+
+    public function facilityDestroy(CampusFacility $facility)
+    {
+        delete_upload($facility->image);
+        $facility->delete();
+
+        return back()->with('ok', __('Deleted.'));
+    }
+
     // ---- gallery ---------------------------------------------------------
 
     public function gallery()
