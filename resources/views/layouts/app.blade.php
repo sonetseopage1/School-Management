@@ -52,7 +52,7 @@
                         <div class="truncate text-xs text-slate-500">@yield('subtitle')</div>
                     @endif
                 </div>
-                <a href="{{ route('locale', app()->getLocale() === 'bn' ? 'en' : 'bn') }}" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-black hover:bg-slate-50">{{ app()->getLocale() === 'bn' ? 'EN' : 'বাংলা' }}</a>
+                @include('partials.lang-switch')
                 <a href="{{ route('app.messages') }}" class="relative flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-lg" aria-label="{{ __('Messages') }}">
                     🔔
                     @if ($unread)<span class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-coral px-1 text-[10px] font-black text-white">{{ n($unread) }}</span>@endif

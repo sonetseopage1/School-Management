@@ -15,18 +15,19 @@
 @endphp
 <body class="bg-[#FFFEFA] pb-20 text-ink antialiased lg:pb-0">
 
-    <div class="bg-ink px-4 py-2.5 text-center text-sm text-white">
-        <span class="mr-2">📢</span>{{ __('Admission Open for :year Session!', ['year' => n((int) config('school.academic_year') + 1)]) }}
-        <a href="{{ route('admission') }}" class="ml-2 font-extrabold text-sunshine underline underline-offset-4">{{ __('Apply Now →') }}</a>
+    <div class="flex items-center justify-center gap-1.5 whitespace-nowrap bg-ink px-2 py-2.5 text-[11px] text-white min-[360px]:text-xs sm:gap-3 sm:px-4 sm:text-sm">
+        <span>📢</span>
+        <span>{{ __('Admission Open for :year Session!', ['year' => n((int) config('school.academic_year') + 1)]) }}</span>
+        <a href="{{ route('admission') }}" class="font-extrabold text-sunshine underline underline-offset-4">{{ __('Apply Now →') }}</a>
     </div>
 
     <header class="sticky top-0 z-50 border-b border-slate-100 bg-white/95 backdrop-blur-xl">
-        <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3 lg:px-8 lg:py-4">
-            <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-3">
-                <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand text-3xl shadow-lg shadow-blue-200">🎒</div>
-                <div>
-                    <div class="text-xl font-black tracking-tight text-ink">Little Stars<span class="text-brand">.</span></div>
-                    <div class="text-[10px] font-extrabold uppercase tracking-[.2em] text-slate-400">{{ config('school.tagline') }}</div>
+        <nav class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-5 lg:px-8 lg:py-4">
+            <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-2 sm:gap-3">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand text-2xl shadow-lg shadow-blue-200 sm:h-12 sm:w-12 sm:text-3xl">🎒</div>
+                <div class="min-w-0">
+                    <div class="truncate text-base font-black tracking-tight text-ink sm:text-xl">Little Stars<span class="text-brand">.</span></div>
+                    <div class="truncate text-[8px] font-extrabold uppercase tracking-wide text-slate-400 sm:text-[10px] sm:tracking-[.2em]">{{ config('school.tagline') }}</div>
                 </div>
             </a>
 
@@ -40,12 +41,12 @@
                 <a href="{{ route('home') }}#contact" class="text-sm font-bold hover:text-brand">{{ __('Contact') }}</a>
             </div>
 
-            <div class="flex shrink-0 items-center gap-2">
-                <a href="{{ route('locale', $bn ? 'en' : 'bn') }}" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-black hover:bg-slate-50" aria-label="{{ __('Change language') }}">{{ $bn ? 'EN' : 'বাংলা' }}</a>
+            <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                @include('partials.lang-switch')
                 @auth
-                    <a href="{{ route('app.dashboard') }}" class="inline-flex rounded-xl bg-brand px-4 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-blue-200 transition hover:bg-blue-700 sm:px-5 sm:py-3">{{ __('My Portal') }} ↗</a>
+                    <a href="{{ route('app.dashboard') }}" class="inline-flex whitespace-nowrap rounded-xl bg-brand px-3 py-2 text-xs font-extrabold text-white shadow-lg shadow-blue-200 transition hover:bg-blue-700 sm:px-5 sm:py-3 sm:text-sm">{{ __('My Portal') }} ↗</a>
                 @else
-                    <a href="{{ route('login') }}" class="inline-flex rounded-xl bg-brand px-4 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-blue-200 transition hover:bg-blue-700 sm:px-5 sm:py-3">{{ __('Portal Login') }} ↗</a>
+                    <a href="{{ route('login') }}" class="inline-flex whitespace-nowrap rounded-xl bg-brand px-3 py-2 text-xs font-extrabold text-white shadow-lg shadow-blue-200 transition hover:bg-blue-700 sm:px-5 sm:py-3 sm:text-sm"><span class="min-[360px]:hidden">{{ __('Login') }}</span><span class="hidden min-[360px]:inline">{{ __('Portal Login') }}</span>&nbsp;↗</a>
                 @endauth
             </div>
         </nav>

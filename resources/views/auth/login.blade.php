@@ -15,7 +15,7 @@
     <div class="mx-auto flex min-h-screen max-w-md flex-col px-5 py-6">
         <div class="flex items-center justify-between">
             <a href="{{ route('home') }}" class="text-sm font-extrabold text-brand">← {{ __('Home') }}</a>
-            <a href="{{ route('locale', app()->getLocale() === 'bn' ? 'en' : 'bn') }}" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-black">{{ app()->getLocale() === 'bn' ? 'EN' : 'বাংলা' }}</a>
+            @include('partials.lang-switch')
         </div>
 
         <div class="flex flex-1 flex-col justify-center py-8">
