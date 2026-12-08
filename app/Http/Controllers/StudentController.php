@@ -172,9 +172,9 @@ class StudentController extends Controller
     private function nextCode(): string
     {
         $year = config('school.academic_year');
-        $seq = Student::where('student_code', 'like', "LS{$year}%")->count() + 1;
+        $seq = Student::where('student_code', 'like', "BF{$year}%")->count() + 1;
         do {
-            $code = sprintf('LS%s%04d', $year, $seq++);
+            $code = sprintf('BF%s%04d', $year, $seq++);
         } while (Student::where('student_code', $code)->exists());
 
         return $code;

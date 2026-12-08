@@ -13,7 +13,7 @@
     ];
     $active = fn ($p) => request()->routeIs($p);
 @endphp
-<body class="bg-[#FFFEFA] pb-20 text-ink antialiased lg:pb-0">
+<body class="bg-white pb-20 text-ink antialiased lg:pb-0">
 
     <div class="flex items-center justify-center gap-1.5 whitespace-nowrap bg-ink px-2 py-2.5 text-[11px] text-white min-[360px]:text-xs sm:gap-3 sm:px-4 sm:text-sm">
         <span>📢</span>
@@ -24,9 +24,9 @@
     <header class="sticky top-0 z-50 border-b border-slate-100 bg-white/95 backdrop-blur-xl">
         <nav class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-5 lg:px-8 lg:py-4">
             <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-2 sm:gap-3">
-                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand text-2xl shadow-lg shadow-blue-200 sm:h-12 sm:w-12 sm:text-3xl">🎒</div>
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand text-2xl shadow-lg shadow-blue-200 sm:h-12 sm:w-12 sm:text-3xl">🎓</div>
                 <div class="min-w-0">
-                    <div class="truncate text-base font-black tracking-tight text-ink sm:text-xl">Little Stars<span class="text-brand">.</span></div>
+                    <div class="truncate text-base font-black tracking-tight text-ink sm:text-xl">{{ config('school.short_name') }}<span class="text-brand">.</span></div>
                     <div class="truncate text-[8px] font-extrabold uppercase tracking-wide text-slate-400 sm:text-[10px] sm:tracking-[.2em]">{{ config('school.tagline') }}</div>
                 </div>
             </a>
@@ -62,10 +62,10 @@
         <div class="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
             <div class="sm:col-span-2 lg:col-span-1">
                 <a href="{{ route('home') }}" class="flex items-center gap-3">
-                    <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand text-3xl">🎒</div>
-                    <div><div class="text-xl font-black">Little Stars.</div><div class="text-[10px] font-bold uppercase tracking-[.2em] text-slate-400">{{ config('school.tagline') }}</div></div>
+                    <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand text-3xl">🎓</div>
+                    <div><div class="text-xl font-black">{{ config('school.short_name') }}.</div><div class="text-[10px] font-bold uppercase tracking-[.2em] text-slate-400">{{ config('school.tagline') }}</div></div>
                 </a>
-                <p class="mt-5 max-w-xs text-sm leading-7 text-slate-300">{{ __('Growing curious minds, nurturing kind hearts and building brighter futures — one little star at a time.') }}</p>
+                <p class="mt-5 max-w-xs text-sm leading-7 text-slate-300">{{ __('Building knowledge, discipline and character — from Class Six to HSC and beyond.') }}</p>
             </div>
             <div>
                 <h3 class="font-black">{{ __('Quick Links') }}</h3>

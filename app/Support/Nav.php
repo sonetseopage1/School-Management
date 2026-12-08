@@ -17,7 +17,7 @@ class Nav
             'admin' => [
                 'main' => [
                     $home,
-                    $i('app.students.index', 'Students', '🎒', 'app.students.*'),
+                    $i('app.students.index', 'Students', '🎓', 'app.students.*'),
                     $i('app.attendance.index', 'Attendance', '✅', 'app.attendance.*'),
                     $i('app.exams.index', 'Exams', '📝', 'app.exams.*'),
                 ],
@@ -48,7 +48,7 @@ class Nav
                     $i('app.attendance.index', 'Attendance', '✅', 'app.attendance.*'),
                 ],
                 'more' => [
-                    $i('app.students.index', 'Students', '🎒', 'app.students.*'),
+                    $i('app.students.index', 'Students', '🎓', 'app.students.*'),
                     $i('app.idcards.index', 'ID Cards', '🪪', 'app.idcards.*'),
                     $i('app.notices', 'Notices', '📢', 'app.notices*'),
                     $i('app.messages', 'Messages', '💌', 'app.messages*'),
@@ -67,7 +67,7 @@ class Nav
                     $i('app.exams.index', 'Exams & Marks', '📝', 'app.exams.*'),
                     $i('app.questions.index', 'Question Bank', '❓', 'app.questions.*'),
                     $i('app.papers.index', 'Question Papers', '📄', 'app.papers.*'),
-                    $i('app.students.index', 'Students', '🎒', 'app.students.*'),
+                    $i('app.students.index', 'Students', '🎓', 'app.students.*'),
                     $i('app.idcards.index', 'ID Cards', '🪪', 'app.idcards.*'),
                     $i('app.opinion', 'Share Opinion', '💬', 'app.opinion*'),
                     $i('app.profile', 'Profile', '⚙️', 'app.profile*'),

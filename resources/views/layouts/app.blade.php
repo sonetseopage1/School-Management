@@ -10,14 +10,14 @@
     $isActive = fn ($item) => request()->routeIs($item['match']);
     $moreActive = collect($nav['more'])->contains($isActive);
 @endphp
-<body class="bg-[#F4F7FF] text-ink antialiased">
+<body class="bg-[#F5F7FB] text-ink antialiased">
 
     {{-- Desktop sidebar --}}
     <aside class="no-print fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-slate-100 bg-white lg:flex">
         <a href="{{ route('home') }}" class="flex items-center gap-3 px-5 py-5">
-            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand text-2xl shadow-lg shadow-blue-200">🎒</span>
+            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand text-2xl shadow-lg shadow-blue-200">🎓</span>
             <span>
-                <span class="block text-lg font-black leading-tight">Little Stars<span class="text-brand">.</span></span>
+                <span class="block text-lg font-black leading-tight">{{ config('school.short_name') }}<span class="text-brand">.</span></span>
                 <span class="block text-[10px] font-extrabold uppercase tracking-[.2em] text-slate-400">{{ $me->roleLabel() }}</span>
             </span>
         </a>
@@ -45,7 +45,7 @@
         {{-- Top app bar --}}
         <header class="no-print sticky top-0 z-30 border-b border-slate-100 bg-white/95 backdrop-blur-xl">
             <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 lg:px-8">
-                <a href="{{ route('app.dashboard') }}" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand text-xl shadow-md shadow-blue-200 lg:hidden">🎒</a>
+                <a href="{{ route('app.dashboard') }}" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand text-xl shadow-md shadow-blue-200 lg:hidden">🎓</a>
                 <div class="min-w-0 flex-1">
                     <div class="truncate text-lg font-black leading-tight">@yield('title', __('Dashboard'))</div>
                     @hasSection('subtitle')

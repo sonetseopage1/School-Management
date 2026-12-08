@@ -3,7 +3,7 @@
 @section('content')
     @include('partials.child-switch')
     @if (! $student)
-        <x-empty icon="🎒" :text="__('No student is linked to this account yet.')" />
+        <x-empty icon="🎓" :text="__('No student is linked to this account yet.')" />
     @else
         <div class="grid grid-cols-2 gap-3 sm:max-w-md">
             <x-stat icon="💰" tone="blue" :label="__('Billed')" :value="money($fees->sum('amount'))" />

@@ -3,7 +3,7 @@
 @section('content')
     @include('partials.child-switch')
     @if (! $student)
-        <x-empty icon="🎒" :text="__('No student is linked to this account yet.')" />
+        <x-empty icon="🎓" :text="__('No student is linked to this account yet.')" />
     @else
         @php
             $first = $month->copy()->startOfMonth();

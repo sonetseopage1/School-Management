@@ -12,7 +12,7 @@
 
     @if ($from)
         @if ($students->isEmpty())
-            <x-empty icon="🎒" :text="__('No active students in this class.')" />
+            <x-empty icon="🎓" :text="__('No active students in this class.')" />
         @else
             <form method="POST" action="{{ route('app.promotions.store') }}" id="promoteForm">
                 @csrf

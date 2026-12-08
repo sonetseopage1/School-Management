@@ -13,7 +13,7 @@
         <div>
             <label class="label" for="subject">{{ __('Subject') }}</label>
             @if ($type === 'admission')
-                <input id="subject" name="subject" value="{{ old('subject') }}" class="input" placeholder="{{ __("Child's name and the class applying for") }}">
+                <input id="subject" name="subject" value="{{ old('subject') }}" class="input" placeholder="{{ __("Student's name, class and group applying for") }}">
             @else
                 <select id="subject" name="subject" class="input">
                     <option value="Admission">{{ __('Admission') }}</option>

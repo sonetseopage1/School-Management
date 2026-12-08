@@ -5,17 +5,18 @@
         <form method="POST" action="{{ route('app.classes.destroy', $class) }}" data-confirm="{{ __('Delete this class with its sections and subjects?') }}">@csrf @method('DELETE')<button class="btn-danger">🗑️ {{ __('Delete class') }}</button></form>
     </x-head>
 
-    <form method="POST" action="{{ route('app.classes.update', $class) }}" class="card mb-5 grid gap-3 sm:grid-cols-4">
+    <form method="POST" action="{{ route('app.classes.update', $class) }}" class="card mb-5 grid gap-3 sm:grid-cols-5">
         @csrf @method('PUT')
         <x-field name="name" :label="__('Class name')" :value="$class->name" required />
         <x-field name="name_bn" :label="__('Name (Bangla)')" :value="$class->name_bn" />
         <x-field name="level" type="number" min="0" :label="__('Order (level)')" :value="$class->level" required />
+        <x-field name="group" :label="__('Group')" :blank="__('— None —')" :value="$class->group" :options="['science' => __('Science'), 'business' => __('Business Studies'), 'humanities' => __('Humanities')]" />
         <div class="self-end"><button class="btn-primary w-full">💾 {{ __('Save') }}</button></div>
     </form>
 
     {{-- Sections --}}
     <div class="card mb-5">
-        <h2 class="font-black">🧩 {{ __('Sections') }}</h2>
+        <h2 class="font-black">🏷️ {{ __('Sections') }}</h2>
         <div class="mt-3 space-y-2">
             @foreach ($class->sections as $s)
                 <details class="rounded-2xl bg-slate-50 p-3">

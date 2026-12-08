@@ -3,7 +3,7 @@
 @section('content')
     <section class="bg-[#F4F7FF] py-14">
         <div class="mx-auto max-w-7xl px-5 text-center lg:px-8">
-            <div class="text-xs font-black uppercase tracking-[.25em] text-brand">{{ __('Little moments, big memories') }}</div>
+            <div class="text-xs font-black uppercase tracking-[.25em] text-brand">{{ __('Campus life') }}</div>
             <h1 class="mt-3 text-4xl font-black">{{ __('A peek into school life') }}</h1>
         </div>
     </section>

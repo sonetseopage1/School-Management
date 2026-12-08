@@ -12,7 +12,6 @@ use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 /** Requires the seeded demo database (php artisan migrate:fresh --seed). */
@@ -106,19 +105,25 @@ class SmokeTest extends TestCase
     public function test_workflows(): void
     {
         $admin = User::where('email', 'admin@school.test')->first();
-        $class = SchoolClass::where('name', 'Class One')->first();
+        $class = SchoolClass::where('name', 'Class Six')->first();
 
         // create class, section, subject
-        $this->actingAs($admin)->post(route('app.classes.store'), ['name' => 'Class Six', 'name_bn' => 'ষষ্ঠ', 'level' => 9])->assertRedirect();
-        $six = SchoolClass::where('name', 'Class Six')->first();
-        $this->post(route('app.sections.store', $six), ['name' => 'A', 'capacity' => 30])->assertRedirect();
-        $this->post(route('app.subjects.store', $six), ['name' => 'Math', 'full_marks' => 100, 'pass_marks' => 33])->assertRedirect();
-        $this->assertSame(1, $six->sections()->count());
+        $this->actingAs($admin)->post(route('app.classes.store'), ['name' => 'Test Class', 'name_bn' => 'পরীক্ষামূলক', 'level' => 13, 'group' => 'science'])->assertRedirect();
+        $created = SchoolClass::where('name', 'Test Class')->first();
+        $this->assertSame('science', $created->group);
+        $this->post(route('app.sections.store', $created), ['name' => 'A', 'capacity' => 30])->assertRedirect();
+        $this->post(route('app.subjects.store', $created), ['name' => 'Math', 'full_marks' => 100, 'pass_marks' => 33])->assertRedirect();
+        $this->assertSame(1, $created->sections()->count());
 
-        // promote class one section A to class two
-        $two = SchoolClass::where('name', 'Class Two')->first();
+        // the suggested next class stays in the same group
+        $nine = SchoolClass::where('name', 'Class Nine (Business Studies)')->first();
+        $this->get(route('app.promotions.index', ['from' => $nine->id]))
+            ->assertViewHas('suggest', fn (SchoolClass $suggest) => $suggest->name === 'Class Ten (Business Studies)');
+
+        // promote class six to class seven
+        $seven = SchoolClass::where('name', 'Class Seven')->first();
         $ids = Student::where('school_class_id', $class->id)->pluck('id')->all();
-        $this->post(route('app.promotions.store'), ['from_class_id' => $class->id, 'to_class_id' => $two->id, 'academic_year' => '2027', 'students' => $ids])->assertSessionHasNoErrors();
+        $this->post(route('app.promotions.store'), ['from_class_id' => $class->id, 'to_class_id' => $seven->id, 'academic_year' => '2027', 'students' => $ids])->assertSessionHasNoErrors();
         $this->assertSame(0, Student::where('school_class_id', $class->id)->count());
 
         // exam publish toggle
@@ -127,7 +132,7 @@ class SmokeTest extends TestCase
         $this->assertTrue($exam->fresh()->is_published);
 
         // question paper generation
-        $c2 = SchoolClass::where('name', 'Class Two')->first();
+        $c2 = SchoolClass::where('name', 'Class Seven')->first();
         $subject = $c2->subjects()->where('name', 'Mathematics')->first();
         $this->post(route('app.papers.store'), ['school_class_id' => $c2->id, 'subject_id' => $subject->id, 'title' => 'Test paper', 'duration' => 60, 'count' => ['mcq' => 5, 'fill' => 2, 'short' => 2, 'broad' => 1]])->assertSessionHasNoErrors();
         $paper = QuestionPaper::where('title', 'Test paper')->first();

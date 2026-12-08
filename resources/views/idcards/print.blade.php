@@ -21,7 +21,7 @@
                     <svg class="absolute -right-6 -top-6 h-24 w-24 opacity-20" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="none" stroke="#fff" stroke-width="10"/></svg>
                     <svg class="absolute -left-8 top-10 h-20 w-20 opacity-15" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#fff"/></svg>
                     <div class="relative flex items-center justify-center gap-2">
-                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20 text-lg">🎒</span>
+                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20 text-lg">🎓</span>
                         <div class="text-left leading-tight"><div class="text-[13px] font-black">{{ $school }}</div><div class="text-[8px] font-bold uppercase tracking-[.18em] text-white/80">{{ __('Student ID Card') }}</div></div>
                     </div>
                 </div>

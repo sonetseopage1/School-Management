@@ -3,7 +3,7 @@
 @section('content')
     @include('partials.child-switch')
     @if (! $student)
-        <x-empty icon="🎒" :text="__('No student is linked to this account yet.')" />
+        <x-empty icon="🎓" :text="__('No student is linked to this account yet.')" />
     @else
         <div class="card flex items-center gap-4">
             <img src="{{ $student->photoUrl() }}" class="h-16 w-16 rounded-2xl object-cover" alt="">

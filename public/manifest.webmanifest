@@ -1,13 +1,13 @@
 {
-  "name": "Little Stars Academy",
-  "short_name": "Little Stars",
+  "name": "Bright Future School & College",
+  "short_name": "Bright Future",
   "description": "School management portal for students, guardians, teachers and staff.",
   "start_url": "/app",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F4F7FF",
-  "theme_color": "#4667F5",
+  "background_color": "#F5F7FB",
+  "theme_color": "#1D4ED8",
   "icons": [
     { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]

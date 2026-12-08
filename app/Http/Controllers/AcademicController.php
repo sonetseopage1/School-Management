@@ -34,6 +34,7 @@ class AcademicController extends Controller
             'name' => 'required|string|max:80',
             'name_bn' => 'nullable|string|max:80',
             'level' => 'required|integer|min:0|max:100',
+            'group' => 'nullable|in:science,business,humanities',
         ]));
 
         return back()->with('ok', __('Class created.'));
@@ -45,6 +46,7 @@ class AcademicController extends Controller
             'name' => 'required|string|max:80',
             'name_bn' => 'nullable|string|max:80',
             'level' => 'required|integer|min:0|max:100',
+            'group' => 'nullable|in:science,business,humanities',
         ]));
 
         return back()->with('ok', __('Saved.'));

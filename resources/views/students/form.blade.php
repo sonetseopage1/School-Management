@@ -8,7 +8,7 @@
         @csrf @if ($editing) @method('PUT') @endif
 
         <div class="card space-y-4">
-            <h2 class="font-black">🎒 {{ __('Student information') }}</h2>
+            <h2 class="font-black">🎓 {{ __('Student information') }}</h2>
             <div class="flex items-center gap-4">
                 <img data-crop-target src="{{ $student->photoUrl() }}" class="h-20 w-20 rounded-3xl object-cover" alt="">
                 <x-field name="photo" type="file" :label="__('Photo')" accept="image/*" data-crop class="flex-1" />

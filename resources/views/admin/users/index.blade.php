@@ -25,7 +25,7 @@
                     <div class="truncate font-black">{{ $u->displayName() }} @unless ($u->is_active)<span class="badge bg-slate-100 text-slate-500">{{ __('Inactive') }}</span>@endunless</div>
                     <div class="truncate text-xs text-slate-500">{{ $u->phone ?: $u->email }}</div>
                     @if ($role === 'teacher' && $u->profile)<div class="truncate text-xs font-bold text-brand">{{ $u->profile->t('designation') }}</div>@endif
-                    @if ($role === 'guardian')<div class="text-xs text-slate-400">🎒 {{ n($u->children->count()) }} {{ __('children') }}</div>@endif
+                    @if ($role === 'guardian')<div class="text-xs text-slate-400">🎓 {{ n($u->children->count()) }} {{ __('children') }}</div>@endif
                 </div>
                 <div class="flex flex-col gap-1">
                     <a href="{{ route('app.users.edit', $u) }}" class="btn-soft btn-sm">✏️</a>

@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
 <head>@include('partials.head', ['title' => __('Portal Login').' | '.config('school.name')])</head>
-<body class="min-h-screen bg-[#F4F7FF] text-ink antialiased">
+<body class="min-h-screen bg-[#F5F7FB] text-ink antialiased">
     @php
         $roles = [
             'admin' => ['🛡️', 'Admin'], 'accounts' => ['💰', 'Accounts'], 'teacher' => ['👩‍🏫', 'Teacher'],
-            'guardian' => ['👨‍👩‍👧', 'Guardian'], 'student' => ['🎒', 'Student'],
+            'guardian' => ['👨‍👩‍👧', 'Guardian'], 'student' => ['🎓', 'Student'],
         ];
         $demo = [
             'admin' => 'admin@school.test', 'accounts' => 'accounts@school.test', 'teacher' => 'teacher@school.test',
@@ -20,10 +20,9 @@
 
         <div class="flex flex-1 flex-col justify-center py-8">
             <div class="text-center">
-                <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-brand text-5xl shadow-xl shadow-blue-200">🎒</div>
+                <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-brand text-5xl shadow-xl shadow-blue-200">🎓</div>
                 <h1 class="mt-5 text-3xl font-black">{{ __('Welcome back!') }}</h1>
                 <p class="mt-2 text-slate-500">{{ __('Log in to your school portal') }}</p>
-                <div class="mt-3 text-3xl tracking-widest">🦒🦁🐯🐼🦅</div>
             </div>
 
             <form method="POST" action="{{ route('login') }}" class="mt-8 rounded-3xl border border-slate-100 bg-white p-6 shadow-soft">

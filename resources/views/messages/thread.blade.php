@@ -9,7 +9,7 @@
                 @php $mine = $m->sender_id === auth()->id(); @endphp
                 <div class="flex {{ $mine ? 'justify-end' : 'justify-start' }}">
                     <div class="max-w-[82%] rounded-3xl px-4 py-2.5 text-sm shadow-sm {{ $mine ? 'rounded-br-md bg-brand text-white' : 'rounded-bl-md bg-white' }}">
-                        @if ($m->student)<div class="mb-1 text-[10px] font-extrabold uppercase {{ $mine ? 'text-blue-100' : 'text-brand' }}">🎒 {{ $m->student->name }}</div>@endif
+                        @if ($m->student)<div class="mb-1 text-[10px] font-extrabold uppercase {{ $mine ? 'text-blue-100' : 'text-brand' }}">🎓 {{ $m->student->name }}</div>@endif
                         <div class="whitespace-pre-line break-words">{{ $m->body }}</div>
                         <div class="mt-1 text-right text-[10px] {{ $mine ? 'text-blue-100' : 'text-slate-400' }}">{{ dfmt($m->created_at, 'd M, h:i A') }}</div>
                     </div>

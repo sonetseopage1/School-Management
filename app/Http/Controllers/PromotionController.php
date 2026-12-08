@@ -22,10 +22,12 @@ class PromotionController extends Controller
                 ->with('section')->orderBy('roll')->orderBy('name')->get()
             : collect();
 
-        // Suggest the next class by level.
+        // Suggest the next class by level, staying in the same group where there is one.
         $suggest = null;
         if ($from && ($cur = $classes->firstWhere('id', (int) $from))) {
-            $suggest = $classes->where('level', '>', $cur->level)->sortBy('level')->first();
+            $higher = $classes->where('level', '>', $cur->level);
+            $next = $higher->where('level', $higher->min('level'));
+            $suggest = $next->firstWhere('group', $cur->group) ?? $next->first();
         }
 
         return view('admin.promotions.index', [

@@ -13,7 +13,7 @@
     @if (! $classId)
         <x-empty icon="✅" :text="__('Select a class to start taking attendance.')" />
     @elseif ($students->isEmpty())
-        <x-empty icon="🎒" :text="__('No active students in this class/section.')" />
+        <x-empty icon="🎓" :text="__('No active students in this class/section.')" />
     @else
         <form method="POST" action="{{ route('app.attendance.store') }}" id="attForm">
             @csrf

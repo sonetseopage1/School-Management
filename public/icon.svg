@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#4667F5"/>
-  <circle cx="400" cy="112" r="60" fill="#FFD75E" opacity=".9"/>
-  <text x="256" y="340" font-size="260" text-anchor="middle" font-family="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji, sans-serif">🎒</text>
+  <rect width="512" height="512" rx="96" fill="#1D4ED8"/>
+  <path d="M256 140 68 224l188 84 188-84z" fill="#fff"/>
+  <path d="M148 286v62c0 28 48 52 108 52s108-24 108-52v-62l-108 48z" fill="#fff"/>
+  <path d="M420 236v104" stroke="#F5B83D" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="420" cy="356" r="22" fill="#F5B83D"/>
 </svg>

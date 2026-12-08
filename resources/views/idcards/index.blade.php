@@ -7,7 +7,7 @@
     @if (! request('class'))
         <x-empty icon="🪪" :text="__('Select a class to see its students.')" />
     @elseif ($students->isEmpty())
-        <x-empty icon="🎒" :text="__('No students found.')" />
+        <x-empty icon="🎓" :text="__('No students found.')" />
     @else
         <form method="POST" action="{{ route('app.idcards.print') }}" target="_blank">
             @csrf

@@ -5,11 +5,12 @@
         <button type="button" data-toggle="#newClass" class="btn-primary">➕ {{ __('New class') }}</button>
     </x-head>
 
-    <form id="newClass" method="POST" action="{{ route('app.classes.store') }}" class="card {{ $errors->any() ? '' : 'hidden' }} mb-5 grid gap-3 sm:grid-cols-4">
+    <form id="newClass" method="POST" action="{{ route('app.classes.store') }}" class="card {{ $errors->any() ? '' : 'hidden' }} mb-5 grid gap-3 sm:grid-cols-5">
         @csrf
-        <x-field name="name" :label="__('Class name')" placeholder="Class One" required />
-        <x-field name="name_bn" :label="__('Name (Bangla)')" placeholder="প্রথম শ্রেণি" />
+        <x-field name="name" :label="__('Class name')" placeholder="Class Six" required />
+        <x-field name="name_bn" :label="__('Name (Bangla)')" placeholder="ষষ্ঠ শ্রেণি" />
         <x-field name="level" type="number" min="0" :label="__('Order (level)')" value="1" required :hint="__('Used for ordering and promotion')" />
+        <x-field name="group" :label="__('Group')" :blank="__('— None —')" :options="['science' => __('Science'), 'business' => __('Business Studies'), 'humanities' => __('Humanities')]" />
         <div class="self-end"><button class="btn-primary w-full">{{ __('Create') }}</button></div>
     </form>
 

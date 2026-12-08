@@ -13,7 +13,7 @@
     </div>
 
     <div class="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <x-stat icon="🎒" tone="blue" :label="__('Students')" :value="n($counts['students'])" :href="route('app.students.index')" />
+        <x-stat icon="🎓" tone="blue" :label="__('Students')" :value="n($counts['students'])" :href="route('app.students.index')" />
         <x-stat icon="👩‍🏫" tone="orange" :label="__('Teachers')" :value="n($counts['teachers'])" :href="route('app.users.index', ['role' => 'teacher'])" />
         <x-stat icon="👨‍👩‍👧" tone="pink" :label="__('Guardians')" :value="n($counts['guardians'])" :href="route('app.users.index', ['role' => 'guardian'])" />
         <x-stat icon="🏫" tone="purple" :label="__('Classes')" :value="n($counts['classes'])" :href="route('app.classes.index')" />

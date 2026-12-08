@@ -5,7 +5,7 @@
     <form method="POST" action="{{ route('app.fees.store') }}" class="card grid max-w-3xl gap-4">
         @csrf
         <div class="grid grid-cols-2 gap-2">
-            @foreach (['class' => '🏫 '.__('Whole class'), 'student' => '🎒 '.__('Single student')] as $k => $l)
+            @foreach (['class' => '🏫 '.__('Whole class'), 'student' => '🎓 '.__('Single student')] as $k => $l)
                 <label class="cursor-pointer"><input type="radio" name="scope" value="{{ $k }}" class="peer sr-only" @checked(old('scope', 'class') === $k)><span class="block rounded-2xl border-2 border-slate-100 p-3 text-center text-sm font-extrabold text-slate-500 peer-checked:border-brand peer-checked:bg-blue-50 peer-checked:text-brand">{{ $l }}</span></label>
             @endforeach
         </div>

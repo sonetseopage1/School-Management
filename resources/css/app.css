@@ -4,12 +4,19 @@
 @source '../js';
 
 @theme {
-    --font-sans: 'Nunito', 'Hind Siliguri', sans-serif;
-    --color-brand: #4667F5;
-    --color-sunshine: #FFD75E;
+    --font-sans: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+    --color-brand: #1D4ED8;
+    --color-sunshine: #F5B83D;
     --color-mint: #DDF7E9;
-    --color-coral: #FF8276;
-    --color-ink: #202D50;
+    --color-coral: #E5484D;
+    --color-ink: #0F1B35;
+
+    /* sharper corners and calmer weights for a secondary & college audience */
+    --radius-xl: 0.5rem;
+    --radius-2xl: 0.75rem;
+    --radius-3xl: 1rem;
+    --font-weight-extrabold: 700;
+    --font-weight-black: 800;
     --shadow-soft: 0 12px 40px rgba(48, 68, 120, 0.08);
 }
 
@@ -19,16 +26,14 @@
 
 @layer base {
     html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
-    body { font-family: 'Nunito', 'Hind Siliguri', sans-serif; }
-    html[lang='bn'] body { font-family: 'Hind Siliguri', 'Nunito', sans-serif; }
+    body { font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif; }
+    html[lang='bn'] body { font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif; }
     button, a, summary { touch-action: manipulation; }
     .grid > * { min-width: 0; }
 }
 
 @layer components {
     .bn { font-family: 'Hind Siliguri', sans-serif; }
-    .animal-card { transition: transform .25s ease, box-shadow .25s ease; }
-    .animal-card:hover { transform: translateY(-6px) rotate(-1deg); }
 
     /* form controls */
     .input {

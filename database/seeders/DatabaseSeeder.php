@@ -46,7 +46,9 @@ class DatabaseSeeder extends Seeder
             ['Ms. Sarah Ahmed', 'ম্যাডাম সারাহ আহমেদ', 'teacher@school.test', '01700000003', 'photo-1580489944761-15a19d654956', 'Head Teacher', 'প্রধান শিক্ষক', 'M.Ed.', 'এম.এড.', 'Academic Leadership', 'শিক্ষা পরিচালনা', 12],
             ['Mr. Arif Hasan', 'জনাব আরিফ হাসান', 'arif@school.test', '01700000004', 'photo-1500648767791-00dcc994a43e', 'Mathematics Teacher', 'গণিত শিক্ষক', 'B.Sc.', 'বি.এসসি.', 'Math & Science', 'গণিত ও বিজ্ঞান', 8],
             ['Ms. Nabila Rahman', 'ম্যাডাম নাবিলা রহমান', 'nabila@school.test', '01700000005', 'photo-1551836022-d5d88e9218df', 'English Teacher', 'ইংরেজি শিক্ষক', 'M.A. in English', 'ইংরেজিতে এম.এ.', 'Language & Literature', 'ভাষা ও সাহিত্য', 7],
-            ['Ms. Tania Islam', 'ম্যাডাম তানিয়া ইসলাম', 'tania@school.test', '01700000006', 'photo-1544005313-94ddf0286df2', 'Art & Creativity Teacher', 'চারুকলা শিক্ষক', 'BFA', 'চারুকলায় স্নাতক', 'Art & Activities', 'শিল্প ও কার্যক্রম', 5],
+            ['Ms. Tania Islam', 'ম্যাডাম তানিয়া ইসলাম', 'tania@school.test', '01700000006', 'photo-1544005313-94ddf0286df2', 'ICT Lecturer', 'আইসিটি প্রভাষক', 'B.Sc. in CSE', 'সিএসইতে বি.এসসি.', 'ICT & Programming', 'আইসিটি ও প্রোগ্রামিং', 5],
+            ['Mr. Mahbub Alam', 'জনাব মাহবুব আলম', 'mahbub@school.test', '01700000007', 'photo-1507003211169-0a1dd7228f2d', 'Physics Lecturer', 'পদার্থবিজ্ঞান প্রভাষক', 'M.Sc. in Physics', 'পদার্থবিজ্ঞানে এম.এসসি.', 'Physics & Higher Math', 'পদার্থবিজ্ঞান ও উচ্চতর গণিত', 10],
+            ['Ms. Farhana Karim', 'ম্যাডাম ফারহানা করিম', 'farhana@school.test', '01700000008', 'photo-1494790108377-be9c29b29330', 'Accounting Lecturer', 'হিসাববিজ্ঞান প্রভাষক', 'MBA', 'এমবিএ', 'Accounting & Finance', 'হিসাববিজ্ঞান ও ফিন্যান্স', 9],
         ];
         $teachers = [];
         foreach ($teacherData as $i => [$name, $bn, $email, $phone, $photo, $des, $desBn, $q, $qBn, $sp, $spBn, $exp]) {
@@ -54,23 +56,42 @@ class DatabaseSeeder extends Seeder
             TeacherProfile::create([
                 'user_id' => $u->id, 'designation' => $des, 'designation_bn' => $desBn, 'qualification' => $q, 'qualification_bn' => $qBn,
                 'specialty' => $sp, 'specialty_bn' => $spBn, 'experience_years' => $exp, 'sort_order' => $i,
-                'bio' => "{$name} brings {$exp} years of experience and a warm, patient teaching style.",
-                'bio_bn' => "{$bn} {$exp} বছরের অভিজ্ঞতা ও আন্তরিক শিক্ষাদানের মাধ্যমে শিশুদের পাশে থাকেন।",
+                'bio' => "{$name} brings {$exp} years of experience and a clear, supportive teaching style.",
+                'bio_bn' => "{$bn} {$exp} বছরের অভিজ্ঞতা ও আন্তরিক শিক্ষাদানের মাধ্যমে শিক্ষার্থীদের পাশে থাকেন।",
             ]);
             $teachers[] = $u;
         }
 
         // ---------------------------------------------------------- classes
-        $classDefs = [['Play', 'প্লে', 1], ['Nursery', 'নার্সারি', 2], ['KG', 'কেজি', 3], ['Class One', 'প্রথম শ্রেণি', 4], ['Class Two', 'দ্বিতীয় শ্রেণি', 5], ['Class Three', 'তৃতীয় শ্রেণি', 6]];
-        $classes = [];
-        foreach ($classDefs as $k => [$en, $bn, $lvl]) {
-            $c = SchoolClass::create(['name' => $en, 'name_bn' => $bn, 'level' => $lvl]);
-            $secNames = $lvl >= 4 ? ['A', 'B'] : ['A'];
-            foreach ($secNames as $j => $sn) {
-                Section::create(['school_class_id' => $c->id, 'name' => $sn, 'capacity' => 35, 'class_teacher_id' => $teachers[($k + $j) % 4]->id]);
+        $common = [['Bangla', 'বাংলা', 'BAN'], ['English', 'ইংরেজি', 'ENG'], ['ICT', 'তথ্য ও যোগাযোগ প্রযুক্তি', 'ICT']];
+        $junior = [...$common, ['Mathematics', 'গণিত', 'MAT'], ['Science', 'বিজ্ঞান', 'SCI'], ['Bangladesh & Global Studies', 'বাংলাদেশ ও বিশ্বপরিচয়', 'BGS']];
+        $secondary = [
+            'science' => [['Mathematics', 'গণিত', 'MAT'], ['Physics', 'পদার্থবিজ্ঞান', 'PHY'], ['Chemistry', 'রসায়ন', 'CHE'], ['Biology', 'জীববিজ্ঞান', 'BIO']],
+            'business' => [['Mathematics', 'গণিত', 'MAT'], ['Accounting', 'হিসাববিজ্ঞান', 'ACC'], ['Finance & Banking', 'ফিন্যান্স ও ব্যাংকিং', 'FIN'], ['Business Entrepreneurship', 'ব্যবসায় উদ্যোগ', 'BEN']],
+            'humanities' => [['Mathematics', 'গণিত', 'MAT'], ['History', 'ইতিহাস', 'HIS'], ['Geography', 'ভূগোল', 'GEO'], ['Civics', 'পৌরনীতি', 'CIV']],
+        ];
+        $higher = [
+            'science' => [['Physics', 'পদার্থবিজ্ঞান', 'PHY'], ['Chemistry', 'রসায়ন', 'CHE'], ['Biology', 'জীববিজ্ঞান', 'BIO'], ['Higher Mathematics', 'উচ্চতর গণিত', 'HMT']],
+            'business' => [['Accounting', 'হিসাববিজ্ঞান', 'ACC'], ['Business Organization & Management', 'ব্যবসায় সংগঠন ও ব্যবস্থাপনা', 'BOM'], ['Finance, Banking & Insurance', 'ফিন্যান্স, ব্যাংকিং ও বিমা', 'FBI'], ['Economics', 'অর্থনীতি', 'ECO']],
+            'humanities' => [['Economics', 'অর্থনীতি', 'ECO'], ['Civics & Good Governance', 'পৌরনীতি ও সুশাসন', 'CGG'], ['Logic', 'যুক্তিবিদ্যা', 'LOG'], ['History', 'ইতিহাস', 'HIS']],
+        ];
+        $groups = ['science' => ['Science', 'বিজ্ঞান'], 'business' => ['Business Studies', 'ব্যবসায় শিক্ষা'], 'humanities' => ['Humanities', 'মানবিক']];
+
+        $classDefs = [['Class Six', 'ষষ্ঠ শ্রেণি', 6, null, $junior], ['Class Seven', 'সপ্তম শ্রেণি', 7, null, $junior], ['Class Eight', 'অষ্টম শ্রেণি', 8, null, $junior]];
+        foreach ([['Class Nine', 'নবম শ্রেণি', 9, $secondary], ['Class Ten', 'দশম শ্রেণি', 10, $secondary], ['HSC 1st Year', 'একাদশ শ্রেণি', 11, $higher], ['HSC 2nd Year', 'দ্বাদশ শ্রেণি', 12, $higher]] as [$en, $bn, $lvl, $subjectsByGroup]) {
+            foreach ($groups as $key => [$groupEn, $groupBn]) {
+                $classDefs[] = ["{$en} ({$groupEn})", "{$bn} ({$groupBn})", $lvl, $key, [...$common, ...$subjectsByGroup[$key]]];
             }
-            foreach ([['Bangla', 'বাংলা', 'BAN'], ['English', 'ইংরেজি', 'ENG'], ['Mathematics', 'গণিত', 'MAT'], ['Science', 'বিজ্ঞান', 'SCI'], ['Social Studies', 'সমাজ', 'SOC']] as [$sn, $sb, $code]) {
-                Subject::create(['school_class_id' => $c->id, 'name' => $sn, 'name_bn' => $sb, 'code' => $code.$lvl, 'full_marks' => 100, 'pass_marks' => 33]);
+        }
+
+        $classes = [];
+        foreach ($classDefs as $k => [$en, $bn, $lvl, $group, $subjectList]) {
+            $c = SchoolClass::create(['name' => $en, 'name_bn' => $bn, 'level' => $lvl, 'group' => $group]);
+            foreach ($group === null ? ['A', 'B'] : ['A'] as $j => $sn) {
+                Section::create(['school_class_id' => $c->id, 'name' => $sn, 'capacity' => 45, 'class_teacher_id' => $teachers[($k + $j) % count($teachers)]->id]);
+            }
+            foreach ($subjectList as [$sn, $sb, $code]) {
+                Subject::create(['school_class_id' => $c->id, 'name' => $sn, 'name_bn' => $sb, 'code' => $code.$k, 'full_marks' => 100, 'pass_marks' => 33]);
             }
             $classes[$en] = $c;
         }
@@ -92,7 +113,11 @@ class DatabaseSeeder extends Seeder
         $seq = 1;
         $bi = 0;
         $gi = 0;
-        $plan = ['Class One' => [6, 6], 'Class Two' => [6, 5], 'Class Three' => [5, 0], 'KG' => [4], 'Nursery' => [3], 'Play' => [3]];
+        $plan = [
+            'Class Six' => [6, 5], 'Class Seven' => [5, 4], 'Class Eight' => [5, 0],
+            'Class Nine (Science)' => [6], 'Class Nine (Business Studies)' => [4], 'Class Nine (Humanities)' => [3],
+            'Class Ten (Science)' => [4], 'HSC 1st Year (Science)' => [6], 'HSC 1st Year (Business Studies)' => [4], 'HSC 2nd Year (Science)' => [4],
+        ];
         foreach ($plan as $className => $counts) {
             $c = $classes[$className];
             foreach ($c->sections()->get() as $si => $section) {
@@ -103,8 +128,8 @@ class DatabaseSeeder extends Seeder
                     $guardian = $guardians[($seq - 1) % count($guardians)];
                     $students[] = Student::create([
                         'guardian_id' => $guardian->id, 'school_class_id' => $c->id, 'section_id' => $section->id,
-                        'student_code' => sprintf('LS%s%04d', config('school.academic_year'), $seq), 'name' => $pair[0], 'name_bn' => $pair[1],
-                        'roll' => $r, 'dob' => Carbon::now()->subYears(3 + $c->level)->subDays(mt_rand(0, 300)),
+                        'student_code' => sprintf('BF%s%04d', config('school.academic_year'), $seq), 'name' => $pair[0], 'name_bn' => $pair[1],
+                        'roll' => $r, 'dob' => Carbon::now()->subYears(5 + $c->level)->subDays(mt_rand(0, 300)),
                         'gender' => $isBoy ? 'male' : 'female', 'blood_group' => ['A+', 'B+', 'O+', 'AB+', 'O-'][mt_rand(0, 4)],
                         'address' => 'Dhaka, Bangladesh', 'admission_date' => Carbon::now()->subYears(1)->startOfYear(), 'status' => 'active',
                     ]);
@@ -112,12 +137,12 @@ class DatabaseSeeder extends Seeder
                 }
             }
         }
-        // demo student login: first student of Class One
-        $demo = collect($students)->first(fn ($s) => $s->school_class_id === $classes['Class One']->id);
+        // demo student login: first student of Class Nine (Science)
+        $demo = collect($students)->first(fn ($s) => $s->school_class_id === $classes['Class Nine (Science)']->id);
         $demoUser = User::create(['name' => $demo->name, 'name_bn' => $demo->name_bn, 'email' => 'student@school.test', 'phone' => '01900000001', 'password' => 'password', 'role' => 'student']);
         $demo->update(['user_id' => $demoUser->id, 'guardian_id' => $guardians[0]->id]);
         // make demo guardian have two children in different classes
-        $second = collect($students)->first(fn ($s) => $s->school_class_id === $classes['Class Three']->id);
+        $second = collect($students)->first(fn ($s) => $s->school_class_id === $classes['Class Six']->id);
         $second->update(['guardian_id' => $guardians[0]->id]);
 
         // ---------------------------------------------------------- attendance (last ~4 weeks)
@@ -138,10 +163,10 @@ class DatabaseSeeder extends Seeder
         }
 
         // ---------------------------------------------------------- exams & marks
-        $this->makeExam($classes['Class One'], 'Half Yearly Exam', 'অর্ধবার্ষিক পরীক্ষা', Carbon::now()->subMonths(2), true);
-        $this->makeExam($classes['Class Two'], 'Half Yearly Exam', 'অর্ধবার্ষিক পরীক্ষা', Carbon::now()->subMonths(2), true);
-        $this->makeExam($classes['Class Three'], 'Half Yearly Exam', 'অর্ধবার্ষিক পরীক্ষা', Carbon::now()->subMonths(2), true);
-        $annual = $this->makeExam($classes['Class One'], 'Annual Examination', 'বার্ষিক পরীক্ষা', Carbon::now()->addDays(20), false, false);
+        foreach (['Class Six', 'Class Seven', 'Class Nine (Science)', 'HSC 1st Year (Science)'] as $className) {
+            $this->makeExam($classes[$className], 'Half Yearly Exam', 'অর্ধবার্ষিক পরীক্ষা', Carbon::now()->subMonths(2), true);
+        }
+        $this->makeExam($classes['Class Nine (Science)'], 'Annual Examination', 'বার্ষিক পরীক্ষা', Carbon::now()->addDays(20), false, false);
 
         // ---------------------------------------------------------- question bank
         $this->seedQuestions($classes, $teachers[0]);
@@ -149,54 +174,55 @@ class DatabaseSeeder extends Seeder
         // ---------------------------------------------------------- notices
         $notices = [
             ['Annual Examination Schedule', 'বার্ষিক পরীক্ষার সময়সূচি', 'Please check the exam routine and prepare accordingly. The annual exam begins soon; all students must bring their admit cards.', 'পরীক্ষার রুটিন দেখে প্রস্তুতি নেওয়ার অনুরোধ করা হচ্ছে। বার্ষিক পরীক্ষা শীঘ্রই শুরু হবে; সকল শিক্ষার্থী প্রবেশপত্র সঙ্গে আনবে।', 'exam', true, true, 'all'],
-            ['Annual Sports Day', 'বার্ষিক ক্রীড়া দিবস', 'Get ready for a fun-filled day of games and activities! Parents are warmly invited.', 'খেলাধুলা ও আনন্দে ভরা একটি দিনের জন্য প্রস্তুত হও! অভিভাবকদের আন্তরিক আমন্ত্রণ।', 'event', true, false, 'all'],
+            ['Annual Sports Day', 'বার্ষিক ক্রীড়া দিবস', 'Athletics, team games and prize giving. Guardians are warmly invited.', 'অ্যাথলেটিকস, দলগত খেলা ও পুরস্কার বিতরণী। অভিভাবকদের আন্তরিক আমন্ত্রণ।', 'event', true, false, 'all'],
             ['New Session Admission', 'নতুন শিক্ষাবর্ষে ভর্তি', 'Applications are welcome for the upcoming academic session. Visit the school office or use the online form.', 'আসন্ন শিক্ষাবর্ষে ভর্তির আবেদন গ্রহণ করা হচ্ছে। স্কুল অফিসে যোগাযোগ করুন অথবা অনলাইন ফর্ম পূরণ করুন।', 'admission', true, false, 'all'],
             ['Staff meeting on Thursday', 'বৃহস্পতিবার শিক্ষক সভা', 'All teachers please attend the monthly staff meeting at 2 PM in the conference room.', 'সকল শিক্ষক মাসিক সভায় বিকেল ২টায় সম্মেলন কক্ষে উপস্থিত থাকবেন।', 'general', false, false, 'teachers'],
-            ['Parent-teacher meeting', 'অভিভাবক-শিক্ষক সভা', 'Guardians are requested to meet class teachers to discuss their child’s progress this Saturday.', 'এই শনিবার সন্তানের অগ্রগতি নিয়ে আলোচনার জন্য অভিভাবকদের শ্রেণিশিক্ষকের সঙ্গে সাক্ষাতের অনুরোধ করা হচ্ছে।', 'general', false, true, 'guardians'],
+            ['Parent-teacher meeting', 'অভিভাবক-শিক্ষক সভা', 'Guardians are requested to meet class teachers to discuss their ward’s progress this Saturday.', 'এই শনিবার সন্তানের অগ্রগতি নিয়ে আলোচনার জন্য অভিভাবকদের শ্রেণিশিক্ষকের সঙ্গে সাক্ষাতের অনুরোধ করা হচ্ছে।', 'general', false, true, 'guardians'],
         ];
         foreach ($notices as $i => [$t, $tb, $b, $bb, $cat, $public, $imp, $aud]) {
             Notice::create(['title' => $t, 'title_bn' => $tb, 'body' => $b, 'body_bn' => $bb, 'category' => $cat, 'is_public' => $public, 'is_important' => $imp, 'audience' => $aud, 'published_at' => now()->subDays($i * 3), 'created_by' => $admin->id]);
         }
-        Notice::create(['title' => 'Class One: bring colour pencils', 'title_bn' => 'প্রথম শ্রেণি: রঙিন পেন্সিল আনবে', 'body' => 'Tomorrow we will have a drawing activity. Please bring colour pencils.', 'body_bn' => 'আগামীকাল ছবি আঁকার কার্যক্রম হবে। রঙিন পেন্সিল সঙ্গে আনবে।', 'category' => 'general', 'audience' => 'class', 'school_class_id' => $classes['Class One']->id, 'published_at' => now()->subDay(), 'created_by' => $teachers[0]->id]);
+        Notice::create(['title' => 'Class Nine Science: physics practical', 'title_bn' => 'নবম বিজ্ঞান: পদার্থবিজ্ঞান ব্যবহারিক', 'body' => 'The physics practical is tomorrow. Bring your practical notebook and calculator.', 'body_bn' => 'আগামীকাল পদার্থবিজ্ঞানের ব্যবহারিক ক্লাস। ব্যবহারিক খাতা ও ক্যালকুলেটর সঙ্গে আনবে।', 'category' => 'general', 'audience' => 'class', 'school_class_id' => $classes['Class Nine (Science)']->id, 'published_at' => now()->subDay(), 'created_by' => $teachers[0]->id]);
 
         // ---------------------------------------------------------- notes
         foreach ([
-            [$classes['Class One'], 'Mathematics', 'Addition practice', 'যোগের অনুশীলন', "Solve page 24 (1–10).\nRemember to carry the ones carefully!"],
-            [$classes['Class One'], 'English', 'Learn the alphabet song', null, "Practise A–Z with the song and write each letter twice."],
-            [$classes['Class Three'], 'Science', 'Parts of a plant', null, "Draw a plant and label roots, stem, leaves and flower."],
+            [$classes['Class Nine (Science)'], 'Physics', 'Equations of motion', 'গতির সমীকরণ', "Revise v = u + at and s = ut + ½at².\nSolve the exercise problems 1–10."],
+            [$classes['Class Nine (Science)'], 'English', 'Writing a formal email', null, 'Write an email to the headteacher requesting a testimonial.'],
+            [$classes['Class Six'], 'Science', 'Cell and its parts', null, 'Draw a plant cell and label the nucleus, cell wall and chloroplast.'],
         ] as [$c, $subj, $title, $tb, $body]) {
             Note::create(['teacher_id' => $teachers[0]->id, 'school_class_id' => $c->id, 'subject_id' => $c->subjects()->where('name', $subj)->value('id'), 'title' => $title, 'body' => $body]);
         }
 
         // ---------------------------------------------------------- remarks, messages, opinions
-        Remark::create(['student_id' => $demo->id, 'teacher_id' => $teachers[0]->id, 'type' => 'praise', 'rating' => 5, 'body' => 'Very active in class and always helps friends. Keep it up!']);
-        Remark::create(['student_id' => $demo->id, 'teacher_id' => $teachers[1]->id, 'type' => 'general', 'rating' => 4, 'body' => 'Good progress in mathematics; needs a little more practice on subtraction.']);
+        Remark::create(['student_id' => $demo->id, 'teacher_id' => $teachers[0]->id, 'type' => 'praise', 'rating' => 5, 'body' => 'Participates actively in class and supports classmates. Keep it up!']);
+        Remark::create(['student_id' => $demo->id, 'teacher_id' => $teachers[1]->id, 'type' => 'general', 'rating' => 4, 'body' => 'Good progress in mathematics; needs more practice with trigonometry.']);
         Message::create(['sender_id' => $teachers[0]->id, 'recipient_id' => $guardians[0]->id, 'student_id' => $demo->id, 'body' => 'Assalamu alaikum! '.$demo->name.' did very well in the class activity today.']);
-        Message::create(['sender_id' => $guardians[0]->id, 'recipient_id' => $teachers[0]->id, 'student_id' => $demo->id, 'body' => 'Thank you, Madam. We will keep encouraging him at home.', 'read_at' => now()]);
+        Message::create(['sender_id' => $guardians[0]->id, 'recipient_id' => $teachers[0]->id, 'student_id' => $demo->id, 'body' => 'Thank you, Madam. We will make sure of regular study at home.', 'read_at' => now()]);
         Message::create(['sender_id' => $teachers[0]->id, 'recipient_id' => $guardians[0]->id, 'body' => 'Please send the signed progress report on Sunday.']);
 
-        Opinion::create(['user_id' => $guardians[1]->id, 'rating' => 5, 'is_approved' => true, 'body' => 'My daughter looks forward to school every morning. The teachers make learning joyful and meaningful.']);
-        Opinion::create(['user_id' => $guardians[0]->id, 'rating' => 5, 'is_approved' => true, 'body' => 'I can check attendance and exam results online. It gives me peace of mind and helps me support my son.']);
-        Opinion::create(['user_id' => $guardians[2]->id, 'rating' => 5, 'is_approved' => true, 'body' => "The school keeps us informed and welcomes our feedback. We feel involved in our child's education."]);
+        Opinion::create(['user_id' => $guardians[1]->id, 'rating' => 5, 'is_approved' => true, 'body' => 'My daughter has become far more confident. The teachers explain difficult topics clearly and patiently.']);
+        Opinion::create(['user_id' => $guardians[0]->id, 'rating' => 5, 'is_approved' => true, 'body' => 'I can check attendance and exam results online. It gives me peace of mind and helps me support my son before exams.']);
+        Opinion::create(['user_id' => $guardians[2]->id, 'rating' => 5, 'is_approved' => true, 'body' => "The school keeps us informed and welcomes our feedback. We feel involved in our children's education."]);
         Opinion::create(['user_id' => $teachers[1]->id, 'rating' => 4, 'is_approved' => false, 'body' => 'The new portal saves a lot of time on attendance and marks entry.']);
 
         // ---------------------------------------------------------- gallery & FAQ & inquiries
         foreach ([
-            ['photo-1503676260728-1c00da094a0b', 'Learning together', 'একসঙ্গে শেখা'], ['photo-1503454537195-1dcabb73ffb9', 'Happy moments', 'আনন্দের মুহূর্ত'],
-            ['photo-1472162314594-eca3c3d90cfd', 'Outdoor activity', 'খোলা মাঠে খেলা'], ['photo-1516627145497-ae6968895b74', 'Friends forever', 'বন্ধুত্ব'],
-            ['photo-1509062522246-3755977927d7', 'Our classroom', 'আমাদের শ্রেণিকক্ষ'],
+            ['photo-1509062522246-3755977927d7', 'In the classroom', 'শ্রেণিকক্ষে পাঠদান'], ['photo-1517486808906-6ca8b3f04846', 'Campus friends', 'ক্যাম্পাসের বন্ধুরা'],
+            ['photo-1532094349884-543bc11b234d', 'Science laboratory', 'বিজ্ঞানাগার'], ['photo-1498243691581-b145c3f54a5a', 'Our library', 'আমাদের গ্রন্থাগার'],
+            ['photo-1541339907198-e08756dedf3f', 'Farewell celebration', 'বিদায় অনুষ্ঠান'],
         ] as $i => [$id, $t, $tb]) {
             GalleryItem::create(['image' => $this->img($id, 900), 'title' => $t, 'title_bn' => $tb, 'sort_order' => $i]);
         }
         foreach ([
+            ['Which classes and groups do you offer?', 'কোন কোন শ্রেণি ও বিভাগ আছে?', 'Class Six to HSC 2nd Year. From Class Nine students choose Science, Business Studies or Humanities.', 'ষষ্ঠ শ্রেণি থেকে দ্বাদশ শ্রেণি। নবম শ্রেণি থেকে বিজ্ঞান, ব্যবসায় শিক্ষা বা মানবিক বিভাগ বেছে নেওয়া যায়।'],
             ['How can I apply for admission?', 'ভর্তির আবেদন কীভাবে করব?', 'Visit our admission page, complete the application form and follow the instructions provided by the school office.', 'আমাদের ভর্তি পেজে গিয়ে আবেদন ফর্ম পূরণ করুন এবং স্কুল অফিসের নির্দেশনা অনুসরণ করুন।'],
-            ['Can parents check attendance and results online?', 'অভিভাবকেরা কি অনলাইনে উপস্থিতি ও ফলাফল দেখতে পারবেন?', "Yes. Authorized guardians can log in to the portal to view their linked child's attendance, results, progress and school notices.", 'হ্যাঁ। অনুমোদিত অভিভাবকেরা পোর্টালে লগইন করে সংযুক্ত সন্তানের উপস্থিতি, ফলাফল, অগ্রগতি ও স্কুলের নোটিশ দেখতে পারবেন।'],
+            ['Can parents check attendance and results online?', 'অভিভাবকেরা কি অনলাইনে উপস্থিতি ও ফলাফল দেখতে পারবেন?', "Yes. Authorized guardians can log in to the portal to view their linked student's attendance, results, progress and school notices.", 'হ্যাঁ। অনুমোদিত অভিভাবকেরা পোর্টালে লগইন করে সংযুক্ত সন্তানের উপস্থিতি, ফলাফল, অগ্রগতি ও স্কুলের নোটিশ দেখতে পারবেন।'],
             ['Does the school support Bangla and English?', 'স্কুলের ওয়েবসাইটে বাংলা ও ইংরেজি থাকবে কি?', 'Yes. The website and portal can be used in both Bangla and English with one tap.', 'হ্যাঁ। এক ট্যাপেই ওয়েবসাইট ও পোর্টাল বাংলা বা ইংরেজিতে ব্যবহার করা যায়।'],
-            ['How can I contact my child\'s teacher?', 'সন্তানের শিক্ষকের সঙ্গে কীভাবে যোগাযোগ করব?', 'Guardians can use the secure school messaging portal to communicate with authorized teachers, subject to school policy.', 'স্কুলের নীতিমালা অনুযায়ী অভিভাবকেরা নিরাপদ স্কুল মেসেজিং পোর্টালের মাধ্যমে সংশ্লিষ্ট শিক্ষকের সঙ্গে যোগাযোগ করতে পারবেন।'],
+            ['How can I contact a subject teacher?', 'বিষয় শিক্ষকের সঙ্গে কীভাবে যোগাযোগ করব?', 'Guardians can use the secure school messaging portal to communicate with authorized teachers, subject to school policy.', 'স্কুলের নীতিমালা অনুযায়ী অভিভাবকেরা নিরাপদ স্কুল মেসেজিং পোর্টালের মাধ্যমে সংশ্লিষ্ট শিক্ষকের সঙ্গে যোগাযোগ করতে পারবেন।'],
         ] as $i => [$q, $qb, $a, $ab]) {
             Faq::create(['question' => $q, 'question_bn' => $qb, 'answer' => $a, 'answer_bn' => $ab, 'sort_order' => $i]);
         }
-        Inquiry::create(['type' => 'admission', 'name' => 'Mr. Anwar Hossain', 'phone' => '01711111111', 'subject' => 'Admission in Class One', 'message' => 'Please share the admission schedule and required documents.']);
+        Inquiry::create(['type' => 'admission', 'name' => 'Mr. Anwar Hossain', 'phone' => '01711111111', 'subject' => 'Admission in HSC Science', 'message' => 'Please share the admission schedule and required documents.']);
         Inquiry::create(['type' => 'contact', 'name' => 'Mrs. Lipi Akter', 'email' => 'lipi@example.com', 'subject' => 'School transport', 'message' => 'Is school transport available from Mirpur?']);
 
         // ---------------------------------------------------------- fees & expenses
@@ -243,85 +269,89 @@ class DatabaseSeeder extends Seeder
 
     private function seedQuestions(array $classes, User $by): void
     {
-        foreach (['Class One', 'Class Two', 'Class Three'] as $ci => $cn) {
-            $c = $classes[$cn];
-            $subjects = $c->subjects()->get()->keyBy('name');
-            $add = function (string $subject, string $type, string $text, int $marks, string $diff = 'easy', array $opts = [], ?string $answer = null, ?string $chapter = null) use ($c, $subjects, $by) {
-                Question::create([
-                    'subject_id' => $subjects[$subject]->id, 'school_class_id' => $c->id, 'type' => $type, 'difficulty' => $diff, 'marks' => $marks,
-                    'chapter' => $chapter, 'text' => $text, 'option_a' => $opts[0] ?? null, 'option_b' => $opts[1] ?? null, 'option_c' => $opts[2] ?? null, 'option_d' => $opts[3] ?? null,
-                    'answer' => $answer, 'created_by' => $by->id,
-                ]);
-            };
+        foreach (['Class Six', 'Class Seven', 'Class Eight'] as $ci => $className) {
+            $c = $classes[$className];
+            $add = $this->questionAdder($c, $by);
 
             // Mathematics — generated
-            $max = 10 + $ci * 10;
             for ($i = 0; $i < 14; $i++) {
-                $a = mt_rand(2, $max);
-                $b = mt_rand(1, $max);
-                $sum = $a + $b;
-                $opts = collect([$sum, $sum + 1, $sum - 1, $sum + 10])->shuffle()->values();
-                $add('Mathematics', 'mcq', "What is {$a} + {$b} ?", 1, $i % 3 === 0 ? 'medium' : 'easy', $opts->all(), chr(97 + $opts->search($sum)), 'Addition');
+                $x = mt_rand(2, 12 + $ci * 4);
+                $a = mt_rand(2, 9);
+                $b = mt_rand(1, 20);
+                $total = $a * $x + $b;
+                $opts = collect([$x, $x + 1, $x - 1, $x + 3])->shuffle()->values();
+                $add('Mathematics', 'mcq', "If {$a}x + {$b} = {$total}, what is x?", 1, $i % 3 === 0 ? 'medium' : 'easy', $opts->all(), chr(97 + $opts->search($x)), 'Algebra');
             }
-            for ($i = 0; $i < 5; $i++) {
-                $a = mt_rand(3, $max);
-                $b = mt_rand(1, $a);
-                $add('Mathematics', 'fill', "{$a} − {$b} = ______", 1, 'easy', [], (string) ($a - $b), 'Subtraction');
+            for ($i = 1; $i <= 5; $i++) {
+                $percent = $i * 5;
+                $base = 200 + $ci * 100;
+                $add('Mathematics', 'fill', "{$percent}% of {$base} = ______", 1, 'easy', [], (string) ($base * $percent / 100), 'Percentage');
             }
-            $add('Mathematics', 'short', 'Write the numbers from 1 to 20 in order.', 2, 'easy', [], '1, 2, 3, … 20', 'Numbers');
-            $add('Mathematics', 'short', 'What is the difference between odd and even numbers? Give two examples of each.', 3, 'medium', [], 'Even numbers are divisible by 2 (2, 4); odd are not (3, 5).', 'Numbers');
-            $add('Mathematics', 'short', 'Count and write: how many days are there in a week?', 2, 'easy', [], '7 days', 'Time');
-            $add('Mathematics', 'broad', 'Rahim has 15 marbles and gets 8 more from his friend. He then gives 6 to his sister. How many marbles does he have now? Show your steps.', 5, 'medium', [], '15 + 8 = 23; 23 − 6 = 17 marbles.', 'Word problems');
-            $add('Mathematics', 'broad', 'Explain how you add two-digit numbers with carrying, using 27 + 38 as an example.', 5, 'hard', [], '27 + 38 = 65 (7+8=15, write 5 carry 1; 2+3+1=6).', 'Addition');
+            $add('Mathematics', 'short', 'Find the LCM and HCF of 24 and 36.', 3, 'medium', [], 'LCM = 72, HCF = 12', 'Numbers');
+            $add('Mathematics', 'short', 'Define a prime number and write the prime numbers between 20 and 40.', 3, 'easy', [], '23, 29, 31, 37', 'Numbers');
+            $add('Mathematics', 'short', 'The sides of a rectangle are 12 cm and 8 cm. Find its area and perimeter.', 2, 'easy', [], 'Area 96 cm², perimeter 40 cm', 'Geometry');
+            $add('Mathematics', 'broad', 'A shopkeeper buys a bag for 800 taka and sells it at 15% profit. Find the selling price and show your steps.', 5, 'medium', [], '800 × 1.15 = 920 taka', 'Profit and loss');
+            $add('Mathematics', 'broad', 'Prove that the sum of the three angles of a triangle is 180°.', 6, 'hard', [], 'Draw a line through one vertex parallel to the opposite side and use alternate angles.', 'Geometry');
 
             // English
             foreach ([
-                ['Which of these is a noun?', ['run', 'apple', 'quickly', 'blue'], 'b'], ['Choose the correct plural of "child".', ['childs', 'childes', 'children', 'childrens'], 'c'],
-                ['"The sun ___ in the east." Choose the right word.', ['rise', 'rises', 'rising', 'rose'], 'b'], ['What is the opposite of "hot"?', ['warm', 'cold', 'sunny', 'dry'], 'b'],
-                ['Which letter is a vowel?', ['B', 'K', 'E', 'T'], 'c'], ['Select the colour of the sky on a clear day.', ['green', 'blue', 'red', 'black'], 'b'],
-                ['Which word rhymes with "cat"?', ['dog', 'hat', 'cup', 'pen'], 'b'], ['How many letters are in the English alphabet?', ['24', '25', '26', '27'], 'c'],
+                ['Choose the correct passive form of "He writes a letter".', ['A letter is written by him', 'A letter was written by him', 'A letter has written him', 'He is written a letter'], 'a'],
+                ['Which word is an adverb?', ['quick', 'quickly', 'quickness', 'quicken'], 'b'],
+                ['Choose the synonym of "abundant".', ['scarce', 'plentiful', 'tiny', 'late'], 'b'],
+                ['"She has lived here ___ 2020."', ['for', 'since', 'from', 'by'], 'b'],
+                ['Which sentence is in the past continuous tense?', ['I read a book', 'I was reading a book', 'I have read a book', 'I will read a book'], 'b'],
+                ['Choose the antonym of "ancient".', ['old', 'modern', 'historic', 'past'], 'b'],
             ] as $k => [$t, $o, $ans]) {
                 $add('English', 'mcq', $t, 1, $k % 3 === 2 ? 'medium' : 'easy', $o, $ans, 'Grammar');
             }
-            foreach ([['A dog ___ (bark / barks) loudly.', 'barks'], ['She ___ (is / are) my friend.', 'is'], ['I drink ___ (water / waters) every day.', 'water'], ['The opposite of "big" is ______.', 'small']] as [$t, $a]) {
+            foreach ([['If it rains, we ______ (stay) at home.', 'will stay'], ['He is good ______ mathematics.', 'at']] as [$t, $a]) {
                 $add('English', 'fill', $t, 1, 'easy', [], $a, 'Grammar');
             }
-            $add('English', 'short', 'Write three sentences about your best friend.', 3, 'easy', [], 'Any three correct sentences.', 'Writing');
-            $add('English', 'short', 'What is a noun? Write two examples.', 2, 'easy', [], 'A noun is the name of a person, place or thing. e.g. boy, school.', 'Grammar');
-            $add('English', 'short', 'Write the days of the week in order.', 2, 'easy', [], 'Sunday … Saturday', 'Vocabulary');
-            $add('English', 'broad', 'Write a paragraph of five sentences on "My School".', 6, 'medium', [], 'Paragraph about the school, teachers, friends, classroom and activities.', 'Composition');
-            $add('English', 'broad', 'Write a short letter to your friend inviting them to your birthday party.', 6, 'hard', [], 'Letter with date, greeting, invitation details, closing.', 'Composition');
+            $add('English', 'short', 'Change into indirect speech: He said, "I am busy."', 2, 'medium', [], 'He said that he was busy.', 'Grammar');
+            $add('English', 'short', 'Write three sentences about the importance of reading.', 3, 'easy', [], 'Any three correct sentences.', 'Writing');
+            $add('English', 'broad', 'Write a paragraph on "The Importance of Computer Literacy" (about 120 words).', 8, 'medium', [], 'Paragraph with topic sentence, support and conclusion.', 'Composition');
 
             // Bangla
-            foreach ([['"মা" শব্দের বিপরীত কোনটি?', ['বাবা', 'ভাই', 'বোন', 'দাদা'], 'a'], ['কোনটি ফলের নাম?', ['আম', 'গাছ', 'নদী', 'পাখি'], 'a'], ['বাংলা বর্ণমালায় স্বরবর্ণ কতটি?', ['১০', '১১', '১২', '১৪'], 'b'], ['"সূর্য" কোন দিকে ওঠে?', ['পশ্চিমে', 'উত্তরে', 'পূর্বে', 'দক্ষিণে'], 'c'], ['আমাদের জাতীয় ফুল কোনটি?', ['গোলাপ', 'শাপলা', 'জবা', 'বেলি'], 'b']] as $k => [$t, $o, $ans]) {
+            foreach ([['"সূর্য" শব্দের সমার্থক কোনটি?', ['রবি', 'শশী', 'তারা', 'মেঘ'], 'a'], ['বাংলা বর্ণমালায় স্বরবর্ণ কতটি?', ['১০', '১১', '১২', '১৪'], 'b'], ['"জাতীয় সংগীত"-এর রচয়িতা কে?', ['কাজী নজরুল ইসলাম', 'রবীন্দ্রনাথ ঠাকুর', 'জসীমউদ্দীন', 'জীবনানন্দ দাশ'], 'b']] as [$t, $o, $ans]) {
                 $add('Bangla', 'mcq', $t, 1, 'easy', $o, $ans, 'ভাষা');
             }
-            foreach ([['আমাদের জাতীয় পাখি ______।', 'দোয়েল'], ['বাংলাদেশের রাজধানী ______।', 'ঢাকা']] as [$t, $a]) {
-                $add('Bangla', 'fill', $t, 1, 'easy', [], $a, 'সাধারণ জ্ঞান');
-            }
-            $add('Bangla', 'short', 'তোমার প্রিয় ফলের নাম লেখো এবং কেন প্রিয় তা দুই বাক্যে লেখো।', 3, 'easy', [], 'যেকোনো সঠিক উত্তর।', 'রচনা');
-            $add('Bangla', 'short', 'পাঁচটি ফুলের নাম লেখো।', 2, 'easy', [], 'গোলাপ, শাপলা, জবা, বেলি, কদম।', 'শব্দভান্ডার');
-            $add('Bangla', 'broad', '"আমার স্কুল" বিষয়ে পাঁচ-ছয়টি বাক্য লেখো।', 6, 'medium', [], 'স্কুল, শিক্ষক, বন্ধু ও খেলার মাঠ নিয়ে অনুচ্ছেদ।', 'রচনা');
+            $add('Bangla', 'short', 'সন্ধি কাকে বলে? দুটি উদাহরণ দাও।', 3, 'medium', [], 'পাশাপাশি দুটি ধ্বনির মিলনকে সন্ধি বলে। যেমন: বিদ্যালয়, হিমালয়।', 'ব্যাকরণ');
+            $add('Bangla', 'broad', '"অধ্যবসায়" বিষয়ে একটি অনুচ্ছেদ লেখো।', 8, 'medium', [], 'সংজ্ঞা, গুরুত্ব, উদাহরণ ও উপসংহার।', 'রচনা');
 
             // Science
-            foreach ([['Which part of a plant makes food?', ['Root', 'Leaf', 'Stem', 'Seed'], 'b'], ['Which one is a living thing?', ['Stone', 'Table', 'Dog', 'Chair'], 'c'], ['Water freezes into ______.', ['steam', 'ice', 'smoke', 'sand'], 'b'], ['How many legs does an insect have?', ['4', '6', '8', '10'], 'b'], ['Which sense organ do we use to see?', ['Ear', 'Nose', 'Eye', 'Tongue'], 'c']] as $k => [$t, $o, $ans]) {
-                $add('Science', 'mcq', $t, 1, 'easy', $o, $ans, 'Living things');
+            foreach ([['What is the basic unit of life?', ['Tissue', 'Cell', 'Organ', 'Atom'], 'b'], ['Which gas do plants absorb during photosynthesis?', ['Oxygen', 'Carbon dioxide', 'Nitrogen', 'Hydrogen'], 'b'], ['What is the SI unit of force?', ['Joule', 'Newton', 'Watt', 'Pascal'], 'b']] as [$t, $o, $ans]) {
+                $add('Science', 'mcq', $t, 1, 'easy', $o, $ans, 'General science');
             }
-            foreach ([['Plants need sunlight, air and ______ to grow.', 'water'], ['The Sun rises in the ______.', 'east']] as [$t, $a]) {
-                $add('Science', 'fill', $t, 1, 'easy', [], $a, 'Plants');
-            }
-            $add('Science', 'short', 'Name the three states of water.', 3, 'easy', [], 'Solid (ice), liquid (water), gas (steam).', 'Matter');
-            $add('Science', 'short', 'Why do we need to brush our teeth every day?', 2, 'easy', [], 'To remove germs and keep teeth healthy.', 'Health');
-            $add('Science', 'broad', 'Describe the water cycle in simple words and draw a labelled diagram.', 6, 'hard', [], 'Evaporation → condensation → rain → collection.', 'Water');
+            $add('Science', 'short', 'What is the difference between a physical and a chemical change?', 3, 'medium', [], 'A chemical change forms a new substance; a physical change does not.', 'Matter');
+            $add('Science', 'broad', 'Describe the process of photosynthesis with a labelled diagram.', 6, 'hard', [], 'Light, water and CO₂ produce glucose and oxygen in chloroplasts.', 'Plants');
 
-            // Social Studies
-            foreach ([['Who is the father of our nation?', ['Sheikh Mujibur Rahman', 'Tajuddin Ahmad', 'Ziaur Rahman', 'A. K. Fazlul Huq'], 'a'], ['Which day is International Mother Language Day?', ['26 March', '21 February', '16 December', '14 April'], 'b'], ['Our national flag has which two main colours?', ['Red and green', 'Blue and white', 'Black and yellow', 'Pink and grey'], 'a'], ['Which is the longest river in Bangladesh area known as "Padma"?', ['Ganges', 'Meghna', 'Karnaphuli', 'Teesta'], 'a']] as $k => [$t, $o, $ans]) {
-                $add('Social Studies', 'mcq', $t, 1, 'medium', $o, $ans, 'Our country');
+            // ICT
+            foreach ([['Which of these is an input device?', ['Monitor', 'Keyboard', 'Printer', 'Speaker'], 'b'], ['What does CPU stand for?', ['Central Processing Unit', 'Computer Personal Unit', 'Central Print Unit', 'Control Program Utility'], 'a']] as [$t, $o, $ans]) {
+                $add('ICT', 'mcq', $t, 1, 'easy', $o, $ans, 'Computer basics');
             }
-            $add('Social Studies', 'fill', 'The capital of Bangladesh is ______.', 1, 'easy', [], 'Dhaka', 'Our country');
-            $add('Social Studies', 'short', 'Write two duties of a good citizen.', 2, 'easy', [], 'Obey laws; keep surroundings clean; respect others.', 'Citizenship');
-            $add('Social Studies', 'short', 'Name the members of your family and say one thing you love about each.', 3, 'easy', [], 'Any correct answer.', 'Family');
-            $add('Social Studies', 'broad', 'Why is it important to keep our school and neighbourhood clean? Write five points.', 5, 'medium', [], 'Health, beauty, no disease, good habits, respect for others.', 'Environment');
+            $add('ICT', 'short', 'Write two rules for staying safe on the internet.', 2, 'easy', [], 'Keep passwords private; do not share personal information.', 'Internet');
         }
+
+        // HSC Science
+        $add = $this->questionAdder($classes['HSC 1st Year (Science)'], $by);
+        foreach ([['Which of these is a vector quantity?', ['Mass', 'Speed', 'Velocity', 'Energy'], 'c'], ['The dimension of force is', ['MLT⁻²', 'ML²T⁻²', 'MLT⁻¹', 'ML⁻¹T⁻²'], 'a']] as [$t, $o, $ans]) {
+            $add('Physics', 'mcq', $t, 1, 'medium', $o, $ans, 'Vector');
+        }
+        $add('Physics', 'broad', 'Derive the expression for the maximum height and horizontal range of a projectile.', 10, 'hard', [], 'H = u² sin²θ / 2g, R = u² sin 2θ / g', 'Dynamics');
+        $add('ICT', 'mcq', 'What is the binary form of the decimal number 13?', 1, 'medium', ['1011', '1101', '1110', '1001'], 'b', 'Number systems');
+        $add('ICT', 'short', 'Draw the truth table of a NAND gate.', 3, 'medium', [], 'Output is 0 only when both inputs are 1.', 'Logic gates');
+    }
+
+    private function questionAdder(SchoolClass $class, User $by): \Closure
+    {
+        $subjects = $class->subjects()->get()->keyBy('name');
+
+        return function (string $subject, string $type, string $text, int $marks, string $difficulty = 'easy', array $options = [], ?string $answer = null, ?string $chapter = null) use ($class, $subjects, $by): void {
+            Question::create([
+                'subject_id' => $subjects[$subject]->id, 'school_class_id' => $class->id, 'type' => $type, 'difficulty' => $difficulty, 'marks' => $marks,
+                'chapter' => $chapter, 'text' => $text, 'option_a' => $options[0] ?? null, 'option_b' => $options[1] ?? null, 'option_c' => $options[2] ?? null, 'option_d' => $options[3] ?? null,
+                'answer' => $answer, 'created_by' => $by->id,
+            ]);
+        };
     }
 }

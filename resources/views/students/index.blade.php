@@ -31,7 +31,7 @@
                 <span class="text-slate-300">›</span>
             </a>
         @empty
-            <div class="col-span-full"><x-empty icon="🎒" :text="__('No students found.')" /></div>
+            <div class="col-span-full"><x-empty icon="🎓" :text="__('No students found.')" /></div>
         @endforelse
     </div>
     <div class="mt-5">{{ $students->links() }}</div>

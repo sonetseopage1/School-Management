@@ -1,9 +1,10 @@
 <?php
 
 return [
-    'name' => 'Little Stars Academy',
-    'name_bn' => 'লিটল স্টারস একাডেমি',
-    'tagline' => 'Academy & School',
+    'name' => 'Bright Future School & College',
+    'short_name' => 'Bright Future',
+    'name_bn' => 'ব্রাইট ফিউচার স্কুল অ্যান্ড কলেজ',
+    'tagline' => 'School & College',
     'phone' => '+880 1XXX-XXXXXX',
     'email' => 'info@yourschool.edu.bd',
     'address' => 'Your School Address, Dhaka, Bangladesh',

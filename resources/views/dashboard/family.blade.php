@@ -5,7 +5,7 @@
     @include('partials.child-switch')
 
     @if (! $student)
-        <x-empty icon="🎒" :text="__('No student is linked to this account yet. Please contact the school office.')" />
+        <x-empty icon="🎓" :text="__('No student is linked to this account yet. Please contact the school office.')" />
     @else
         <div class="rounded-3xl bg-linear-to-r from-pink-500 to-purple-500 p-5 text-white shadow-xl shadow-pink-200">
             <div class="flex items-center gap-4">

@@ -13,7 +13,7 @@
         $badge = ['A+' => 'bg-green-100 text-green-700', 'A' => 'bg-green-50 text-green-600', 'A-' => 'bg-lime-50 text-lime-700', 'B' => 'bg-blue-50 text-blue-600', 'C' => 'bg-yellow-50 text-yellow-700', 'D' => 'bg-orange-50 text-orange-600', 'F' => 'bg-red-50 text-red-600'];
     @endphp
     <div class="no-print mb-4 grid grid-cols-3 gap-3">
-        <x-stat icon="🎒" tone="blue" :label="__('Students')" :value="n($rows->count())" />
+        <x-stat icon="🎓" tone="blue" :label="__('Students')" :value="n($rows->count())" />
         <x-stat icon="✅" tone="green" :label="__('Passed')" :value="n($pass)" />
         <x-stat icon="📉" tone="red" :label="__('Failed')" :value="n($rows->count() - $pass)" />
     </div>
