@@ -29,9 +29,11 @@ class Exam extends Model
     }
 
     /**
-     * Student-subject pairs still without a mark. 0 and absent both count as entered.
+     * How many student-subject marks exist out of how many are expected. 0 and absent both count as entered.
+     *
+     * @return array{total: int, entered: int, percent: int}
      */
-    public function missingMarksCount(): int
+    public function marksProgress(): array
     {
         $subjectIds = $this->examSubjects()->pluck('subject_id');
         $studentIds = Student::active()->where('school_class_id', $this->school_class_id)->pluck('id');
@@ -40,8 +42,30 @@ class Exam extends Model
             ->whereIn('student_id', $studentIds)
             ->where(fn ($q) => $q->whereNotNull('marks')->orWhere('absent', true))
             ->count();
+        $total = $subjectIds->count() * $studentIds->count();
 
-        return $subjectIds->count() * $studentIds->count() - $entered;
+        return ['total' => $total, 'entered' => $entered, 'percent' => $total ? (int) floor($entered / $total * 100) : 0];
+    }
+
+    /** Student-subject pairs still without a mark. */
+    public function missingMarksCount(): int
+    {
+        $progress = $this->marksProgress();
+
+        return $progress['total'] - $progress['entered'];
+    }
+
+    /** Where the exam is in its life: setup, marking, ready or published. */
+    public function stage(?array $progress = null): string
+    {
+        $progress ??= $this->marksProgress();
+
+        return match (true) {
+            $this->is_published => 'published',
+            $progress['total'] === 0 => 'setup',
+            $progress['entered'] < $progress['total'] => 'marking',
+            default => 'ready',
+        };
     }
 
     public function canBePublished(): bool

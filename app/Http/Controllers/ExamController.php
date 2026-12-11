@@ -44,7 +44,9 @@ class ExamController extends Controller
             'exam' => $exam,
             'available' => $exam->schoolClass->subjects()->whereNotIn('id', $usedIds)->get(),
             'markCounts' => Mark::where('exam_id', $exam->id)->where(fn ($q) => $q->whereNotNull('marks')->orWhere('absent', true))->selectRaw('subject_id, count(*) c')->groupBy('subject_id')->pluck('c', 'subject_id'),
-            'missingMarks' => $exam->missingMarksCount(),
+            'progress' => $progress = $exam->marksProgress(),
+            'stage' => $exam->stage($progress),
+            'missingMarks' => $progress['total'] - $progress['entered'],
             'subjectMissing' => $exam->examSubjects->mapWithKeys(fn (ExamSubject $es) => [$es->id => $es->setRelation('exam', $exam)->missingMarksCount()]),
             'studentCount' => Student::active()->where('school_class_id', $exam->school_class_id)->count(),
         ]);
