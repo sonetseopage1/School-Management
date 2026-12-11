@@ -3,8 +3,6 @@ deployment:
   tasks:
     - export DEPLOYPATH=/home/proyashc/public_html
     - export PHP=/opt/cpanel/ea-php83/root/usr/bin/php
-    - /bin/cp $DEPLOYPATH/htaccess $DEPLOYPATH/.htaccess
-    - $PHP /opt/cpanel/composer/bin/composer install --no-dev --optimize-autoloader --no-interaction --working-dir=$DEPLOYPATH
     - /bin/chmod -R 775 $DEPLOYPATH/storage $DEPLOYPATH/bootstrap/cache
     - $PHP $DEPLOYPATH/artisan migrate --force
     - $PHP $DEPLOYPATH/artisan optimize:clear
