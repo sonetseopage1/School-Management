@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CommunicationController as Comm;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExamController;
+use App\Http\Controllers\ExamSmsController;
 use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\IdCardController;
@@ -178,6 +179,8 @@ Route::middleware('auth')->prefix('app')->name('app.')->group(function () {
 
         Route::delete('/exams/{exam}', [ExamController::class, 'destroy'])->name('exams.destroy');
         Route::post('/exams/{exam}/publish', [ExamController::class, 'publish'])->name('exams.publish');
+        Route::get('/exams/{exam}/sms', [ExamSmsController::class, 'show'])->name('exams.sms');
+        Route::post('/exams/{exam}/sms', [ExamSmsController::class, 'send'])->name('exams.sms.send');
 
         Route::get('/site/settings', [Site::class, 'settings'])->name('site.settings');
         Route::put('/site/settings', [Site::class, 'settingsUpdate'])->name('site.settings.update');

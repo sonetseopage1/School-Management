@@ -772,5 +772,19 @@
   "Shown in the portal sidebar and on the phone app icon.": "পোর্টালের সাইডবার ও ফোন অ্যাপ আইকনে দেখা যায়।",
   "Tagline": "ট্যাগলাইন",
   "Motto": "মূলমন্ত্র",
-  "Address (Bangla)": "ঠিকানা (বাংলা)"
+  "Address (Bangla)": "ঠিকানা (বাংলা)",
+  "Send result SMS": "ফলাফল SMS পাঠান",
+  "Send SMS": "SMS পাঠান",
+  "SMS is not set up. Add SMS_API_KEY to the .env file.": "SMS চালু করা নেই। .env ফাইলে SMS_API_KEY বসান।",
+  ":n messages waiting": ":nটি SMS অপেক্ষায়",
+  "Each student and each guardian gets one SMS. A number used by both gets only one. At most :b are sent per click.": "প্রতিটি শিক্ষার্থী ও অভিভাবক একটি করে SMS পাবেন। দুজনের নম্বর এক হলে একটিই যাবে। প্রতি ক্লিকে সর্বোচ্চ :bটি যায়।",
+  "Send the SMS now? This uses your SMS balance.": "এখনই SMS পাঠাবেন? এতে আপনার SMS ব্যালেন্স কাটবে।",
+  "Send again to everyone": "সবাইকে আবার পাঠান",
+  ":sent sent, :failed failed, :left left.": ":sentটি গেছে, :failedটি ব্যর্থ, :leftটি বাকি।",
+  "To": "প্রাপক",
+  "Waiting": "অপেক্ষায়",
+  "Not delivered": "পৌঁছায়নি",
+  "Sent": "পাঠানো হয়েছে",
+  "No marks entered yet, or no phone numbers found.": "এখনও নম্বর তোলা হয়নি, বা কোনো ফোন নম্বর পাওয়া যায়নি।",
+  "No phone number for these students:": "এই শিক্ষার্থীদের কোনো ফোন নম্বর নেই:"
 }

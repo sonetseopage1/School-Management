@@ -23,7 +23,10 @@
             <div class="text-sm text-slate-600">{{ $exam->is_published ? __('Guardians and students can see the result since :d.', ['d' => dfmt($exam->published_at)]) : __('Guardians and students cannot see it yet.') }}</div>
         </div>
         @if ($isAdmin)
+            <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('app.exams.sms', $exam) }}" class="btn-soft">📱 {{ __('Send result SMS') }}</a>
             <form method="POST" action="{{ route('app.exams.publish', $exam) }}" data-confirm="{{ $exam->is_published ? __('Unpublish this result?') : __('Publish this result to guardians and students?') }}">@csrf<button class="{{ $exam->is_published ? 'btn-ghost' : 'btn-primary' }}">{{ $exam->is_published ? '🙈 '.__('Unpublish') : '🚀 '.__('Publish result') }}</button></form>
+            </div>
         @else
             <span class="text-xs font-bold text-slate-500">{{ __('Only an admin can publish.') }}</span>
         @endif
