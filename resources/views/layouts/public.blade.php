@@ -76,9 +76,7 @@
         </nav>
     </header>
 
-    @if (session('ok'))
-        <div data-flash class="fixed left-1/2 top-24 z-[60] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-2xl bg-green-600 px-5 py-3 text-sm font-bold text-white shadow-xl transition duration-500">✅ {{ session('ok') }}</div>
-    @endif
+    <x-toasts top="top-24" :show-errors="false" />
 
     <main>@yield('content')</main>
 

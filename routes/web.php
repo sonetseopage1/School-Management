@@ -14,6 +14,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PromotionController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\QuestionController;
+use App\Http\Controllers\ResultLinkController;
 use App\Http\Controllers\SiteContentController as Site;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\UserController;
@@ -42,6 +43,8 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
 /* ---------------------------------------------------------------- portal */
+Route::get('/r/{exam}/{student}', ResultLinkController::class)->middleware('auth')->name('result.link');
+
 Route::middleware('auth')->prefix('app')->name('app.')->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
 
@@ -121,6 +124,7 @@ Route::middleware('auth')->prefix('app')->name('app.')->group(function () {
         Route::get('/exams/{exam}/marks', [ExamController::class, 'marks'])->name('exams.marks');
         Route::post('/exams/{exam}/marks', [ExamController::class, 'saveMarks'])->name('exams.marks.save');
         Route::get('/exams/{exam}/results', [ExamController::class, 'results'])->name('exams.results');
+        Route::get('/exams/{exam}/report', [ExamController::class, 'report'])->name('exams.report');
         Route::get('/exams/{exam}/report-cards', [ExamController::class, 'reportCards'])->name('exams.reportcards');
         Route::get('/exams/{exam}/report-card/{student}', [ExamController::class, 'reportCard'])->name('exams.reportcard');
 

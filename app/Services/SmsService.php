@@ -73,27 +73,32 @@ class SmsService
      *
      * @param  array<string, mixed>  $row  one row of ResultService::compile()
      */
-    public static function subjectMessage(Exam $exam, ExamSubject $examSubject, array $row): string
+    public static function subjectMessage(Exam $exam, ExamSubject $examSubject, array $row, ?string $link = null): string
     {
         $line = $row['lines'][$examSubject->subject_id];
         $result = $line['absent'] ? 'Absent' : self::number($line['marks']).'/'.self::number($examSubject->full_marks);
 
-        return self::who($row['student']).' '.$exam->name.' - '.$examSubject->subject->name.': '.$result;
+        return self::who($row['student']).' '.$exam->name.' - '.$examSubject->subject->name.': '.$result.self::details($link);
     }
 
     /**
      * @param  array<string, mixed>  $row  one row of ResultService::compile()
      */
-    public static function resultMessage(Exam $exam, Collection $subjects, array $row): string
+    public static function resultMessage(Exam $exam, Collection $subjects, array $row, ?string $link = null): string
     {
         if ($subjects->count() === 1) {
-            return self::subjectMessage($exam, $subjects->first(), $row);
+            return self::subjectMessage($exam, $subjects->first(), $row, $link);
         }
 
         $result = 'Total '.self::number($row['total']).'/'.self::number($row['full']).', GPA '.number_format($row['gpa'], 2).', Grade '.$row['letter'];
         $result .= $row['position'] ? ', Position '.$row['position'] : ($row['passed'] ? '' : ', Failed');
 
-        return self::who($row['student']).' '.$exam->name.': '.$result;
+        return self::who($row['student']).' '.$exam->name.': '.$result.self::details($link);
+    }
+
+    private static function details(?string $link): string
+    {
+        return $link ? ' Details: '.$link : '';
     }
 
     private static function who(Student $student): string

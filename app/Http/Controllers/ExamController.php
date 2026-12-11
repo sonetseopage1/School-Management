@@ -16,11 +16,13 @@ class ExamController extends Controller
 {
     public function index(Request $request)
     {
-        $exams = Exam::with('schoolClass')->withCount('examSubjects')
+        $exams = Exam::withCount('examSubjects')
             ->when($request->query('class'), fn ($q, $v) => $q->where('school_class_id', $v))
-            ->latest('start_date')->latest('id')->paginate(15)->withQueryString();
+            ->latest('start_date')->latest('id')->get()
+            ->groupBy('school_class_id');
+        $classes = SchoolClass::ordered()->get();
 
-        return view('exams.index', ['exams' => $exams, 'classes' => SchoolClass::ordered()->get()]);
+        return view('exams.index', ['groups' => $classes->filter(fn (SchoolClass $class) => $exams->has($class->id))->values(), 'exams' => $exams, 'classes' => $classes]);
     }
 
     public function create()
@@ -164,6 +166,18 @@ class ExamController extends Controller
         $sheet = ResultService::compile($exam, $request->query('section'));
 
         return view('exams.results', $sheet + ['sectionId' => $request->query('section'), 'sections' => Section::where('school_class_id', $exam->school_class_id)->get()]);
+    }
+
+    public function report(Request $request, Exam $exam)
+    {
+        $sheet = ResultService::compile($exam, $request->query('section'));
+
+        return view('exams.report', [
+            'exam' => $exam->load('schoolClass'),
+            'sections' => Section::where('school_class_id', $exam->school_class_id)->get(),
+            'sectionId' => $request->query('section'),
+            'report' => ResultService::analyse($sheet),
+        ]);
     }
 
     public function reportCard(Request $request, Exam $exam, Student $student)

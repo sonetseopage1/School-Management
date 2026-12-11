@@ -33,6 +33,7 @@ class ExamSmsController extends Controller
             'configured' => $sms->isConfigured(),
             'after' => $after,
             'withoutPhone' => $this->withoutPhone($exam, $examSubject),
+            'published' => $this->isPublished($exam, $examSubject),
         ]);
     }
 
@@ -67,7 +68,13 @@ class ExamSmsController extends Controller
         $remaining = $this->items($exam, $examSubject, $after)->where('sent', false)->count();
         $note = __(':sent sent, :failed failed, :left left.', ['sent' => $sent, 'failed' => $failed, 'left' => $remaining]);
 
-        return redirect()->route('app.exams.sms', array_filter(['exam' => $exam, 'subject' => $examSubject?->id, 'after' => $after], fn ($v) => $v !== null))->with('ok', $note);
+        return redirect()->route('app.exams.sms', array_filter(['exam' => $exam, 'subject' => $examSubject?->id, 'after' => $after], fn ($v) => $v !== null))->with($failed ? 'warn' : 'ok', $note);
+    }
+
+    /** The portal link is only worth sending once what it points to is published. */
+    private function isPublished(Exam $exam, ?ExamSubject $examSubject): bool
+    {
+        return $exam->is_published || ($examSubject !== null && $examSubject->is_published);
     }
 
     /** The single test asked for in ?subject=, or null for the full exam result. */
@@ -110,9 +117,10 @@ class ExamSmsController extends Controller
 
         return $rows
             ->flatMap(function (array $row) use ($exam, $examSubject, $sheet, $logs, $after) {
+                $link = $this->isPublished($exam, $examSubject) ? route('result.link', [$exam, $row['student']]) : null;
                 $message = $examSubject
-                    ? SmsService::subjectMessage($exam, $examSubject, $row)
-                    : SmsService::resultMessage($exam, $sheet['subjects'], $row);
+                    ? SmsService::subjectMessage($exam, $examSubject, $row, $link)
+                    : SmsService::resultMessage($exam, $sheet['subjects'], $row, $link);
 
                 return collect(SmsService::resultRecipients($row['student']))->map(function (string $phone, string $recipient) use ($row, $message, $logs, $after) {
                     $mine = $logs->get($row['student']->id.'|'.$recipient.'|'.$phone, collect());

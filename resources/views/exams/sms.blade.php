@@ -15,6 +15,10 @@
         <div class="card mb-5 !border-red-200 !bg-red-50 text-sm font-bold text-red-700">⚠️ {{ __('SMS is not set up. Add SMS_API_KEY to the .env file.') }}</div>
     @endunless
 
+    @unless ($published)
+        <div class="card mb-5 !border-yellow-200 !bg-yellow-50 text-sm font-bold text-yellow-800">🔒 {{ __('This result is not published yet, so the SMS will not carry the result link. Publish it first, then send the SMS.') }}</div>
+    @endunless
+
     <div class="card flex flex-wrap items-center justify-between gap-4">
         <div>
             <div class="font-black">📱 {{ __(':n messages waiting', ['n' => n($pending)]) }}</div>

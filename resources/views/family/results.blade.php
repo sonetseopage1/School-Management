@@ -32,7 +32,7 @@
                     <div class="text-right">
                         <div class="text-xs font-bold opacity-80">GPA</div>
                         <div class="text-4xl font-black">{{ n(number_format($row['gpa'], 2)) }}</div>
-                        @if ($row['position'])<div class="text-sm font-bold">🥇 {{ __('Merit') }} {{ n($row['position']) }}/{{ n($res['classSize']) }}</div>@endif
+                        <div class="text-sm font-bold">🥇 {{ __('Class position') }} {{ n($row['rank']) }}/{{ n($res['classSize']) }}</div>
                     </div>
                 </div>
             </div>

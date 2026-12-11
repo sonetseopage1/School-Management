@@ -138,6 +138,7 @@
             </div>
 
             <div class="card !p-2">
+                <a href="{{ route('app.exams.report', $exam) }}" class="flex items-center gap-3 rounded-2xl p-3 hover:bg-slate-50"><span class="text-2xl">📊</span><div><div class="text-sm font-black">{{ __('Result report') }}</div><div class="text-xs text-slate-500">{{ __('Merit list & analysis') }}</div></div></a>
                 <a href="{{ route('app.exams.results', $exam) }}" class="flex items-center gap-3 rounded-2xl p-3 hover:bg-slate-50"><span class="text-2xl">🏆</span><div><div class="text-sm font-black">{{ __('Result sheet') }}</div><div class="text-xs text-slate-500">{{ __('Ranking & GPA') }}</div></div></a>
                 <a href="{{ route('app.exams.reportcards', $exam) }}" target="_blank" class="flex items-center gap-3 rounded-2xl p-3 hover:bg-slate-50"><span class="text-2xl">🧾</span><div><div class="text-sm font-black">{{ __('Report cards') }}</div><div class="text-xs text-slate-500">{{ __('Print all students') }}</div></div></a>
                 <a href="{{ route('app.exams.routine', $exam) }}" target="_blank" class="flex items-center gap-3 rounded-2xl p-3 hover:bg-slate-50"><span class="text-2xl">📅</span><div><div class="text-sm font-black">{{ __('Exam routine') }}</div><div class="text-xs text-slate-500">{{ __('Printable schedule') }}</div></div></a>

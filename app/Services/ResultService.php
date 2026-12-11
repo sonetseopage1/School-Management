@@ -87,14 +87,64 @@ class ResultService
             ];
         });
 
+        $previous = null;
+        $rank = 0;
         $ranked = $rows->sortBy([['passed', 'desc'], ['gpa', 'desc'], ['total', 'desc']])->values()
-            ->map(function ($r, $i) {
-                $r['position'] = $r['passed'] ? $i + 1 : null;
+            ->map(function ($r, $i) use (&$previous, &$rank) {
+                $key = [$r['passed'], $r['gpa'], $r['total']];
+                $rank = $key === $previous ? $rank : $i + 1;
+                $previous = $key;
+                $r['rank'] = $rank;
+                $r['position'] = $r['passed'] ? $rank : null;
 
                 return $r;
             });
 
         return ['exam' => $exam, 'subjects' => $subjects, 'rows' => $ranked];
+    }
+
+    /**
+     * Class-level figures for the result report: pass rate, grade spread, subject analysis and the merit list.
+     *
+     * @param  array{exam: Exam, subjects: Collection, rows: Collection}  $sheet  from compile()
+     * @return array<string, mixed>
+     */
+    public static function analyse(array $sheet): array
+    {
+        $rows = $sheet['rows']->filter(fn (array $r) => collect($r['lines'])->contains(fn (array $l) => $l['marks'] !== null || $l['absent']))->values();
+        $passed = $rows->where('passed', true);
+
+        $subjects = $sheet['subjects']->map(function ($es) use ($rows) {
+            $lines = $rows->map(fn (array $r) => $r['lines'][$es->subject_id]);
+            $marks = $lines->pluck('marks')->filter(fn ($m) => $m !== null);
+            $failed = $lines->filter(fn (array $l) => $l['letter'] === 'F' || $l['letter'] === 'AB')->count();
+
+            return [
+                'subject' => $es,
+                'appeared' => $marks->count(),
+                'absent' => $lines->where('absent', true)->count(),
+                'average' => $marks->count() ? round($marks->avg(), 1) : null,
+                'highest' => $marks->max(),
+                'lowest' => $marks->min(),
+                'failed' => $failed,
+                'passRate' => $lines->count() ? (int) round(($lines->count() - $failed) / $lines->count() * 100) : 0,
+            ];
+        });
+
+        $grades = collect(['A+', 'A', 'A-', 'B', 'C', 'D', 'F'])->mapWithKeys(fn (string $g) => [$g => $rows->where('letter', $g)->count()]);
+
+        return [
+            'students' => $rows->count(),
+            'passed' => $passed->count(),
+            'failed' => $rows->count() - $passed->count(),
+            'passRate' => $rows->count() ? (int) round($passed->count() / $rows->count() * 100) : 0,
+            'average' => $rows->count() ? round($rows->avg('percent'), 1) : 0,
+            'topGpa' => $rows->max('gpa') ?? 0,
+            'highest' => $rows->sortByDesc('total')->first(),
+            'subjects' => $subjects,
+            'grades' => $grades,
+            'merit' => $rows->sortBy('rank')->values(),
+        ];
     }
 
     /** Result of a single student in an exam (with position among class). */
