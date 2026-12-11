@@ -786,5 +786,8 @@
   "Not delivered": "পৌঁছায়নি",
   "Sent": "পাঠানো হয়েছে",
   "No marks entered yet, or no phone numbers found.": "এখনও নম্বর তোলা হয়নি, বা কোনো ফোন নম্বর পাওয়া যায়নি।",
-  "No phone number for these students:": "এই শিক্ষার্থীদের কোনো ফোন নম্বর নেই:"
+  "No phone number for these students:": "এই শিক্ষার্থীদের কোনো ফোন নম্বর নেই:",
+  "Enter marks (0 or Absent) for every student in every subject before publishing.": "প্রকাশ করার আগে প্রতিটি শিক্ষার্থীর প্রতিটি বিষয়ে নম্বর (০ বা অনুপস্থিত) তুলুন।",
+  "Add subjects and enter marks first.": "আগে বিষয় যোগ করুন ও নম্বর তুলুন।",
+  ":n marks are still missing. Enter a mark, 0 or Absent for everyone.": ":nটি নম্বর এখনও বাকি। সবার জন্য নম্বর, ০ বা অনুপস্থিত দিন।"
 }

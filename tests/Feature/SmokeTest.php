@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Exam;
 use App\Models\Fee;
+use App\Models\Mark;
 use App\Models\Notice;
 use App\Models\Opinion;
 use App\Models\Payment;
@@ -128,6 +129,14 @@ class SmokeTest extends TestCase
 
         // exam publish toggle
         $exam = Exam::where('is_published', false)->first();
+        $this->post(route('app.exams.publish', $exam))->assertSessionHasErrors('publish');
+        $subject = $exam->schoolClass->subjects()->first();
+        $exam->examSubjects()->firstOrCreate(['subject_id' => $subject->id], ['full_marks' => 100, 'pass_marks' => 33]);
+        foreach (Student::active()->where('school_class_id', $exam->school_class_id)->get() as $pupil) {
+            foreach ($exam->examSubjects()->get() as $examSubject) {
+                Mark::updateOrCreate(['exam_id' => $exam->id, 'subject_id' => $examSubject->subject_id, 'student_id' => $pupil->id], ['marks' => 0, 'absent' => false]);
+            }
+        }
         $this->post(route('app.exams.publish', $exam))->assertRedirect();
         $this->assertTrue($exam->fresh()->is_published);
 

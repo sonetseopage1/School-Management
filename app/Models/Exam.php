@@ -27,4 +27,25 @@ class Exam extends Model
     {
         return $this->hasMany(Mark::class);
     }
+
+    /**
+     * Student-subject pairs still without a mark. 0 and absent both count as entered.
+     */
+    public function missingMarksCount(): int
+    {
+        $subjectIds = $this->examSubjects()->pluck('subject_id');
+        $studentIds = Student::active()->where('school_class_id', $this->school_class_id)->pluck('id');
+        $entered = Mark::where('exam_id', $this->id)
+            ->whereIn('subject_id', $subjectIds)
+            ->whereIn('student_id', $studentIds)
+            ->where(fn ($q) => $q->whereNotNull('marks')->orWhere('absent', true))
+            ->count();
+
+        return $subjectIds->count() * $studentIds->count() - $entered;
+    }
+
+    public function canBePublished(): bool
+    {
+        return $this->examSubjects()->exists() && $this->missingMarksCount() === 0;
+    }
 }

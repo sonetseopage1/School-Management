@@ -21,11 +21,14 @@
         <div>
             <div class="font-black">{{ $exam->is_published ? '✅ '.__('Result is published') : '🔒 '.__('Result is not published') }}</div>
             <div class="text-sm text-slate-600">{{ $exam->is_published ? __('Guardians and students can see the result since :d.', ['d' => dfmt($exam->published_at)]) : __('Guardians and students cannot see it yet.') }}</div>
+            @if ($missingMarks > 0 || $exam->examSubjects->isEmpty())
+                <div class="mt-1 text-sm font-bold text-red-600">⚠️ {{ $exam->examSubjects->isEmpty() ? __('Add subjects and enter marks first.') : __(':n marks are still missing. Enter a mark, 0 or Absent for everyone.', ['n' => n($missingMarks)]) }}</div>
+            @endif
         </div>
         @if ($isAdmin)
             <div class="flex flex-wrap items-center gap-2">
             <a href="{{ route('app.exams.sms', $exam) }}" class="btn-soft">📱 {{ __('Send result SMS') }}</a>
-            <form method="POST" action="{{ route('app.exams.publish', $exam) }}" data-confirm="{{ $exam->is_published ? __('Unpublish this result?') : __('Publish this result to guardians and students?') }}">@csrf<button class="{{ $exam->is_published ? 'btn-ghost' : 'btn-primary' }}">{{ $exam->is_published ? '🙈 '.__('Unpublish') : '🚀 '.__('Publish result') }}</button></form>
+            <form method="POST" action="{{ route('app.exams.publish', $exam) }}" data-confirm="{{ $exam->is_published ? __('Unpublish this result?') : __('Publish this result to guardians and students?') }}">@csrf<button class="{{ $exam->is_published ? 'btn-ghost' : 'btn-primary' }}" @disabled(! $exam->is_published && ($missingMarks > 0 || $exam->examSubjects->isEmpty()))>{{ $exam->is_published ? '🙈 '.__('Unpublish') : '🚀 '.__('Publish result') }}</button></form>
             </div>
         @else
             <span class="text-xs font-bold text-slate-500">{{ __('Only an admin can publish.') }}</span>

@@ -43,7 +43,8 @@ class ExamController extends Controller
         return view('exams.show', [
             'exam' => $exam,
             'available' => $exam->schoolClass->subjects()->whereNotIn('id', $usedIds)->get(),
-            'markCounts' => Mark::where('exam_id', $exam->id)->whereNotNull('marks')->selectRaw('subject_id, count(*) c')->groupBy('subject_id')->pluck('c', 'subject_id'),
+            'markCounts' => Mark::where('exam_id', $exam->id)->where(fn ($q) => $q->whereNotNull('marks')->orWhere('absent', true))->selectRaw('subject_id, count(*) c')->groupBy('subject_id')->pluck('c', 'subject_id'),
+            'missingMarks' => $exam->missingMarksCount(),
             'studentCount' => Student::active()->where('school_class_id', $exam->school_class_id)->count(),
         ]);
     }
@@ -134,10 +135,12 @@ class ExamController extends Controller
             $absent = isset($data['absent'][$studentId]);
             if ($value !== null && $value !== '' && (float) $value > $es->full_marks) {
                 $errors[] = __('Marks cannot exceed :max (student #:id).', ['max' => $es->full_marks, 'id' => $studentId]);
+
                 continue;
             }
             if (($value === null || $value === '') && ! $absent) {
                 Mark::where(['exam_id' => $exam->id, 'subject_id' => $es->subject_id, 'student_id' => $studentId])->delete();
+
                 continue;
             }
             Mark::updateOrCreate(
@@ -182,6 +185,9 @@ class ExamController extends Controller
     public function publish(Exam $exam)
     {
         $publish = ! $exam->is_published;
+        if ($publish && ! $exam->canBePublished()) {
+            return back()->withErrors(['publish' => __('Enter marks (0 or Absent) for every student in every subject before publishing.')]);
+        }
         $exam->update(['is_published' => $publish, 'published_at' => $publish ? now() : null]);
 
         return back()->with('ok', $publish ? __('Result published. Guardians and students can now see it.') : __('Result unpublished.'));
