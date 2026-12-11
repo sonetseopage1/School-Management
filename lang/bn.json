@@ -789,5 +789,22 @@
   "No phone number for these students:": "এই শিক্ষার্থীদের কোনো ফোন নম্বর নেই:",
   "Enter marks (0 or Absent) for every student in every subject before publishing.": "প্রকাশ করার আগে প্রতিটি শিক্ষার্থীর প্রতিটি বিষয়ে নম্বর (০ বা অনুপস্থিত) তুলুন।",
   "Add subjects and enter marks first.": "আগে বিষয় যোগ করুন ও নম্বর তুলুন।",
-  ":n marks are still missing. Enter a mark, 0 or Absent for everyone.": ":nটি নম্বর এখনও বাকি। সবার জন্য নম্বর, ০ বা অনুপস্থিত দিন।"
+  ":n marks are still missing. Enter a mark, 0 or Absent for everyone.": ":nটি নম্বর এখনও বাকি। সবার জন্য নম্বর, ০ বা অনুপস্থিত দিন।",
+  "Send test SMS": "টেস্টের SMS পাঠান",
+  "Send full result SMS": "পূর্ণ ফলাফলের SMS পাঠান",
+  "Full result": "পূর্ণ ফলাফল",
+  "Publish full result": "পূর্ণ ফলাফল প্রকাশ করুন",
+  "Publish test result": "টেস্টের ফল প্রকাশ করুন",
+  "Full result is published": "পূর্ণ ফলাফল প্রকাশিত",
+  "Full result is not published": "পূর্ণ ফলাফল প্রকাশিত নয়",
+  "This subject result is published": "এই বিষয়ের ফল প্রকাশিত",
+  "This subject result is not published": "এই বিষয়ের ফল প্রকাশিত নয়",
+  ":n marks are still missing.": ":nটি নম্বর এখনও বাকি।",
+  "Unpublish this subject result?": "এই বিষয়ের ফল অপ্রকাশিত করবেন?",
+  "Publish this subject result to guardians and students?": "এই বিষয়ের ফল অভিভাবক ও শিক্ষার্থীদের জন্য প্রকাশ করবেন?",
+  "Enter marks (0 or Absent) for every student in this subject before publishing.": "প্রকাশ করার আগে এই বিষয়ে প্রতিটি শিক্ষার্থীর নম্বর (০ বা অনুপস্থিত) তুলুন।",
+  "Subject result published. Guardians and students can now see it.": "বিষয়ের ফল প্রকাশিত। অভিভাবক ও শিক্ষার্থীরা এখন দেখতে পারবেন।",
+  "Subject result unpublished.": "বিষয়ের ফল অপ্রকাশিত করা হয়েছে।",
+  "Test results": "টেস্টের ফল",
+  "The final result of this exam will be published later.": "এই পরীক্ষার চূড়ান্ত ফল পরে প্রকাশিত হবে।"
 }

@@ -19,7 +19,7 @@
 
     <div class="card mt-5 flex flex-wrap items-center justify-between gap-3 {{ $exam->is_published ? '!border-green-200 !bg-green-50' : '!border-yellow-200 !bg-yellow-50' }}">
         <div>
-            <div class="font-black">{{ $exam->is_published ? '✅ '.__('Result is published') : '🔒 '.__('Result is not published') }}</div>
+            <div class="font-black">{{ $exam->is_published ? '✅ '.__('Full result is published') : '🔒 '.__('Full result is not published') }}</div>
             <div class="text-sm text-slate-600">{{ $exam->is_published ? __('Guardians and students can see the result since :d.', ['d' => dfmt($exam->published_at)]) : __('Guardians and students cannot see it yet.') }}</div>
             @if ($missingMarks > 0 || $exam->examSubjects->isEmpty())
                 <div class="mt-1 text-sm font-bold text-red-600">⚠️ {{ $exam->examSubjects->isEmpty() ? __('Add subjects and enter marks first.') : __(':n marks are still missing. Enter a mark, 0 or Absent for everyone.', ['n' => n($missingMarks)]) }}</div>
@@ -27,8 +27,8 @@
         </div>
         @if ($isAdmin)
             <div class="flex flex-wrap items-center gap-2">
-            <a href="{{ route('app.exams.sms', $exam) }}" class="btn-soft">📱 {{ __('Send result SMS') }}</a>
-            <form method="POST" action="{{ route('app.exams.publish', $exam) }}" data-confirm="{{ $exam->is_published ? __('Unpublish this result?') : __('Publish this result to guardians and students?') }}">@csrf<button class="{{ $exam->is_published ? 'btn-ghost' : 'btn-primary' }}" @disabled(! $exam->is_published && ($missingMarks > 0 || $exam->examSubjects->isEmpty()))>{{ $exam->is_published ? '🙈 '.__('Unpublish') : '🚀 '.__('Publish result') }}</button></form>
+            <a href="{{ route('app.exams.sms', $exam) }}" class="btn-soft">📱 {{ __('Send full result SMS') }}</a>
+            <form method="POST" action="{{ route('app.exams.publish', $exam) }}" data-confirm="{{ $exam->is_published ? __('Unpublish this result?') : __('Publish this result to guardians and students?') }}">@csrf<button class="{{ $exam->is_published ? 'btn-ghost' : 'btn-primary' }}" @disabled(! $exam->is_published && ($missingMarks > 0 || $exam->examSubjects->isEmpty()))>{{ $exam->is_published ? '🙈 '.__('Unpublish') : '🚀 '.__('Publish full result') }}</button></form>
             </div>
         @else
             <span class="text-xs font-bold text-slate-500">{{ __('Only an admin can publish.') }}</span>
@@ -52,6 +52,18 @@
                         <a href="{{ route('app.exams.marks', [$exam, 'subject' => $es->subject_id]) }}" class="badge {{ ($markCounts[$es->subject_id] ?? 0) >= $studentCount && $studentCount ? 'bg-green-50 text-green-600' : 'bg-yellow-50 text-yellow-700' }}">✍️ {{ n($markCounts[$es->subject_id] ?? 0) }}/{{ n($studentCount) }}</a>
                         <form method="POST" action="{{ route('app.exams.subjects.remove', [$exam, $es]) }}" data-confirm="{{ __('Remove this subject and its marks?') }}">@csrf @method('DELETE')<button class="text-red-400">🗑️</button></form>
                     </div>
+                    @if ($isAdmin)
+                        @php $subjectMissingCount = $subjectMissing[$es->id] ?? 0; @endphp
+                        <div class="flex w-full flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 text-xs">
+                            <span class="font-bold {{ $es->is_published ? 'text-green-600' : 'text-slate-500' }}">
+                                {{ $es->is_published ? '✅ '.__('This subject result is published') : ($subjectMissingCount ? '⚠️ '.__(':n marks are still missing.', ['n' => n($subjectMissingCount)]) : '🔒 '.__('This subject result is not published')) }}
+                            </span>
+                            <span class="flex items-center gap-2">
+                                <a href="{{ route('app.exams.sms', [$exam, 'subject' => $es->id]) }}" class="btn-soft !px-3 !py-1.5">📱 {{ __('Send test SMS') }}</a>
+                                <form method="POST" action="{{ route('app.exams.subjects.publish', [$exam, $es]) }}" data-confirm="{{ $es->is_published ? __('Unpublish this subject result?') : __('Publish this subject result to guardians and students?') }}">@csrf<button class="{{ $es->is_published ? 'btn-ghost' : 'btn-primary' }} !px-3 !py-1.5" @disabled(! $es->is_published && $subjectMissingCount > 0)>{{ $es->is_published ? '🙈 '.__('Unpublish') : '🚀 '.__('Publish test result') }}</button></form>
+                            </span>
+                        </div>
+                    @endif
                 </div>
             @empty
                 <p class="py-4 text-center text-sm text-slate-400">{{ __('No subjects added yet.') }}</p>

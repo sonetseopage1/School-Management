@@ -15,6 +15,13 @@
 
         @if ($res)
             @php $row = $res['row']; @endphp
+            @if ($partial)
+                <div class="rounded-3xl border-b-4 border-sunshine bg-brand p-6 text-white shadow-xl">
+                    <div class="text-sm font-bold opacity-80">{{ $exam->t('name') }}</div>
+                    <div class="mt-1 text-2xl font-black">{{ __('Test results') }} 📝</div>
+                    <div class="text-sm opacity-90">{{ __('The final result of this exam will be published later.') }}</div>
+                </div>
+            @else
             <div class="rounded-3xl p-6 text-white shadow-xl {{ $row['passed'] ? 'border-b-4 border-sunshine bg-brand' : 'bg-linear-to-r from-red-500 to-orange-500 shadow-red-200' }}">
                 <div class="flex items-center justify-between gap-4">
                     <div>
@@ -29,6 +36,7 @@
                     </div>
                 </div>
             </div>
+            @endif
 
             <div class="card mt-5 divide-y divide-slate-100 !p-0">
                 @foreach ($res['subjects'] as $es)
@@ -42,7 +50,9 @@
                     </div>
                 @endforeach
             </div>
-            <div class="mt-4"><a href="{{ route('app.my.reportcard', [$exam, $student]) }}" target="_blank" class="btn-primary">🖨️ {{ __('Download / print report card') }}</a></div>
+            @unless ($partial)
+                <div class="mt-4"><a href="{{ route('app.my.reportcard', [$exam, $student]) }}" target="_blank" class="btn-primary">🖨️ {{ __('Download / print report card') }}</a></div>
+            @endunless
         @endif
     @endif
 @endsection

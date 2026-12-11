@@ -99,4 +99,28 @@ class ExamResultSmsTest extends TestCase
         $this->assertNull(SmsService::normalizePhone('12345'));
         $this->assertNull(SmsService::normalizePhone(null));
     }
+
+    public function test_a_single_test_has_its_own_sms_run_separate_from_the_full_result(): void
+    {
+        config(['services.sms.key' => 'test-key']);
+        Http::fake(['api.sms.net.bd/*' => Http::response(['error' => 0])]);
+        $student = $this->studentWithPhones('01711000001', '01811000002');
+        $exam = $this->classTestFor($student);
+        $examSubject = $exam->examSubjects()->firstOrFail();
+        $admin = User::where('email', 'admin@school.test')->firstOrFail();
+
+        $this->actingAs($admin)->get(route('app.exams.sms', [$exam, 'subject' => $examSubject->id]))->assertOk();
+        $this->post(route('app.exams.sms.send', $exam), ['subject' => $examSubject->id])->assertSessionHas('ok');
+        Http::assertSentCount(2);
+        $this->assertSame(2, SmsLog::where('exam_id', $exam->id)->where('subject_id', $examSubject->subject_id)->count());
+
+        $this->post(route('app.exams.sms.send', $exam), ['subject' => $examSubject->id]);
+        Http::assertSentCount(2);
+
+        $this->post(route('app.exams.sms.send', $exam));
+        Http::assertSentCount(4);
+        $this->assertSame(2, SmsLog::where('exam_id', $exam->id)->whereNull('subject_id')->count());
+
+        $this->post(route('app.exams.sms.send', $exam), ['subject' => 999999])->assertNotFound();
+    }
 }

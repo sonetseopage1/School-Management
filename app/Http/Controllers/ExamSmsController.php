@@ -3,13 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\Exam;
+use App\Models\ExamSubject;
 use App\Models\SmsLog;
 use App\Services\ResultService;
 use App\Services\SmsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
-/** Sends exam results by SMS to students and guardians (admin only, one click per batch). */
+/**
+ * Sends results by SMS to students and guardians (admin only, one click per batch).
+ * Scope: the full exam result, or a single test (one subject of the exam).
+ */
 class ExamSmsController extends Controller
 {
     /** Messages sent per request, so a large class never runs into the server time limit. */
@@ -17,27 +21,30 @@ class ExamSmsController extends Controller
 
     public function show(Request $request, Exam $exam, SmsService $sms)
     {
+        $examSubject = $this->scope($request, $exam);
         $after = $request->filled('after') ? $request->integer('after') : null;
-        $items = $this->items($exam, $after);
+        $items = $this->items($exam, $examSubject, $after);
 
         return view('exams.sms', [
-            'exam' => $exam->load('schoolClass'),
+            'exam' => $exam->load(['schoolClass', 'examSubjects.subject']),
+            'examSubject' => $examSubject,
             'items' => $items,
             'pending' => $items->where('sent', false)->count(),
             'configured' => $sms->isConfigured(),
             'after' => $after,
-            'withoutPhone' => $this->withoutPhone($exam),
+            'withoutPhone' => $this->withoutPhone($exam, $examSubject),
         ]);
     }
 
     public function send(Request $request, Exam $exam, SmsService $sms)
     {
         abort_unless($sms->isConfigured(), 422, __('SMS is not set up. Add SMS_API_KEY to the .env file.'));
+        $examSubject = $this->scope($request, $exam);
         $after = $request->boolean('resend')
-            ? (int) SmsLog::where('exam_id', $exam->id)->max('id')
+            ? (int) SmsLog::where('exam_id', $exam->id)->where('subject_id', $examSubject?->subject_id)->max('id')
             : ($request->filled('after') ? $request->integer('after') : null);
 
-        $batch = $this->items($exam, $after)->where('sent', false)->sortBy('attempted')->take(self::BATCH);
+        $batch = $this->items($exam, $examSubject, $after)->where('sent', false)->sortBy('attempted')->take(self::BATCH);
         $sent = 0;
         $failed = 0;
         set_time_limit(120);
@@ -47,6 +54,7 @@ class ExamSmsController extends Controller
             SmsLog::create([
                 'exam_id' => $exam->id,
                 'student_id' => $item['student']->id,
+                'subject_id' => $examSubject?->subject_id,
                 'recipient' => $item['recipient'],
                 'phone' => $item['phone'],
                 'message' => $item['message'],
@@ -56,10 +64,37 @@ class ExamSmsController extends Controller
             $result['ok'] ? $sent++ : $failed++;
         }
 
-        $remaining = $this->items($exam, $after)->where('sent', false)->count();
+        $remaining = $this->items($exam, $examSubject, $after)->where('sent', false)->count();
         $note = __(':sent sent, :failed failed, :left left.', ['sent' => $sent, 'failed' => $failed, 'left' => $remaining]);
 
-        return redirect()->route('app.exams.sms', ['exam' => $exam, 'after' => $after])->with('ok', $note);
+        return redirect()->route('app.exams.sms', array_filter(['exam' => $exam, 'subject' => $examSubject?->id, 'after' => $after], fn ($v) => $v !== null))->with('ok', $note);
+    }
+
+    /** The single test asked for in ?subject=, or null for the full exam result. */
+    private function scope(Request $request, Exam $exam): ?ExamSubject
+    {
+        if (! $request->filled('subject')) {
+            return null;
+        }
+
+        return $exam->examSubjects()->with('subject')->whereKey($request->input('subject'))->firstOrFail()->setRelation('exam', $exam);
+    }
+
+    /**
+     * The result sheet and its rows that have something to report for the chosen scope.
+     *
+     * @return array{0: array<string, mixed>, 1: Collection<int, array<string, mixed>>}
+     */
+    private function rows(Exam $exam, ?ExamSubject $examSubject): array
+    {
+        $sheet = ResultService::compile($exam);
+        $rows = $sheet['rows']->filter(function (array $row) use ($examSubject) {
+            $lines = $examSubject ? [$row['lines'][$examSubject->subject_id]] : $row['lines'];
+
+            return collect($lines)->contains(fn (array $line) => $line['marks'] !== null || $line['absent']);
+        })->each(fn (array $row) => $row['student']->loadMissing(['user', 'guardian']));
+
+        return [$sheet, $rows];
     }
 
     /**
@@ -67,16 +102,17 @@ class ExamSmsController extends Controller
      *
      * @return Collection<int, array<string, mixed>>
      */
-    private function items(Exam $exam, ?int $after): Collection
+    private function items(Exam $exam, ?ExamSubject $examSubject, ?int $after): Collection
     {
-        $sheet = ResultService::compile($exam);
-        $sheet['rows']->each(fn (array $row) => $row['student']->loadMissing(['user', 'guardian']));
-        $logs = SmsLog::where('exam_id', $exam->id)->get()->groupBy(fn (SmsLog $log) => $log->student_id.'|'.$log->recipient.'|'.$log->phone);
+        [$sheet, $rows] = $this->rows($exam, $examSubject);
+        $logs = SmsLog::where('exam_id', $exam->id)->where('subject_id', $examSubject?->subject_id)->get()
+            ->groupBy(fn (SmsLog $log) => $log->student_id.'|'.$log->recipient.'|'.$log->phone);
 
-        return $sheet['rows']
-            ->filter(fn (array $row) => collect($row['lines'])->contains(fn (array $line) => $line['marks'] !== null || $line['absent']))
-            ->flatMap(function (array $row) use ($exam, $sheet, $logs, $after) {
-                $message = SmsService::resultMessage($exam, $sheet['subjects'], $row);
+        return $rows
+            ->flatMap(function (array $row) use ($exam, $examSubject, $sheet, $logs, $after) {
+                $message = $examSubject
+                    ? SmsService::subjectMessage($exam, $examSubject, $row)
+                    : SmsService::resultMessage($exam, $sheet['subjects'], $row);
 
                 return collect(SmsService::resultRecipients($row['student']))->map(function (string $phone, string $recipient) use ($row, $message, $logs, $after) {
                     $mine = $logs->get($row['student']->id.'|'.$recipient.'|'.$phone, collect());
@@ -96,15 +132,10 @@ class ExamSmsController extends Controller
     }
 
     /** Students with marks but no usable phone number for anyone. */
-    private function withoutPhone(Exam $exam): Collection
+    private function withoutPhone(Exam $exam, ?ExamSubject $examSubject): Collection
     {
-        return ResultService::compile($exam)['rows']
-            ->filter(fn (array $row) => collect($row['lines'])->contains(fn (array $line) => $line['marks'] !== null || $line['absent']))
-            ->filter(function (array $row) {
-                $row['student']->loadMissing(['user', 'guardian']);
-
-                return SmsService::resultRecipients($row['student']) === [];
-            })
+        return $this->rows($exam, $examSubject)[1]
+            ->filter(fn (array $row) => SmsService::resultRecipients($row['student']) === [])
             ->map(fn (array $row) => $row['student'])
             ->values();
     }

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Exam;
+use App\Models\ExamSubject;
 use App\Models\Student;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Collection;
@@ -67,27 +68,41 @@ class SmsService
     }
 
     /**
-     * Short English text (one SMS part is 160 characters; Bangla would cut that to 70).
+     * Short English texts (one SMS part is 160 characters; Bangla would cut that to 70).
+     * A test message carries one subject; the full result message carries total, GPA, grade and position.
      *
+     * @param  array<string, mixed>  $row  one row of ResultService::compile()
+     */
+    public static function subjectMessage(Exam $exam, ExamSubject $examSubject, array $row): string
+    {
+        $line = $row['lines'][$examSubject->subject_id];
+        $result = $line['absent'] ? 'Absent' : self::number($line['marks']).'/'.self::number($examSubject->full_marks);
+
+        return self::who($row['student']).' '.$exam->name.' - '.$examSubject->subject->name.': '.$result;
+    }
+
+    /**
      * @param  array<string, mixed>  $row  one row of ResultService::compile()
      */
     public static function resultMessage(Exam $exam, Collection $subjects, array $row): string
     {
-        $student = $row['student'];
-        $who = $student->name.($student->roll ? ' (Roll '.$student->roll.')' : '');
-        $number = fn ($value) => (string) (0 + round((float) $value, 2));
-
         if ($subjects->count() === 1) {
-            $line = $row['lines'][$subjects->first()->subject_id];
-            $subject = $subjects->first();
-            $result = $line['absent'] ? 'Absent' : $number($line['marks']).'/'.$number($subject->full_marks);
-
-            return $who.' '.$exam->name.' - '.$subject->subject->name.': '.$result;
+            return self::subjectMessage($exam, $subjects->first(), $row);
         }
 
-        $result = 'Total '.$number($row['total']).'/'.$number($row['full']).', GPA '.number_format($row['gpa'], 2).', Grade '.$row['letter'];
+        $result = 'Total '.self::number($row['total']).'/'.self::number($row['full']).', GPA '.number_format($row['gpa'], 2).', Grade '.$row['letter'];
         $result .= $row['position'] ? ', Position '.$row['position'] : ($row['passed'] ? '' : ', Failed');
 
-        return $who.' '.$exam->name.': '.$result;
+        return self::who($row['student']).' '.$exam->name.': '.$result;
+    }
+
+    private static function who(Student $student): string
+    {
+        return $student->name.($student->roll ? ' (Roll '.$student->roll.')' : '');
+    }
+
+    private static function number(mixed $value): string
+    {
+        return (string) (0 + round((float) $value, 2));
     }
 }

@@ -179,6 +179,7 @@ Route::middleware('auth')->prefix('app')->name('app.')->group(function () {
 
         Route::delete('/exams/{exam}', [ExamController::class, 'destroy'])->name('exams.destroy');
         Route::post('/exams/{exam}/publish', [ExamController::class, 'publish'])->name('exams.publish');
+        Route::post('/exams/{exam}/subjects/{examSubject}/publish', [ExamController::class, 'publishSubject'])->name('exams.subjects.publish');
         Route::get('/exams/{exam}/sms', [ExamSmsController::class, 'show'])->name('exams.sms');
         Route::post('/exams/{exam}/sms', [ExamSmsController::class, 'send'])->name('exams.sms.send');
 

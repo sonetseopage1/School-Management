@@ -43,4 +43,30 @@ class ExamPublishTest extends TestCase
         $this->post(route('app.exams.publish', $exam))->assertSessionHasNoErrors();
         $this->assertFalse($exam->fresh()->is_published);
     }
+
+    public function test_one_test_can_be_published_alone_and_the_student_sees_only_that_subject(): void
+    {
+        $admin = User::where('email', 'admin@school.test')->firstOrFail();
+        $studentUser = User::where('email', 'student@school.test')->firstOrFail();
+        $student = Student::where('user_id', $studentUser->id)->firstOrFail();
+        $exam = Exam::create(['school_class_id' => $student->school_class_id, 'name' => 'Weekly Test']);
+        [$first, $second] = $student->schoolClass->subjects()->limit(2)->get();
+        $firstSubject = ExamSubject::create(['exam_id' => $exam->id, 'subject_id' => $first->id, 'full_marks' => 20, 'pass_marks' => 7]);
+        $secondSubject = ExamSubject::create(['exam_id' => $exam->id, 'subject_id' => $second->id, 'full_marks' => 20, 'pass_marks' => 7]);
+        foreach (Student::active()->where('school_class_id', $student->school_class_id)->get() as $pupil) {
+            Mark::create(['exam_id' => $exam->id, 'subject_id' => $first->id, 'student_id' => $pupil->id, 'marks' => 14]);
+        }
+
+        $this->actingAs($admin)->post(route('app.exams.subjects.publish', [$exam, $secondSubject]))->assertSessionHasErrors('publish');
+        $this->post(route('app.exams.subjects.publish', [$exam, $firstSubject]))->assertSessionHasNoErrors();
+        $this->assertTrue($firstSubject->fresh()->is_published);
+        $this->assertFalse($exam->fresh()->is_published);
+
+        $this->actingAs($studentUser)->get(route('app.my.results', ['exam' => $exam->id]))
+            ->assertOk()
+            ->assertSeeText($first->name)
+            ->assertDontSeeText($second->name)
+            ->assertDontSee('Download / print report card');
+        $this->get(route('app.my.reportcard', [$exam, $student]))->assertForbidden();
+    }
 }

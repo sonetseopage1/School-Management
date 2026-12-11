@@ -45,6 +45,7 @@ class ExamController extends Controller
             'available' => $exam->schoolClass->subjects()->whereNotIn('id', $usedIds)->get(),
             'markCounts' => Mark::where('exam_id', $exam->id)->where(fn ($q) => $q->whereNotNull('marks')->orWhere('absent', true))->selectRaw('subject_id, count(*) c')->groupBy('subject_id')->pluck('c', 'subject_id'),
             'missingMarks' => $exam->missingMarksCount(),
+            'subjectMissing' => $exam->examSubjects->mapWithKeys(fn (ExamSubject $es) => [$es->id => $es->setRelation('exam', $exam)->missingMarksCount()]),
             'studentCount' => Student::active()->where('school_class_id', $exam->school_class_id)->count(),
         ]);
     }
@@ -191,6 +192,18 @@ class ExamController extends Controller
         $exam->update(['is_published' => $publish, 'published_at' => $publish ? now() : null]);
 
         return back()->with('ok', $publish ? __('Result published. Guardians and students can now see it.') : __('Result unpublished.'));
+    }
+
+    public function publishSubject(Exam $exam, ExamSubject $examSubject)
+    {
+        abort_unless($examSubject->exam_id === $exam->id, 404);
+        $publish = ! $examSubject->is_published;
+        if ($publish && ! $examSubject->canBePublished()) {
+            return back()->withErrors(['publish' => __('Enter marks (0 or Absent) for every student in this subject before publishing.')]);
+        }
+        $examSubject->update(['is_published' => $publish, 'published_at' => $publish ? now() : null]);
+
+        return back()->with('ok', $publish ? __('Subject result published. Guardians and students can now see it.') : __('Subject result unpublished.'));
     }
 
     private function validated(Request $request): array

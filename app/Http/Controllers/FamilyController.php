@@ -41,11 +41,13 @@ class FamilyController extends Controller
         $ctx = $this->ctx($request);
         $student = $ctx['student'];
         $exams = $student
-            ? Exam::where('school_class_id', $student->school_class_id)->where('is_published', true)->latest('published_at')->get()
+            ? Exam::where('school_class_id', $student->school_class_id)
+                ->where(fn ($q) => $q->where('is_published', true)->orWhereHas('examSubjects', fn ($s) => $s->where('is_published', true)))
+                ->latest('id')->get()
             : collect();
         $exam = $exams->firstWhere('id', (int) $request->query('exam')) ?? $exams->first();
 
-        return view('family.results', $ctx + ['exams' => $exams, 'exam' => $exam, 'res' => $exam ? ResultService::forStudent($exam, $student) : null]);
+        return view('family.results', $ctx + ['exams' => $exams, 'exam' => $exam, 'res' => $exam ? ResultService::forStudent($exam, $student, ! $exam->is_published) : null, 'partial' => $exam && ! $exam->is_published]);
     }
 
     public function performance(Request $request)

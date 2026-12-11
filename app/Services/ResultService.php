@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Exam;
 use App\Models\Student;
+use Illuminate\Support\Collection;
 
 class ResultService
 {
@@ -23,13 +24,14 @@ class ResultService
 
     /**
      * Build the full result sheet of an exam: one row per student, ranked.
+     * With $publishedSubjectsOnly only the subjects published on their own are included.
      *
-     * @return array{exam: Exam, subjects: \Illuminate\Support\Collection, rows: \Illuminate\Support\Collection}
+     * @return array{exam: Exam, subjects: Collection, rows: Collection}
      */
-    public static function compile(Exam $exam, ?int $sectionId = null): array
+    public static function compile(Exam $exam, ?int $sectionId = null, bool $publishedSubjectsOnly = false): array
     {
         $exam->loadMissing('schoolClass');
-        $subjects = $exam->examSubjects()->with('subject')->get();
+        $subjects = $exam->examSubjects()->with('subject')->when($publishedSubjectsOnly, fn ($q) => $q->where('is_published', true))->get();
         $students = Student::active()
             ->where('school_class_id', $exam->school_class_id)
             ->when($sectionId, fn ($q) => $q->where('section_id', $sectionId))
@@ -96,9 +98,9 @@ class ResultService
     }
 
     /** Result of a single student in an exam (with position among class). */
-    public static function forStudent(Exam $exam, Student $student): ?array
+    public static function forStudent(Exam $exam, Student $student, bool $publishedSubjectsOnly = false): ?array
     {
-        $sheet = self::compile($exam);
+        $sheet = self::compile($exam, null, $publishedSubjectsOnly);
         $row = $sheet['rows']->firstWhere(fn ($r) => $r['student']->id === $student->id);
 
         return $row ? ['exam' => $exam, 'subjects' => $sheet['subjects'], 'row' => $row, 'classSize' => $sheet['rows']->count()] : null;

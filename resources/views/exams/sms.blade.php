@@ -1,8 +1,15 @@
 @extends('layouts.app')
-@section('title', __('Send result SMS'))
+@section('title', $examSubject ? __('Send test SMS') : __('Send full result SMS'))
 @section('subtitle', $exam->t('name').' · '.$exam->schoolClass->t('name'))
 @section('content')
     <x-head :back="route('app.exams.show', $exam)" />
+
+    <div class="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
+        <a href="{{ route('app.exams.sms', $exam) }}" class="shrink-0 rounded-full px-4 py-2 text-sm font-extrabold {{ $examSubject ? 'bg-white text-slate-500' : 'bg-brand text-white shadow-md' }}">🏆 {{ __('Full result') }}</a>
+        @foreach ($exam->examSubjects as $es)
+            <a href="{{ route('app.exams.sms', [$exam, 'subject' => $es->id]) }}" class="shrink-0 rounded-full px-4 py-2 text-sm font-extrabold {{ $examSubject?->id === $es->id ? 'bg-brand text-white shadow-md' : 'bg-white text-slate-500' }}">📝 {{ $es->subject->t('name') }}</a>
+        @endforeach
+    </div>
 
     @unless ($configured)
         <div class="card mb-5 !border-red-200 !bg-red-50 text-sm font-bold text-red-700">⚠️ {{ __('SMS is not set up. Add SMS_API_KEY to the .env file.') }}</div>
@@ -15,6 +22,7 @@
         </div>
         <form method="POST" action="{{ route('app.exams.sms.send', $exam) }}" class="flex flex-wrap items-center gap-3" data-confirm="{{ __('Send the SMS now? This uses your SMS balance.') }}">
             @csrf
+            @if ($examSubject)<input type="hidden" name="subject" value="{{ $examSubject->id }}">@endif
             @if ($after !== null)<input type="hidden" name="after" value="{{ $after }}">@endif
             @if ($after === null && $items->where('sent', true)->count())
                 <label class="flex items-center gap-2 text-sm font-bold"><input type="checkbox" name="resend" value="1"> {{ __('Send again to everyone') }}</label>
