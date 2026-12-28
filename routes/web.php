@@ -17,6 +17,8 @@ use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\ResultLinkController;
 use App\Http\Controllers\SiteContentController as Site;
 use App\Http\Controllers\StudentController;
+use App\Http\Controllers\StudyResourceAdminController as ResourceAdmin;
+use App\Http\Controllers\StudyResourceController as Resource;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -70,16 +72,28 @@ Route::middleware('auth')->prefix('app')->name('app.')->group(function () {
     Route::post('/messages', [Comm::class, 'send'])->name('messages.send');
     Route::get('/messages/with/{user}', [Comm::class, 'thread'])->name('messages.thread');
 
-    // class notes: teachers write, family reads
-    Route::get('/notes', [Comm::class, 'notes'])->name('notes');
-    Route::middleware('role:admin,teacher')->group(function () {
-        Route::get('/notes/create', [Comm::class, 'noteForm'])->name('notes.create');
-        Route::post('/notes', [Comm::class, 'noteSave'])->name('notes.store');
-        Route::get('/notes/{note}/edit', [Comm::class, 'noteForm'])->name('notes.edit');
-        Route::put('/notes/{note}', [Comm::class, 'noteSave'])->name('notes.update');
-        Route::delete('/notes/{note}', [Comm::class, 'noteDelete'])->name('notes.destroy');
+    // study resources: the admin manages and shares, everyone else opens what was shared with them
+    Route::middleware('role:admin')->prefix('resources')->name('resources.')->group(function () {
+        Route::get('/manage', [ResourceAdmin::class, 'index'])->name('manage');
+        Route::get('/manage/create', [ResourceAdmin::class, 'create'])->name('create');
+        Route::post('/manage', [ResourceAdmin::class, 'store'])->name('store');
+        Route::get('/manage/{resource}/edit', [ResourceAdmin::class, 'edit'])->name('edit');
+        Route::put('/manage/{resource}', [ResourceAdmin::class, 'update'])->name('update');
+        Route::delete('/manage/{resource}', [ResourceAdmin::class, 'destroy'])->name('destroy');
+        Route::get('/manage/{resource}/share', [ResourceAdmin::class, 'share'])->name('share');
+        Route::post('/manage/{resource}/share', [ResourceAdmin::class, 'shareStore'])->name('share.store');
+        Route::delete('/manage/{resource}/share/{share}', [ResourceAdmin::class, 'shareDestroy'])->name('share.destroy');
+        Route::get('/categories', [ResourceAdmin::class, 'categories'])->name('categories');
+        Route::post('/categories', [ResourceAdmin::class, 'categoryStore'])->name('categories.store');
+        Route::put('/categories/{category}', [ResourceAdmin::class, 'categoryUpdate'])->name('categories.update');
+        Route::delete('/categories/{category}', [ResourceAdmin::class, 'categoryDestroy'])->name('categories.destroy');
     });
-
+    Route::prefix('resources')->name('resources.')->whereNumber(['resource', 'file'])->group(function () {
+        Route::get('/', [Resource::class, 'index'])->name('index');
+        Route::get('/{resource}', [Resource::class, 'show'])->name('show');
+        Route::get('/{resource}/files/{file}/view', [Resource::class, 'view'])->name('file.view');
+        Route::get('/{resource}/files/{file}/download', [Resource::class, 'download'])->name('file.download');
+    });
     // opinions (guardians & teachers share feedback)
     Route::middleware('role:guardian,teacher')->group(function () {
         Route::get('/opinion', [Site::class, 'opinionForm'])->name('opinion');

@@ -70,15 +70,15 @@ class ExamPublishTest extends TestCase
         $this->get(route('app.my.reportcard', [$exam, $student]))->assertForbidden();
     }
 
-    public function test_messages_appear_as_toasts_until_closed(): void
+    public function test_messages_are_passed_to_the_swal_toasts_and_errors_stay_until_closed(): void
     {
         $admin = User::where('email', 'admin@school.test')->firstOrFail();
         $student = Student::active()->firstOrFail();
         $exam = Exam::create(['school_class_id' => $student->school_class_id, 'name' => 'Toast Test']);
 
         $this->actingAs($admin)->from(route('app.exams.show', $exam))->followingRedirects()->post(route('app.exams.publish', $exam))
-            ->assertSee('data-toast', false)
-            ->assertSee('data-timeout="0"', false)
+            ->assertSee('id="flash-toasts"', false)
+            ->assertSee('"type":"error"', false)
             ->assertSee('Enter marks (0 or Absent)', false);
     }
 }

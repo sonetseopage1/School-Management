@@ -133,3 +133,8 @@
     body { background: #fff !important; }
     .print-page { box-shadow: none !important; border: none !important; }
 }
+
+/* SweetAlert2 toasts */
+.swal2-popup.school-toast { border-radius: 1rem; font-family: inherit; font-weight: 700; font-size: 0.875rem; box-shadow: 0 12px 30px -8px rgb(15 23 42 / 0.25); }
+.swal2-popup.school-toast .school-toast-list { margin: 0; padding-left: 1.1rem; text-align: left; list-style: disc; }
+.swal2-popup.school-toast .swal2-title { font-family: inherit; font-size: 0.875rem; font-weight: 700; }

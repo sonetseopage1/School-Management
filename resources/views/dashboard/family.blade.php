@@ -42,12 +42,12 @@
             @endif
 
             <div class="card">
-                <div class="flex items-center justify-between"><h2 class="font-black">📒 {{ __('Class notes') }}</h2><a class="text-xs font-extrabold text-brand" href="{{ route('app.notes', ['student' => $student->id]) }}">{{ __('View all') }} →</a></div>
+                <div class="flex items-center justify-between"><h2 class="font-black">📚 {{ __('Study Resources') }}</h2><a class="text-xs font-extrabold text-brand" href="{{ route('app.resources.index', ['student' => $student->id]) }}">{{ __('View all') }} →</a></div>
                 <div class="mt-2 divide-y divide-slate-100">
-                    @forelse ($notes as $note)
-                        <div class="py-3"><div class="font-bold">{{ $note->title }}</div><div class="text-xs text-slate-400">{{ $note->teacher->displayName() }} @if ($note->subject)· {{ $note->subject->t('name') }}@endif · {{ dfmt($note->created_at) }}</div></div>
+                    @forelse ($resources as $resource)
+                        <a href="{{ route('app.resources.show', ['resource' => $resource, 'student' => $student->id]) }}" class="block py-3"><div class="font-bold">{{ $resource->title }}</div><div class="text-xs text-slate-400">@if ($resource->category){{ $resource->category->t('name') }} · @endif{{ dfmt($resource->created_at) }}</div></a>
                     @empty
-                        <p class="py-4 text-center text-sm text-slate-400">{{ __('No notes yet.') }}</p>
+                        <p class="py-4 text-center text-sm text-slate-400">{{ __('Nothing has been shared with you yet.') }}</p>
                     @endforelse
                 </div>
             </div>

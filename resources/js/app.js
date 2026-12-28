@@ -1,5 +1,9 @@
 
+import Swal from 'sweetalert2';
+import 'sweetalert2/dist/sweetalert2.min.css';
 import './cropper';
+
+window.Swal = Swal;
 
 // Confirm dialogs for destructive actions: <form data-confirm="Message">
 document.addEventListener('submit', (e) => {
@@ -19,17 +23,51 @@ document.addEventListener('click', (e) => {
     }
 });
 
-// Toasts: fade out after data-timeout ms (0 keeps it until closed), close with the ✕ button
-document.querySelectorAll('[data-toast]').forEach((el) => {
-    const timeout = Number(el.dataset.timeout);
-    if (timeout) {
-        setTimeout(() => el.classList.add('opacity-0', '-translate-y-2'), timeout - 500);
-        setTimeout(() => el.remove(), timeout);
+// Toasts (SweetAlert2): window.toast('ok'|'info'|'warn'|'error', message | [messages]) and the flash messages from the server
+const toastSettings = {
+    ok: { icon: 'success', timer: 4000 },
+    info: { icon: 'info', timer: 5000 },
+    warn: { icon: 'warning', timer: 9000 },
+    error: { icon: 'error', timer: 0 }, // stays until closed
+};
+
+const Toast = Swal.mixin({
+    toast: true,
+    position: 'top-end',
+    showConfirmButton: false,
+    showCloseButton: true,
+    timerProgressBar: true,
+    customClass: { popup: 'school-toast' },
+    didOpen: (el) => {
+        el.addEventListener('mouseenter', Swal.stopTimer);
+        el.addEventListener('mouseleave', Swal.resumeTimer);
+    },
+});
+
+const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+window.toast = (type, message, offset = '4.5rem') => {
+    const { icon, timer } = toastSettings[type] ?? toastSettings.info;
+    const messages = Array.isArray(message) ? message : [message];
+    const options = { icon, didRender: () => (Swal.getContainer().style.paddingTop = offset) };
+    if (timer) options.timer = timer;
+    if (messages.length > 1) {
+        options.html = `<ul class="school-toast-list">${messages.map((m) => `<li>${escapeHtml(m)}</li>`).join('')}</ul>`;
+    } else {
+        options.title = messages[0];
     }
-});
-document.addEventListener('click', (e) => {
-    e.target.closest('[data-toast-close]')?.closest('[data-toast]')?.remove();
-});
+
+    return Toast.fire(options);
+};
+
+const flash = document.getElementById('flash-toasts');
+if (flash) {
+    (async () => {
+        for (const item of JSON.parse(flash.textContent)) {
+            await window.toast(item.type, item.messages ?? item.message, flash.dataset.offset);
+        }
+    })();
+}
 
 // Bulk "mark all" helper: <button data-mark="present" data-scope="#attForm">
 document.addEventListener('click', (e) => {

@@ -29,7 +29,7 @@ class Nav
                     $i('app.papers.index', 'Question Papers', '📄', 'app.papers.*'),
                     $i('app.idcards.index', 'ID Cards', '🪪', 'app.idcards.*'),
                     $i('app.notices', 'Notices', '📢', 'app.notices*'),
-                    $i('app.notes', 'Notes', '📒', 'app.notes*'),
+                    $i('app.resources.manage', 'Study Resources', '📚', 'app.resources.*'),
                     $i('app.messages', 'Messages', '💌', 'app.messages*'),
                     $i('app.fees.index', 'Fees', '💰', 'app.fees.*'),
                     $i('app.expenses.index', 'Expenses', '🧾', 'app.expenses.*'),
@@ -62,10 +62,10 @@ class Nav
                 'main' => [
                     $home,
                     $i('app.attendance.index', 'Attendance', '✅', 'app.attendance.*'),
-                    $i('app.notes', 'Notes', '📒', 'app.notes*'),
                     $i('app.messages', 'Messages', '💌', 'app.messages*'),
                 ],
                 'more' => [
+                    $i('app.resources.index', 'Study Resources', '📚', 'app.resources.*'),
                     $i('app.notices', 'Notices', '📢', 'app.notices*'),
                     $i('app.exams.index', 'Exams & Marks', '📝', 'app.exams.*'),
                     $i('app.questions.index', 'Question Bank', '❓', 'app.questions.*'),
@@ -85,7 +85,7 @@ class Nav
                 ],
                 'more' => [
                     $i('app.my.performance', 'Performance', '📈', 'app.my.performance'),
-                    $i('app.notes', 'Notes', '📒', 'app.notes*'),
+                    $i('app.resources.index', 'Study Resources', '📚', 'app.resources.*'),
                     $i('app.notices', 'Notices', '📢', 'app.notices*'),
                     $i('app.my.fees', 'Fees', '💰', 'app.my.fees'),
                     $i('app.my.idcard', 'ID Card', '🪪', 'app.my.idcard'),
@@ -98,9 +98,9 @@ class Nav
                     $home,
                     $i('app.my.attendance', 'Attendance', '✅', 'app.my.attendance'),
                     $i('app.my.results', 'Results', '🏆', 'app.my.results'),
-                    $i('app.notes', 'Notes', '📒', 'app.notes*'),
                 ],
                 'more' => [
+                    $i('app.resources.index', 'Study Resources', '📚', 'app.resources.*'),
                     $i('app.my.performance', 'Performance', '📈', 'app.my.performance'),
                     $i('app.notices', 'Notices', '📢', 'app.notices*'),
                     $i('app.messages', 'Messages', '💌', 'app.messages*'),

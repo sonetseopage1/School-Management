@@ -76,7 +76,7 @@
         </nav>
     </header>
 
-    <x-toasts top="top-24" :show-errors="false" />
+    <x-toasts top="6rem" :show-errors="false" />
 
     <main>@yield('content')</main>
 

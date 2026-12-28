@@ -3,13 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Message;
-use App\Models\Note;
 use App\Models\Notice;
 use App\Models\Remark;
 use App\Models\SchoolClass;
-use App\Models\Section;
 use App\Models\Student;
-use App\Models\Subject;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -84,79 +81,6 @@ class CommunicationController extends Controller
         abort_unless($user->hasRole('admin', 'teacher', 'accounts'), 403);
         if ($notice->exists && ! $user->hasRole('admin')) {
             abort_unless($notice->created_by === $user->id, 403);
-        }
-    }
-
-    // ---- notes -----------------------------------------------------------
-
-    public function notes(Request $request)
-    {
-        $user = $request->user();
-        abort_if($user->hasRole('accounts'), 403);
-        if ($user->hasRole('guardian', 'student')) {
-            $student = $user->pickStudent($request->query('student'));
-            $notes = $student
-                ? Note::with(['teacher', 'subject'])->where('school_class_id', $student->school_class_id)
-                    ->where(fn ($q) => $q->whereNull('section_id')->orWhere('section_id', $student->section_id))->latest()->paginate(10)
-                : Note::whereRaw('1=0')->paginate(10);
-
-            return view('notes.index', ['notes' => $notes, 'student' => $student, 'students' => $user->familyStudents(), 'mine' => false]);
-        }
-
-        $notes = Note::with(['teacher', 'schoolClass', 'section', 'subject'])
-            ->when($user->hasRole('teacher'), fn ($q) => $q->where('teacher_id', $user->id))
-            ->latest()->paginate(10);
-
-        return view('notes.index', ['notes' => $notes, 'mine' => true, 'student' => null, 'students' => collect()]);
-    }
-
-    public function noteForm(Request $request, ?Note $note = null)
-    {
-        $note ??= new Note;
-        $this->authorizeNote($request->user(), $note);
-
-        return view('notes.form', ['note' => $note, 'classes' => SchoolClass::ordered()->with('sections')->get(), 'subjects' => Subject::orderBy('name')->get()]);
-    }
-
-    public function noteSave(Request $request, ?Note $note = null)
-    {
-        $note ??= new Note;
-        $this->authorizeNote($request->user(), $note);
-        $data = $request->validate([
-            'school_class_id' => 'required|exists:school_classes,id',
-            'section_id' => 'nullable|exists:sections,id',
-            'subject_id' => 'nullable|exists:subjects,id',
-            'title' => 'required|string|max:200',
-            'body' => 'nullable|string|max:8000',
-            'attachment' => 'nullable|file|max:8192|mimes:pdf,doc,docx,ppt,pptx,jpg,jpeg,png,txt,xls,xlsx',
-        ]);
-        unset($data['attachment']);
-        if ($request->hasFile('attachment')) {
-            delete_upload($note->attachment);
-            $data['attachment'] = store_upload($request->file('attachment'), 'notes');
-        }
-        if (! $note->exists) {
-            $data['teacher_id'] = $request->user()->id;
-        }
-        $note->fill($data)->save();
-
-        return redirect()->route('app.notes')->with('ok', __('Note shared with students and guardians.'));
-    }
-
-    public function noteDelete(Request $request, Note $note)
-    {
-        $this->authorizeNote($request->user(), $note);
-        delete_upload($note->attachment);
-        $note->delete();
-
-        return back()->with('ok', __('Deleted.'));
-    }
-
-    private function authorizeNote(User $user, Note $note): void
-    {
-        abort_unless($user->hasRole('admin', 'teacher'), 403);
-        if ($note->exists && $user->hasRole('teacher')) {
-            abort_unless($note->teacher_id === $user->id, 403);
         }
     }
 

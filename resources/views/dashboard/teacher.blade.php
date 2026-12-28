@@ -7,7 +7,6 @@
         <div class="mt-1 text-2xl font-black">{{ auth()->user()->displayName() }}</div>
         <div class="mt-4 flex flex-wrap gap-2">
             <a href="{{ route('app.attendance.index') }}" class="rounded-xl bg-white/20 px-4 py-2 text-sm font-extrabold hover:bg-white/30">✅ {{ __('Take attendance') }}</a>
-            <a href="{{ route('app.notes.create') }}" class="rounded-xl bg-white/20 px-4 py-2 text-sm font-extrabold hover:bg-white/30">📒 {{ __('Share a note') }}</a>
             <a href="{{ route('app.notices.create') }}" class="rounded-xl bg-white/20 px-4 py-2 text-sm font-extrabold hover:bg-white/30">📢 {{ __('Send notification') }}</a>
             <a href="{{ route('app.messages.new') }}" class="rounded-xl bg-white/20 px-4 py-2 text-sm font-extrabold hover:bg-white/30">💌 {{ __('New message') }}</a>
         </div>
@@ -17,7 +16,7 @@
         <x-stat icon="✅" tone="green" :label="__('Present today')" :value="$attToday['taken'] ? n($attToday['percent']).'%' : '—'" :href="route('app.attendance.index')" />
         <x-stat icon="💌" tone="pink" :label="__('Unread messages')" :value="n(auth()->user()->unreadMessages())" :href="route('app.messages')" />
         <x-stat icon="📝" tone="purple" :label="__('Exams')" :value="n($exams->count())" :href="route('app.exams.index')" />
-        <x-stat icon="📒" tone="orange" :label="__('My notes')" :value="n($notes->count())" :href="route('app.notes')" />
+        <x-stat icon="📚" tone="orange" :label="__('Study Resources')" :value="n($resources->count())" :href="route('app.resources.index')" />
     </div>
 
     <div class="mt-5 grid gap-5 lg:grid-cols-2">
@@ -38,12 +37,12 @@
             </div>
         </div>
         <div class="card">
-            <div class="flex items-center justify-between"><h2 class="font-black">📒 {{ __('Recent notes') }}</h2><a href="{{ route('app.notes.create') }}" class="text-xs font-extrabold text-brand">+ {{ __('New') }}</a></div>
+            <div class="flex items-center justify-between"><h2 class="font-black">📚 {{ __('Study Resources') }}</h2><a href="{{ route('app.resources.index') }}" class="text-xs font-extrabold text-brand">{{ __('View all') }} →</a></div>
             <div class="mt-3 divide-y divide-slate-100">
-                @forelse ($notes as $n)
-                    <a href="{{ route('app.notes.edit', $n) }}" class="block py-3"><div class="font-bold">{{ $n->title }}</div><div class="text-xs text-slate-400">{{ $n->schoolClass->t('name') }} @if ($n->subject)· {{ $n->subject->t('name') }}@endif · {{ dfmt($n->created_at) }}</div></a>
+                @forelse ($resources as $resource)
+                    <a href="{{ route('app.resources.show', $resource) }}" class="block py-3"><div class="font-bold">{{ $resource->title }}</div><div class="text-xs text-slate-400">@if ($resource->category){{ $resource->category->t('name') }} · @endif{{ dfmt($resource->created_at) }}</div></a>
                 @empty
-                    <p class="py-4 text-center text-sm text-slate-400">{{ __('No notes yet.') }}</p>
+                    <p class="py-4 text-center text-sm text-slate-400">{{ __('Nothing has been shared with you yet.') }}</p>
                 @endforelse
             </div>
         </div>

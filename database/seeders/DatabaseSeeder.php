@@ -12,7 +12,6 @@ use App\Models\GalleryItem;
 use App\Models\Inquiry;
 use App\Models\Mark;
 use App\Models\Message;
-use App\Models\Note;
 use App\Models\Notice;
 use App\Models\Opinion;
 use App\Models\Payment;
@@ -183,15 +182,6 @@ class DatabaseSeeder extends Seeder
             Notice::create(['title' => $t, 'title_bn' => $tb, 'body' => $b, 'body_bn' => $bb, 'category' => $cat, 'is_public' => $public, 'is_important' => $imp, 'audience' => $aud, 'published_at' => now()->subDays($i * 3), 'created_by' => $admin->id]);
         }
         Notice::create(['title' => 'Class Nine Science: physics practical', 'title_bn' => 'নবম বিজ্ঞান: পদার্থবিজ্ঞান ব্যবহারিক', 'body' => 'The physics practical is tomorrow. Bring your practical notebook and calculator.', 'body_bn' => 'আগামীকাল পদার্থবিজ্ঞানের ব্যবহারিক ক্লাস। ব্যবহারিক খাতা ও ক্যালকুলেটর সঙ্গে আনবে।', 'category' => 'general', 'audience' => 'class', 'school_class_id' => $classes['Class Nine (Science)']->id, 'published_at' => now()->subDay(), 'created_by' => $teachers[0]->id]);
-
-        // ---------------------------------------------------------- notes
-        foreach ([
-            [$classes['Class Nine (Science)'], 'Physics', 'Equations of motion', 'গতির সমীকরণ', "Revise v = u + at and s = ut + ½at².\nSolve the exercise problems 1–10."],
-            [$classes['Class Nine (Science)'], 'English', 'Writing a formal email', null, 'Write an email to the headteacher requesting a testimonial.'],
-            [$classes['Class Six'], 'Science', 'Cell and its parts', null, 'Draw a plant cell and label the nucleus, cell wall and chloroplast.'],
-        ] as [$c, $subj, $title, $tb, $body]) {
-            Note::create(['teacher_id' => $teachers[0]->id, 'school_class_id' => $c->id, 'subject_id' => $c->subjects()->where('name', $subj)->value('id'), 'title' => $title, 'body' => $body]);
-        }
 
         // ---------------------------------------------------------- remarks, messages, opinions
         Remark::create(['student_id' => $demo->id, 'teacher_id' => $teachers[0]->id, 'type' => 'praise', 'rating' => 5, 'body' => 'Participates actively in class and supports classmates. Keep it up!']);

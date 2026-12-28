@@ -7,13 +7,13 @@ use App\Models\Exam;
 use App\Models\Expense;
 use App\Models\Fee;
 use App\Models\Inquiry;
-use App\Models\Note;
 use App\Models\Notice;
 use App\Models\Opinion;
 use App\Models\Payment;
 use App\Models\SchoolClass;
 use App\Models\Section;
 use App\Models\Student;
+use App\Models\StudyResource;
 use App\Models\User;
 use App\Services\ResultService;
 use Illuminate\Http\Request;
@@ -58,7 +58,7 @@ class DashboardController extends Controller
                 'notices' => $notices,
                 'sections' => Section::with('schoolClass')->withCount('students')
                     ->where(fn ($q) => $q->where('class_teacher_id', $user->id))->get(),
-                'notes' => Note::with(['schoolClass', 'subject'])->where('teacher_id', $user->id)->latest()->limit(4)->get(),
+                'resources' => StudyResource::accessibleBy($user, collect())->with('category')->latest('id')->limit(4)->get(),
                 'exams' => Exam::with('schoolClass')->where('is_published', false)->latest()->limit(3)->get(),
                 'attToday' => $this->todayAttendance(),
                 'classes' => SchoolClass::ordered()->get(),
@@ -83,9 +83,7 @@ class DashboardController extends Controller
             $data['nextExam'] = Exam::with(['examSubjects.subject'])->where('school_class_id', $student->school_class_id)
                 ->where('is_published', false)->whereDate('start_date', '>=', now())->orderBy('start_date')->first();
             $data['due'] = $student->fees()->whereIn('status', ['unpaid', 'partial'])->selectRaw('sum(amount - paid) d')->value('d') ?? 0;
-            $data['notes'] = Note::with(['teacher', 'subject'])->where('school_class_id', $student->school_class_id)
-                ->where(fn ($q) => $q->whereNull('section_id')->orWhere('section_id', $student->section_id))
-                ->latest()->limit(3)->get();
+            $data['resources'] = StudyResource::accessibleBy($user, collect([$student]))->with('category')->latest('id')->limit(3)->get();
         }
 
         return view('dashboard.family', $data);

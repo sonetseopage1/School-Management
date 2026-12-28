@@ -29,7 +29,7 @@ class SmokeTest extends TestCase
             route('home'), route('teachers'), route('gallery'), route('public.notices'), route('faq'), route('admission'), route('contact'), route('page', 'privacy'), route('login'),
             route('public.notice', Notice::where('is_public', true)->first()),
             route('app.dashboard'), route('app.profile'), route('app.notices'), route('app.notices.show', Notice::where('audience', 'all')->first()),
-            route('app.messages'), route('app.messages.new'), route('app.notes'), route('app.notes.create'), route('app.notices.create'),
+            route('app.messages'), route('app.messages.new'), route('app.resources.manage'), route('app.resources.create'), route('app.resources.categories'), route('app.notices.create'),
             route('app.opinion'), route('app.my.attendance'), route('app.my.results'), route('app.my.performance'), route('app.my.fees'), route('app.my.idcard'),
             route('app.students.index'), route('app.students.show', $student), route('app.students.create'), route('app.students.edit', $student),
             route('app.attendance.index'), route('app.attendance.index', ['class' => $student->school_class_id, 'section' => $student->section_id]),
