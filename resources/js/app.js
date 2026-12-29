@@ -269,3 +269,22 @@ document.querySelectorAll('[data-live-refresh]').forEach((el) => {
     setInterval(refresh, seconds * 1000);
     window.addEventListener('chat:refresh', refresh);
 });
+
+// Keyboard: remember when a text field is focused (and how tall the keyboard is when the page itself is not resized).
+(() => {
+    const root = document.documentElement;
+    const isField = (el) => el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !['checkbox', 'radio', 'file', 'button', 'submit', 'hidden', 'range'].includes(el.type)));
+    document.addEventListener('focusin', (e) => { if (isField(e.target)) root.classList.add('typing'); });
+    document.addEventListener('focusout', () => setTimeout(() => { if (!isField(document.activeElement)) root.classList.remove('typing'); }, 80));
+
+    const vv = window.visualViewport;
+    if (vv) {
+        const update = () => {
+            root.style.setProperty('--kb', Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) + 'px');
+            if (root.classList.contains('typing')) window.dispatchEvent(new Event('keyboard:change'));
+        };
+        vv.addEventListener('resize', update);
+        vv.addEventListener('scroll', update);
+    }
+    window.addEventListener('resize', () => { if (root.classList.contains('typing')) window.dispatchEvent(new Event('keyboard:change')); });
+})();

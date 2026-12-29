@@ -102,6 +102,10 @@
                 if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); form.requestSubmit(); }
             });
 
+            // Keyboard opened or resized: keep the latest message in view above the message box.
+            box.addEventListener('focus', () => setTimeout(toBottom, 350));
+            window.addEventListener('keyboard:change', () => setTimeout(toBottom, 50));
+
             setInterval(poll, 2500);
             document.addEventListener('visibilitychange', poll);
             window.addEventListener('chat:refresh', poll);

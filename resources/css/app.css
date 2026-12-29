@@ -138,3 +138,11 @@
 .swal2-popup.school-toast { border-radius: 1rem; font-family: inherit; font-weight: 700; font-size: 0.875rem; box-shadow: 0 12px 30px -8px rgb(15 23 42 / 0.25); }
 .swal2-popup.school-toast .school-toast-list { margin: 0; padding-left: 1.1rem; text-align: left; list-style: disc; }
 .swal2-popup.school-toast .swal2-title { font-family: inherit; font-size: 0.875rem; font-weight: 700; }
+
+/* While a text field is focused on a phone the keyboard takes the bottom of the screen: hide the tab bar and
+   dock the chat message box right above the keyboard (--kb is the keyboard height when the page is not resized). */
+@media (max-width: 1023px) {
+    .typing .app-bottom-nav { display: none; }
+    .typing #chatForm { position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); }
+    .typing #chat { padding-bottom: 6rem; }
+}
