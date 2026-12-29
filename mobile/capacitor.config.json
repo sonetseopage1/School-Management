@@ -9,7 +9,8 @@
     },
     "android": {
         "allowMixedContent": false,
-        "appendUserAgent": "SchoolApp"
+        "appendUserAgent": "SchoolApp",
+        "adjustMarginsForEdgeToEdge": "force"
     },
     "plugins": {
         "SplashScreen": {

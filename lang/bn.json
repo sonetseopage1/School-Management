@@ -993,5 +993,10 @@
   "Latest": "সর্বশেষ",
   "Delete this release?": "এই সংস্করণ মুছে ফেলবেন?",
   "No release published yet.": "এখনও কোনো সংস্করণ প্রকাশ হয়নি।",
-  "Release published.": "সংস্করণ প্রকাশ হয়েছে।"
+  "Release published.": "সংস্করণ প্রকাশ হয়েছে।",
+  "Today": "আজ",
+  "Yesterday": "গতকাল",
+  "Seen": "দেখা হয়েছে",
+  "Send": "পাঠান",
+  "Message could not be sent. Check your connection.": "মেসেজ পাঠানো যায়নি। ইন্টারনেট সংযোগ দেখুন।"
 }

@@ -239,7 +239,10 @@ async function setupPush(plugins, appVersion) {
     };
 
     push.addListener('registration', (r) => remember(r.value));
-    push.addListener('pushNotificationReceived', (n) => window.toast?.('info', [n.title, n.body].filter(Boolean).join(': ')));
+    push.addListener('pushNotificationReceived', (n) => {
+        window.dispatchEvent(new Event('chat:refresh'));
+        window.toast?.('info', [n.title, n.body].filter(Boolean).join(': '));
+    });
     push.addListener('pushNotificationActionPerformed', (a) => {
         const url = a.notification?.data?.url;
         if (url && url.startsWith(location.origin)) location.href = url;
@@ -249,3 +252,20 @@ async function setupPush(plugins, appVersion) {
     if (permission.receive === 'prompt') permission = await push.requestPermissions();
     if (permission.receive === 'granted') push.register();
 }
+
+// <div data-live-refresh="8">: re-fetches the current page every N seconds and swaps in the fresh content (inbox).
+document.querySelectorAll('[data-live-refresh]').forEach((el) => {
+    const seconds = Math.max(3, parseInt(el.dataset.liveRefresh, 10) || 8);
+    let busy = false;
+    const refresh = async () => {
+        if (busy || document.hidden) return;
+        busy = true;
+        try {
+            const html = await (await fetch(location.href, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin', cache: 'no-store' })).text();
+            const fresh = new DOMParser().parseFromString(html, 'text/html').getElementById(el.id);
+            if (fresh && fresh.innerHTML !== el.innerHTML) el.innerHTML = fresh.innerHTML;
+        } catch {} finally { busy = false; }
+    };
+    setInterval(refresh, seconds * 1000);
+    window.addEventListener('chat:refresh', refresh);
+});

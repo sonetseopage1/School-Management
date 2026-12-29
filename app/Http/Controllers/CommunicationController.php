@@ -123,16 +123,51 @@ class CommunicationController extends Controller
         return view('messages.compose', ['recipients' => $this->recipients($request->user()), 'to' => $request->query('to')]);
     }
 
+    private function authorizeThread(User $me, User $user): void
+    {
+        abort_unless($this->recipients($me)->contains('id', $user->id) || Message::where(fn ($q) => $q->where('sender_id', $user->id)->where('recipient_id', $me->id))->exists(), 403);
+    }
+
+    /** Every message between two people, oldest first. */
+    private function conversation(User $me, User $other)
+    {
+        return Message::with('student')->where(fn ($outer) => $outer
+            ->where(fn ($q) => $q->where('sender_id', $me->id)->where('recipient_id', $other->id))
+            ->orWhere(fn ($q) => $q->where('sender_id', $other->id)->where('recipient_id', $me->id)))
+            ->oldest('id');
+    }
+
+    private function markRead(User $me, User $other): void
+    {
+        Message::where('sender_id', $other->id)->where('recipient_id', $me->id)->whereNull('read_at')->update(['read_at' => now()]);
+    }
+
     public function thread(Request $request, User $user)
     {
         $me = $request->user();
-        abort_unless($this->recipients($me)->contains('id', $user->id) || Message::where(fn ($q) => $q->where('sender_id', $user->id)->where('recipient_id', $me->id))->exists(), 403);
-        Message::where('sender_id', $user->id)->where('recipient_id', $me->id)->whereNull('read_at')->update(['read_at' => now()]);
-        $messages = Message::with('student')->where(fn ($q) => $q->where('sender_id', $me->id)->where('recipient_id', $user->id))
-            ->orWhere(fn ($q) => $q->where('sender_id', $user->id)->where('recipient_id', $me->id))
-            ->oldest()->get();
+        $this->authorizeThread($me, $user);
+        $this->markRead($me, $user);
+        $messages = $this->conversation($me, $user)->get();
 
         return view('messages.thread', ['other' => $user, 'messages' => $messages, 'students' => $this->aboutStudents($me, $user)]);
+    }
+
+    /** Live chat: new messages since the last one the page has, plus which of mine have been read. */
+    public function poll(Request $request, User $user)
+    {
+        $me = $request->user();
+        $this->authorizeThread($me, $user);
+        $after = (int) $request->query('after');
+
+        $new = $this->conversation($me, $user)->where('id', '>', $after)->get();
+        $this->markRead($me, $user);
+
+        return response()->json([
+            'html' => $new->isEmpty() ? '' : view('messages._items', ['messages' => $new, 'previous' => $after ? Message::find($after)?->created_at : null])->render(),
+            'last_id' => (int) ($new->last()?->id ?? $after),
+            'incoming' => $new->where('sender_id', $user->id)->count(),
+            'read' => Message::where('sender_id', $me->id)->where('recipient_id', $user->id)->whereNotNull('read_at')->latest('id')->limit(80)->pluck('id'),
+        ])->header('Cache-Control', 'no-store');
     }
 
     public function send(Request $request)
@@ -147,6 +182,18 @@ class CommunicationController extends Controller
             || Message::where('sender_id', $data['recipient_id'])->where('recipient_id', $me->id)->exists(), 403);
         $message = Message::create($data + ['sender_id' => $me->id]);
         dispatch(fn () => app(PushNotifier::class)->message($message->load('sender')))->afterResponse();
+
+        if ($request->wantsJson()) {
+            $previous = Message::where('id', '<', $message->id)
+                ->where(fn ($outer) => $outer->where(fn ($q) => $q->where('sender_id', $me->id)->where('recipient_id', $message->recipient_id))
+                    ->orWhere(fn ($q) => $q->where('sender_id', $message->recipient_id)->where('recipient_id', $me->id)))
+                ->latest('id')->first();
+
+            return response()->json([
+                'html' => view('messages._items', ['messages' => collect([$message->load('student')]), 'previous' => $previous?->created_at])->render(),
+                'last_id' => $message->id,
+            ]);
+        }
 
         return redirect()->route('app.messages.thread', $data['recipient_id']);
     }

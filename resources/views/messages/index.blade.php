@@ -4,7 +4,7 @@
     <x-head :title="__('Messages')">
         <a href="{{ route('app.messages.new') }}" class="btn-primary">✍️ {{ __('New message') }}</a>
     </x-head>
-    <div class="card divide-y divide-slate-100 !p-0">
+    <div id="threads" data-live-refresh="8" class="card divide-y divide-slate-100 !p-0">
         @forelse ($threads as $t)
             <a href="{{ route('app.messages.thread', $t['user']) }}" class="flex items-center gap-3 p-4 transition hover:bg-slate-50">
                 <img src="{{ $t['user']->avatarUrl() }}" class="h-12 w-12 shrink-0 rounded-2xl object-cover" alt="">
@@ -15,7 +15,7 @@
                     </div>
                     <div class="truncate text-sm {{ $t['unread'] ? 'font-bold text-ink' : 'text-slate-500' }}">{{ $t['last']->sender_id === auth()->id() ? __('You').': ' : '' }}{{ $t['last']->body }}</div>
                 </div>
-                @if ($t['unread'])<span class="flex h-6 min-w-6 items-center justify-center rounded-full bg-coral px-1.5 text-xs font-black text-white">{{ n($t['unread']) }}</span>@endif
+                @if ($t['unread'])<span class="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#00a884] px-1.5 text-xs font-black text-white">{{ n($t['unread']) }}</span>@endif
             </a>
         @empty
             <div class="p-6"><x-empty icon="💌" :text="__('No conversations yet.')"><a href="{{ route('app.messages.new') }}" class="btn-primary">✍️ {{ __('Start one') }}</a></x-empty></div>

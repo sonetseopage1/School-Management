@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="0 0 260 260">
+  <g fill="none" stroke="#0b141a" stroke-opacity=".07" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- book -->
+    <g transform="translate(18 18)"><path d="M2 6c6-3 12-3 18 0v22c-6-3-12-3-18 0z"/><path d="M20 6c6-3 12-3 18 0v22c-6-3-12-3-18 0z"/></g>
+    <!-- star -->
+    <g transform="translate(112 14)"><path d="m18 3 4.500 9.500 10 1.300-7.400 7 2 10.200L18 26l-9.100 5 2-10.200-7.400-7 10-1.300z"/></g>
+    <!-- heart -->
+    <g transform="translate(196 22)"><path d="M18 32S3 22 3 11a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 11-15 21-15 21z"/></g>
+    <!-- pencil -->
+    <g transform="translate(24 98)"><path d="m6 34 2-9L28 5l7 7-20 20z"/><path d="m24 9 7 7"/></g>
+    <!-- smile -->
+    <g transform="translate(108 92)"><circle cx="18" cy="18" r="15"/><path d="M11 21c3 5 11 5 14 0M12.500 13h.01M23.500 13h.01"/></g>
+    <!-- flask -->
+    <g transform="translate(196 92)"><path d="M13 3h10M15 3v10L5 31a3 3 0 0 0 3 4h20a3 3 0 0 0 3-4L21 13V3"/><path d="M10 25h16"/></g>
+    <!-- graduation cap -->
+    <g transform="translate(14 176)"><path d="m2 14 17-8 17 8-17 8z"/><path d="M9 18v8c6 4 14 4 20 0v-8M36 14v10"/></g>
+    <!-- bell -->
+    <g transform="translate(110 172)"><path d="M8 26V16a10 10 0 0 1 20 0v10l3 3H5z"/><path d="M15 33h6"/></g>
+    <!-- paper plane -->
+    <g transform="translate(194 176)"><path d="M3 17 34 3 25 33 17 22z"/><path d="m17 22 17-19"/></g>
+    <!-- tiny dots -->
+    <circle cx="78" cy="62" r="2"/><circle cx="170" cy="70" r="2"/><circle cx="64" cy="148" r="2"/><circle cx="168" cy="150" r="2"/><circle cx="244" cy="150" r="2"/><circle cx="88" cy="236" r="2"/><circle cx="172" cy="238" r="2"/>
+  </g>
+</svg>

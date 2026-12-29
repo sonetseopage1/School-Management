@@ -82,6 +82,7 @@ Route::middleware('auth')->prefix('app')->name('app.')->group(function () {
     Route::get('/messages/new', [Comm::class, 'compose'])->name('messages.new');
     Route::post('/messages', [Comm::class, 'send'])->name('messages.send');
     Route::get('/messages/with/{user}', [Comm::class, 'thread'])->name('messages.thread');
+    Route::get('/messages/with/{user}/poll', [Comm::class, 'poll'])->name('messages.poll');
 
     // study resources: the admin manages and shares, everyone else opens what was shared with them
     Route::middleware('role:admin')->prefix('resources')->name('resources.')->group(function () {
