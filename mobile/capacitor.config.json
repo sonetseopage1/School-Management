@@ -1,28 +1,32 @@
 {
-  "appId": "com.proyashcoaching.school",
-  "appName": "Bright Future",
-  "webDir": "www",
-  "server": {
-    "url": "https://proyashcoaching.com/app",
-    "androidScheme": "https",
-    "cleartext": false
-  },
-  "android": {
-    "allowMixedContent": false,
-    "appendUserAgent": "SchoolApp"
-  },
-  "plugins": {
-    "SplashScreen": {
-      "launchShowDuration": 800,
-      "backgroundColor": "#17315C",
-      "showSpinner": false
+    "appId": "com.proyashcoaching.school",
+    "appName": "Bright Future",
+    "webDir": "www",
+    "server": {
+        "url": "https://proyashcoaching.com/app",
+        "androidScheme": "https",
+        "cleartext": false
     },
-    "StatusBar": {
-      "style": "DARK",
-      "backgroundColor": "#17315C"
+    "android": {
+        "allowMixedContent": false,
+        "appendUserAgent": "SchoolApp"
     },
-    "PushNotifications": {
-      "presentationOptions": ["badge", "sound", "alert"]
+    "plugins": {
+        "SplashScreen": {
+            "launchShowDuration": 800,
+            "backgroundColor": "#FFFFFF",
+            "showSpinner": false
+        },
+        "StatusBar": {
+            "style": "DARK",
+            "backgroundColor": "#17315C"
+        },
+        "PushNotifications": {
+            "presentationOptions": [
+                "badge",
+                "sound",
+                "alert"
+            ]
+        }
     }
-  }
 }
