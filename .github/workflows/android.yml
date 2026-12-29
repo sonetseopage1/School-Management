@@ -69,7 +69,8 @@ jobs:
 
       - name: Name the APK after its version
         run: |
-          . ./app.version
+          VERSION_NAME=$(grep "^VERSION_NAME=" app.version | cut -d= -f2-)
+          VERSION_CODE=$(grep "^VERSION_CODE=" app.version | cut -d= -f2-)
           cp android/app/build/outputs/apk/release/app-release.apk "school-app-v${VERSION_NAME}-code${VERSION_CODE}.apk"
           echo "APK_NAME=school-app-v${VERSION_NAME}-code${VERSION_CODE}.apk" >> "$GITHUB_ENV"
 
