@@ -10,14 +10,23 @@
             @csrf
             <h2 class="font-black">🔗 {{ __('Share with') }}</h2>
             <div class="flex flex-wrap gap-2" id="scope-tabs">
-                @foreach (['class' => '🏫 '.__('Classes / sections'), 'student' => '🎓 '.__('Selected students'), 'teacher' => '👩‍🏫 '.__('Selected teachers'), 'all_students' => '🎓 '.__('All students'), 'all_teachers' => '👩‍🏫 '.__('All teachers')] as $key => $label)
+                @foreach (array_filter(['branch' => auth()->user()->isSuperAdmin() ? '🏢 '.__('Branches') : null, 'class' => '🏫 '.__('Classes / sections'), 'student' => '🎓 '.__('Selected students'), 'teacher' => '👩‍🏫 '.__('Selected teachers'), 'all_students' => '🎓 '.__('All students'), 'all_teachers' => '👩‍🏫 '.__('All teachers')]) as $key => $label)
                     <label class="cursor-pointer">
-                        <input type="radio" name="scope" value="{{ $key }}" class="peer sr-only" @checked(old('scope', 'class') === $key)>
+                        <input type="radio" name="scope" value="{{ $key }}" class="peer sr-only" @checked(old('scope', auth()->user()->isSuperAdmin() ? 'branch' : 'class') === $key)>
                         <span class="block rounded-full bg-slate-100 px-4 py-2 text-sm font-extrabold text-slate-500 peer-checked:bg-brand peer-checked:text-white">{{ $label }}</span>
                     </label>
                 @endforeach
             </div>
             @error('scope')<p class="err">{{ $message }}</p>@enderror
+
+            @if ($branches->isNotEmpty())
+                <div data-scope="branch" class="grid gap-2 rounded-2xl border border-slate-100 p-2 sm:grid-cols-2" hidden>
+                    <p class="text-xs font-bold text-slate-500 sm:col-span-2">{{ __('Make this resource available to the branch. Its manager can then share it with their own classes, students and teachers.') }}</p>
+                    @foreach ($branches as $b)
+                        <label class="flex items-center gap-2 rounded-xl px-2 py-1.5 text-sm font-bold hover:bg-slate-50"><input type="checkbox" name="branch_ids[]" value="{{ $b->id }}"> <x-icon name="🏢" /> {{ $b->t('name') }}</label>
+                    @endforeach
+                </div>
+            @endif
 
             <div data-scope="class" class="grid gap-2">
                 @foreach ($classes as $class)
@@ -65,9 +74,9 @@
             <h2 class="font-black">✅ {{ __('Already shared with') }}</h2>
             <p class="mt-1 text-xs text-slate-400">{{ __('Guardians see what their children can see.') }}</p>
             <ul class="mt-3 grid gap-2">
-                @forelse ($resource->shares as $share)
+                @forelse ($shares as $share)
                     <li class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 text-sm">
-                        <span class="min-w-0 truncate font-bold">{{ ['class' => '🏫', 'student' => '🎓', 'teacher' => '👩‍🏫', 'all_students' => '🎓', 'all_teachers' => '👩‍🏫'][$share->scope] }} {{ $share->label() }}</span>
+                        <span class="min-w-0 truncate font-bold">{{ ['class' => '🏫', 'student' => '🎓', 'teacher' => '👩‍🏫', 'all_students' => '🎓', 'all_teachers' => '👩‍🏫', 'branch' => '🏢'][$share->scope] }} {{ $share->label() }}</span>
                         <form method="POST" action="{{ route('app.resources.share.destroy', [$resource, $share]) }}" data-confirm="{{ __('Remove this access?') }}">@csrf @method('DELETE')<button class="btn-danger btn-sm">✕</button></form>
                     </li>
                 @empty

@@ -2,12 +2,12 @@
 @section('title', __('People'))
 @section('content')
     <x-head :title="__('People')">
-        <a href="{{ route('app.users.create', ['role' => $role]) }}" class="btn-primary">➕ {{ __('Add') }} {{ __(ucfirst($role)) }}</a>
+        <a href="{{ route('app.users.create', ['role' => $role]) }}" class="btn-primary">➕ {{ __('Add') }} {{ \App\Models\User::roleName($role) }}</a>
     </x-head>
 
     <div class="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
         @foreach ($roles as $r)
-            <a href="{{ route('app.users.index', ['role' => $r]) }}" class="shrink-0 rounded-full px-4 py-2 text-sm font-extrabold {{ $r === $role ? 'bg-brand text-white shadow-md' : 'bg-white text-slate-500' }}">{{ __(ucfirst($r)) }}</a>
+            <a href="{{ route('app.users.index', ['role' => $r]) }}" class="shrink-0 rounded-full px-4 py-2 text-sm font-extrabold {{ $r === $role ? 'bg-brand text-white shadow-md' : 'bg-white text-slate-500' }}">{{ \App\Models\User::roleName($r) }}</a>
         @endforeach
     </div>
 
@@ -24,6 +24,7 @@
                 <div class="min-w-0 flex-1">
                     <div class="truncate font-black">{{ $u->displayName() }} @unless ($u->is_active)<span class="badge bg-slate-100 text-slate-500">{{ __('Inactive') }}</span>@endunless</div>
                     <div class="truncate text-xs text-slate-500">{{ $u->phone ?: $u->email }}</div>
+                    @if (auth()->user()->isSuperAdmin() && $u->branch)<div class="truncate text-xs font-bold text-slate-400"><x-icon name="🏢" /> {{ $u->branch->t('name') }}</div>@endif
                     @if ($role === 'teacher' && $u->profile)<div class="truncate text-xs font-bold text-brand">{{ $u->profile->t('designation') }}</div>@endif
                     @if ($role === 'guardian')<div class="text-xs text-slate-400">🎓 {{ n($u->children->count()) }} {{ __('children') }}</div>@endif
                 </div>

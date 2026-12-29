@@ -15,11 +15,19 @@ class StudyResourceShare extends Model
 {
     public const SCOPES = ['class', 'student', 'teacher', 'all_students', 'all_teachers'];
 
+    /** Head office making a resource available to a whole branch (super admin only). */
+    public const BRANCH_SCOPE = 'branch';
+
     protected $guarded = [];
 
     public function resource(): BelongsTo
     {
         return $this->belongsTo(StudyResource::class, 'study_resource_id');
+    }
+
+    public function targetBranch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class, 'target_branch_id');
     }
 
     public function schoolClass(): BelongsTo
@@ -52,7 +60,8 @@ class StudyResourceShare extends Model
     {
         return $query->where(function (Builder $q) use ($user, $students) {
             if ($user->hasRole('teacher')) {
-                $q->where('scope', 'all_teachers')
+                $q->where(fn (Builder $w) => $w->where('scope', 'all_teachers')
+                    ->where(fn (Builder $b) => $b->whereNull('branch_id')->orWhere('branch_id', $user->branch_id)))
                     ->orWhere(fn (Builder $w) => $w->where('scope', 'teacher')->where('user_id', $user->id));
 
                 return;
@@ -64,7 +73,9 @@ class StudyResourceShare extends Model
                 return;
             }
 
-            $q->where('scope', 'all_students')
+            $branchIds = $students->pluck('branch_id')->filter()->unique()->values();
+            $q->where(fn (Builder $w) => $w->where('scope', 'all_students')
+                ->where(fn (Builder $b) => $b->whereNull('branch_id')->orWhereIn('branch_id', $branchIds)))
                 ->orWhere(fn (Builder $w) => $w->where('scope', 'student')->whereIn('student_id', $students->pluck('id')));
 
             foreach ($students as $student) {
@@ -82,6 +93,7 @@ class StudyResourceShare extends Model
             'class' => trim($this->schoolClass?->t('name').($this->section ? ' — '.$this->section->name : ' — '.__('All sections'))),
             'student' => (string) $this->student?->t('name'),
             'teacher' => (string) $this->user?->displayName(),
+            'branch' => '🏢 '.($this->targetBranch?->t('name') ?? '—'),
             'all_students' => __('All students'),
             default => __('All teachers'),
         };

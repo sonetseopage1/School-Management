@@ -33,7 +33,7 @@
                 </a>
             @endforeach
         </nav>
-        <form method="POST" action="{{ route('logout') }}" class="border-t border-slate-100 p-3">
+        <form method="POST" action="{{ route('logout') }}" data-confirm="{{ __('Do you want to log out?') }}" data-confirm-icon="question" data-confirm-yes="{{ __('Logout') }}" class="border-t border-slate-100 p-3">
             @csrf
             <button class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold text-red-500 hover:bg-red-50">
                 <span class="flex w-6 justify-center text-lg"><x-icon name="🚪" /></span> {{ __('Logout') }}
@@ -54,6 +54,7 @@
                         <div class="truncate text-xs text-slate-500">@yield('subtitle')</div>
                     @endif
                 </div>
+                @include('partials.branch-switch')
                 @include('partials.lang-switch')
                 <a href="{{ route('app.messages') }}" class="relative flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-lg" aria-label="{{ __('Messages') }}">
                     <x-icon name="🔔" />
@@ -71,17 +72,17 @@
     </div>
 
     {{-- Mobile bottom navigation (app-like) --}}
-    <nav class="no-print safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-slate-100 bg-white/95 backdrop-blur-xl lg:hidden">
+    <nav class="no-print safe-bottom fixed inset-x-0 bottom-0 z-40 border-t-2 border-sunshine bg-brand text-white shadow-[0_-10px_30px_-12px_rgba(15,23,42,0.45)] lg:hidden">
         <div class="mx-auto grid max-w-lg grid-cols-5">
             @foreach ($nav['main'] as $item)
-                <a href="{{ route($item['route']) }}" class="relative flex flex-col items-center gap-0.5 py-2 text-[11px] font-extrabold {{ $isActive($item) ? 'text-brand' : 'text-slate-400' }}">
-                    <span class="flex h-8 w-12 items-center justify-center rounded-full text-xl transition {{ $isActive($item) ? 'bg-blue-50' : '' }}"><x-icon :name="$item['icon']" /></span>
+                <a href="{{ route($item['route']) }}" class="relative flex flex-col items-center gap-0.5 py-2 text-[11px] font-extrabold {{ $isActive($item) ? 'text-sunshine' : 'text-white/60' }}">
+                    <span class="flex h-8 w-12 items-center justify-center rounded-full text-xl transition {{ $isActive($item) ? 'bg-white/15' : '' }}"><x-icon :name="$item['icon']" /></span>
                     <span class="max-w-full truncate px-1">{{ $item['label'] }}</span>
                     @if ($item['route'] === 'app.messages' && $unread)<span class="absolute right-4 top-1 h-2.5 w-2.5 rounded-full bg-coral"></span>@endif
                 </a>
             @endforeach
-            <button type="button" data-toggle="#moreSheet" class="flex flex-col items-center gap-0.5 py-2 text-[11px] font-extrabold {{ $moreActive ? 'text-brand' : 'text-slate-400' }}">
-                <span class="flex h-8 w-12 items-center justify-center rounded-full text-xl {{ $moreActive ? 'bg-blue-50' : '' }}"><x-icon name="☰" /></span>
+            <button type="button" data-toggle="#moreSheet" class="flex flex-col items-center gap-0.5 py-2 text-[11px] font-extrabold {{ $moreActive ? 'text-sunshine' : 'text-white/60' }}">
+                <span class="flex h-8 w-12 items-center justify-center rounded-full text-xl {{ $moreActive ? 'bg-white/15' : '' }}"><x-icon name="☰" /></span>
                 <span>{{ __('More') }}</span>
             </button>
         </div>
@@ -108,7 +109,7 @@
                 @endforeach
                 <a href="{{ route('home') }}" class="flex flex-col items-center gap-1.5 rounded-2xl bg-slate-50 p-3 text-center text-xs font-extrabold text-slate-600"><span class="text-2xl"><x-icon name="🌐" /></span><span>{{ __('Website') }}</span></a>
             </div>
-            <form method="POST" action="{{ route('logout') }}" class="mt-4">
+            <form method="POST" action="{{ route('logout') }}" data-confirm="{{ __('Do you want to log out?') }}" data-confirm-icon="question" data-confirm-yes="{{ __('Logout') }}" class="mt-4">
                 @csrf
                 <button class="btn-danger w-full">🚪 {{ __('Logout') }}</button>
             </form>

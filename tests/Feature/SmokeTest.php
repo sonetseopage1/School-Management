@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Branch;
 use App\Models\Exam;
 use App\Models\Fee;
 use App\Models\Mark;
@@ -109,7 +110,7 @@ class SmokeTest extends TestCase
         $class = SchoolClass::where('name', 'Class Six')->first();
 
         // create class, section, subject
-        $this->actingAs($admin)->post(route('app.classes.store'), ['name' => 'Test Class', 'name_bn' => 'পরীক্ষামূলক', 'level' => 13, 'group' => 'science'])->assertRedirect();
+        $this->actingAs($admin)->post(route('app.classes.store'), ['name' => 'Test Class', 'name_bn' => 'পরীক্ষামূলক', 'level' => 13, 'group' => 'science', 'branch_id' => Branch::mainId()])->assertRedirect();
         $created = SchoolClass::where('name', 'Test Class')->first();
         $this->assertSame('science', $created->group);
         $this->post(route('app.sections.store', $created), ['name' => 'A', 'capacity' => 30])->assertRedirect();

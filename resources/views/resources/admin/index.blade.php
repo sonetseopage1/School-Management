@@ -50,6 +50,7 @@
                                 <div class="min-w-0">
                                     <div class="font-black">{{ $r->title }}</div>
                                     <div class="mt-0.5 flex flex-wrap gap-1">
+                                        <span class="badge bg-slate-100 text-slate-500"><x-icon name="🏢" /> {{ $r->branch?->t('name') ?? __('Head office') }}</span>
                                         @if ($r->is_package)<span class="badge bg-amber-50 text-amber-600">🎁 {{ __('Package') }} · {{ n($r->items_count) }}</span>@endif
                                         @unless ($r->is_active)<span class="badge bg-slate-100 text-slate-500">{{ __('Hidden') }}</span>@endunless
                                         @if ($r->demo_path)<a href="{{ media($r->demo_path) }}" target="_blank" class="badge bg-green-50 text-green-600">👁️ {{ __('Demo') }}</a>@endif
@@ -69,8 +70,10 @@
                         <td>
                             <div class="flex items-stretch justify-end gap-1 whitespace-nowrap">
                                 <a href="{{ route('app.resources.share', $r) }}" class="btn-soft btn-sm">🔗 {{ __('Share') }}</a>
-                                <a href="{{ route('app.resources.edit', $r) }}" class="btn-soft btn-sm">✏️</a>
-                                <form method="POST" action="{{ route('app.resources.destroy', $r) }}" data-confirm="{{ __('Delete this resource and its files?') }}" class="flex">@csrf @method('DELETE')<button class="btn-danger btn-sm">🗑️</button></form>
+                                @if ($r->isEditableBy(auth()->user()))
+                                    <a href="{{ route('app.resources.edit', $r) }}" class="btn-soft btn-sm">✏️</a>
+                                    <form method="POST" action="{{ route('app.resources.destroy', $r) }}" data-confirm="{{ __('Delete this resource and its files?') }}" class="flex">@csrf @method('DELETE')<button class="btn-danger btn-sm">🗑️</button></form>
+                                @endif
                             </div>
                         </td>
                     </tr>

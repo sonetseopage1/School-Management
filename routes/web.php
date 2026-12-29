@@ -3,6 +3,7 @@
 use App\Http\Controllers\AcademicController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BranchController;
 use App\Http\Controllers\CommunicationController as Comm;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExamController;
@@ -201,6 +202,12 @@ Route::middleware('auth')->prefix('app')->name('app.')->group(function () {
         Route::get('/exams/{exam}/sms', [ExamSmsController::class, 'show'])->name('exams.sms');
         Route::post('/exams/{exam}/sms', [ExamSmsController::class, 'send'])->name('exams.sms.send');
 
+    });
+
+    // super admin only: branches and the public website
+    Route::middleware('role:super')->group(function () {
+        Route::resource('branches', BranchController::class)->except('show');
+        Route::post('/branch/switch', [BranchController::class, 'switch'])->name('branches.switch');
         Route::get('/site/settings', [Site::class, 'settings'])->name('site.settings');
         Route::put('/site/settings', [Site::class, 'settingsUpdate'])->name('site.settings.update');
         Route::get('/site/hero', [Site::class, 'hero'])->name('site.hero');

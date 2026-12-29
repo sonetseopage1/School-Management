@@ -22,6 +22,44 @@ class StudyResource extends Model
 
     protected $casts = ['is_package' => 'boolean', 'is_active' => 'boolean', 'demo_is_custom' => 'boolean'];
 
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class);
+    }
+
+    /**
+     * Resources a manager can work with: the super admin sees all (or the picked branch plus head office),
+     * a branch manager sees their own plus head-office ones made available to their branch.
+     */
+    public function scopeManageableBy(Builder $query, User $user): Builder
+    {
+        if ($user->isSuperAdmin()) {
+            $picked = $user->branchIds();
+
+            return $picked === null ? $query : $query->where(fn (Builder $q) => $q->whereNull('study_resources.branch_id')->orWhereIn('study_resources.branch_id', $picked));
+        }
+
+        $branchId = (int) $user->branch_id;
+
+        return $query->where(fn (Builder $q) => $q->where('study_resources.branch_id', $branchId)
+            ->orWhereIn('study_resources.id', StudyResourceShare::query()->where('scope', StudyResourceShare::BRANCH_SCOPE)->where('target_branch_id', $branchId)->select('study_resource_id')));
+    }
+
+    /** Only the super admin edits head-office resources; a branch manager edits their own. */
+    public function isEditableBy(User $user): bool
+    {
+        if ($user->isSuperAdmin()) {
+            return true;
+        }
+
+        return $this->branch_id !== null && (int) $this->branch_id === (int) $user->branch_id;
+    }
+
+    public function isManageableBy(User $user): bool
+    {
+        return static::query()->manageableBy($user)->whereKey($this->id)->exists();
+    }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(StudyResourceCategory::class, 'study_resource_category_id');
@@ -68,11 +106,11 @@ class StudyResource extends Model
             ->whereIn('id', $shared->merge($bundled)->unique()->values());
     }
 
-    /** Admins open everything; everyone else needs a share. */
+    /** Admins open everything they manage; everyone else needs a share. */
     public static function canOpen(self $resource, User $user): bool
     {
         if ($user->hasRole('admin')) {
-            return true;
+            return $resource->isManageableBy($user);
         }
 
         return static::query()->accessibleBy($user, $user->familyStudents())->whereKey($resource->id)->exists();

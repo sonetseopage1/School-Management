@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Attendance;
+use App\Models\Branch;
 use App\Models\Exam;
 use App\Models\ExamSubject;
 use App\Models\Expense;
@@ -231,6 +232,13 @@ class DatabaseSeeder extends Seeder
         foreach ([['Electricity bill', 'utilities', 8500], ['Teachers\' salary', 'salary', 145000], ['Classroom supplies', 'supplies', 6200], ['Sports day arrangements', 'events', 12500]] as $i => [$t, $c, $a]) {
             Expense::create(['title' => $t, 'category' => $c, 'amount' => $a, 'spent_on' => today()->subDays($i * 4), 'created_by' => 2]);
         }
+
+        // ---------------------------------------------------------- branches
+        $main = Branch::mainId();
+        User::where('role', '!=', 'admin')->whereNull('branch_id')->update(['branch_id' => $main]);
+        User::create(['name' => 'Karim Chowdhury', 'name_bn' => 'করিম চৌধুরী', 'email' => 'manager@school.test', 'phone' => '01700000010', 'password' => 'password', 'role' => 'branch_manager', 'branch_id' => $main]);
+        $branch = Branch::create(['name' => 'Chattogram Branch', 'name_bn' => 'চট্টগ্রাম শাখা', 'code' => 'CTG', 'address' => 'GEC Circle, Chattogram', 'phone' => '01700000020', 'is_active' => true]);
+        User::create(['name' => 'Nasrin Sultana', 'name_bn' => 'নাসরিন সুলতানা', 'email' => 'manager2@school.test', 'phone' => '01700000011', 'password' => 'password', 'role' => 'branch_manager', 'branch_id' => $branch->id]);
     }
 
     private function makeExam(SchoolClass $class, string $name, string $bn, Carbon $start, bool $published, bool $withMarks = true): Exam

@@ -2,7 +2,7 @@
 @php $editing = $user->exists; @endphp
 @section('title', $editing ? __('Edit account') : __('New account'))
 @section('content')
-    <x-head :title="$editing ? $user->name : __('New').' '.__(ucfirst($user->role))" :back="route('app.users.index', ['role' => $user->role])" />
+    <x-head :title="$editing ? $user->name : __('New').' '.($user->role === 'branch_manager' ? __('Branch Manager') : __(ucfirst($user->role)))" :back="route('app.users.index', ['role' => $user->role])" />
 
     <form method="POST" enctype="multipart/form-data" action="{{ $editing ? route('app.users.update', $user) : route('app.users.store') }}" class="card max-w-3xl space-y-4">
         @csrf
@@ -13,6 +13,9 @@
             <x-field name="avatar" type="file" :label="__('Photo')" accept="image/*" data-crop class="flex-1" />
         </div>
         <div class="grid gap-4 sm:grid-cols-2">
+            @if ($user->role !== 'admin')
+                @include('partials.branch-field', ['selected' => $user->branch_id])
+            @endif
             <x-field name="name" :label="__('Name')" :value="$user->name" required />
             <x-field name="name_bn" :label="__('Name (Bangla)')" :value="$user->name_bn" />
             <x-field name="email" type="email" :label="__('Email')" :value="$user->email" />

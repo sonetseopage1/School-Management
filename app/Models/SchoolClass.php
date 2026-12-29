@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToBranch;
 use App\Models\Concerns\Translates;
 use Illuminate\Database\Eloquent\Model;
 
 class SchoolClass extends Model
 {
-    use Translates;
+    use BelongsToBranch, Translates;
 
     protected $guarded = [];
 

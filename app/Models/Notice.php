@@ -20,6 +20,11 @@ class Notice extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    public function branch()
+    {
+        return $this->belongsTo(Branch::class);
+    }
+
     public function schoolClass()
     {
         return $this->belongsTo(SchoolClass::class);
@@ -33,7 +38,13 @@ class Notice extends Model
     /** Notices a given user is allowed to see. */
     public function scopeVisibleTo($q, User $user)
     {
-        return $q->published()->where(function ($w) use ($user) {
+        $q->published();
+        $branchIds = $user->branchIds();
+        if ($branchIds !== null) {
+            $q->where(fn ($b) => $b->whereNull('branch_id')->orWhereIn('branch_id', $branchIds));
+        }
+
+        return $q->where(function ($w) use ($user) {
             if ($user->hasRole('admin', 'accounts')) {
                 return;
             }

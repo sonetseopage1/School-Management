@@ -20,6 +20,7 @@ class AuthController extends Controller
         $data = $request->validate([
             'login' => 'required|string',
             'password' => 'required|string',
+            'role' => 'nullable|in:'.implode(',', User::ROLES),
         ]);
 
         $field = filter_var($data['login'], FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
@@ -28,6 +29,18 @@ class AuthController extends Controller
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             return back()->withInput($request->only('login'))
                 ->withErrors(['login' => __('These credentials do not match our records.')]);
+        }
+
+        if ($data['role'] ?? null) {
+            $actual = Auth::user()->role;
+            if ($actual !== $data['role']) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()->withInput($request->only('login', 'role'))
+                    ->withErrors(['login' => __('This account is not a :role account. Pick the right role.', ['role' => User::roleName($data['role'])])]);
+            }
         }
 
         $request->session()->regenerate();

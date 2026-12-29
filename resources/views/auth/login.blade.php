@@ -4,11 +4,11 @@
 <body class="min-h-screen bg-cream text-ink antialiased">
     @php
         $roles = [
-            'admin' => ['🛡️', 'Admin'], 'accounts' => ['💰', 'Accounts'], 'teacher' => ['👩‍🏫', 'Teacher'],
+            'admin' => ['🛡️', 'Super Admin'], 'branch_manager' => ['🏢', 'Branch Manager'], 'accounts' => ['💰', 'Accounts'], 'teacher' => ['👩‍🏫', 'Teacher'],
             'guardian' => ['👨‍👩‍👧', 'Guardian'], 'student' => ['🎓', 'Student'],
         ];
         $demo = [
-            'admin' => 'admin@school.test', 'accounts' => 'accounts@school.test', 'teacher' => 'teacher@school.test',
+            'admin' => 'admin@school.test', 'branch_manager' => 'manager@school.test', 'accounts' => 'accounts@school.test', 'teacher' => 'teacher@school.test',
             'guardian' => 'guardian@school.test', 'student' => 'student@school.test',
         ];
     @endphp
@@ -27,9 +27,10 @@
 
             <form method="POST" action="{{ route('login') }}" class="mt-8 border border-slate-200 border-t-4 border-t-brand bg-white p-6">
                 @csrf
-                <div class="mb-5 grid grid-cols-5 gap-1.5">
+                <input type="hidden" name="role" id="roleInput" value="{{ old('role', $role) }}">
+                <div class="mb-5 grid grid-cols-3 gap-1.5 sm:grid-cols-6">
                     @foreach ($roles as $key => [$icon, $label])
-                        <button type="button" data-demo="{{ $demo[$key] }}" class="role-pick flex flex-col items-center gap-1 rounded-2xl border-2 py-2 text-[10px] font-extrabold {{ $role === $key ? 'border-brand bg-blue-50 text-brand' : 'border-transparent bg-slate-50 text-slate-500' }}">
+                        <button type="button" data-role="{{ $key }}" data-demo="{{ $demo[$key] }}" class="role-pick flex flex-col items-center gap-1 rounded-2xl border-2 py-2 text-[10px] font-extrabold {{ old('role', $role) === $key ? 'border-brand bg-blue-50 text-brand' : 'border-transparent bg-slate-50 text-slate-500' }}">
                             <span class="text-xl"><x-icon :name="$icon" /></span>{{ __($label) }}
                         </button>
                     @endforeach
@@ -54,7 +55,22 @@
         </div>
     </div>
     <script>
+        document.querySelector('form[action="{{ route('login') }}"]').addEventListener('submit', (e) => {
+            if (!document.getElementById('roleInput').value) {
+                e.preventDefault();
+                Swal.fire({
+                    icon: 'warning',
+                    title: @js(__('Select your role first')),
+                    text: @js(__('Tap Super Admin, Branch Manager, Accounts, Teacher, Guardian or Student above, then log in.')),
+                    confirmButtonText: @js(__('OK')),
+                    confirmButtonColor: '#17315C',
+                });
+                document.querySelector('.role-pick')?.parentElement.classList.add('ring-2', 'ring-red-300', 'rounded-2xl');
+            }
+        });
         document.querySelectorAll('.role-pick').forEach(b => b.addEventListener('click', () => {
+            document.getElementById('roleInput').value = b.dataset.role;
+            b.parentElement.classList.remove('ring-2', 'ring-red-300', 'rounded-2xl');
             document.querySelectorAll('.role-pick').forEach(x => x.className = x.className.replace('border-brand bg-blue-50 text-brand', 'border-transparent bg-slate-50 text-slate-500'));
             b.className = b.className.replace('border-transparent bg-slate-50 text-slate-500', 'border-brand bg-blue-50 text-brand');
             @if (app()->environment('local'))

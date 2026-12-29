@@ -13,6 +13,9 @@ use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
+    /** Branch of the student being created (also given to the login and guardian accounts made with them). */
+    private ?int $branchId = null;
+
     public function index(Request $request)
     {
         $students = Student::with(['schoolClass', 'section', 'guardian'])
@@ -47,6 +50,7 @@ class StudentController extends Controller
     public function store(Request $request)
     {
         $data = $this->validated($request);
+        $this->branchId = SchoolClass::findOrFail($data['school_class_id'])->branch_id;
         DB::transaction(function () use ($request, &$data) {
             $data['guardian_id'] = $this->resolveGuardian($request);
             $data['student_code'] = $this->nextCode();
@@ -99,7 +103,7 @@ class StudentController extends Controller
         return [
             'student' => $student,
             'classes' => SchoolClass::ordered()->with('sections')->get(),
-            'guardians' => User::where('role', 'guardian')->orderBy('name')->get(['id', 'name', 'phone']),
+            'guardians' => User::where('role', 'guardian')->inMyBranches()->orderBy('name')->get(['id', 'name', 'phone']),
         ];
     }
 
@@ -144,6 +148,7 @@ class StudentController extends Controller
                 'email' => $g['new_guardian_email'] ?? null,
                 'password' => $g['new_guardian_password'] ?? '123456',
                 'role' => 'guardian',
+                'branch_id' => $this->branchId,
             ])->id;
         }
 
@@ -166,16 +171,17 @@ class StudentController extends Controller
             'phone' => $l['login_phone'] ?? null,
             'password' => $l['login_password'] ?? '123456',
             'role' => 'student',
+            'branch_id' => $this->branchId,
         ]);
     }
 
     private function nextCode(): string
     {
         $year = config('school.academic_year');
-        $seq = Student::where('student_code', 'like', "BF{$year}%")->count() + 1;
+        $seq = Student::withoutGlobalScopes()->where('student_code', 'like', "BF{$year}%")->count() + 1;
         do {
             $code = sprintf('BF%s%04d', $year, $seq++);
-        } while (Student::where('student_code', $code)->exists());
+        } while (Student::withoutGlobalScopes()->where('student_code', $code)->exists());
 
         return $code;
     }

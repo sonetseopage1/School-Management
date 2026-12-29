@@ -10,7 +10,7 @@ class EnsureRole
     public function handle(Request $request, Closure $next, string ...$roles)
     {
         $user = $request->user();
-        if (! $user || ! $user->is_active || ! in_array($user->role, $roles, true)) {
+        if (! $user || ! $user->is_active || ! $user->hasRole(...$roles)) {
             abort(403, __('You do not have access to this page.'));
         }
 

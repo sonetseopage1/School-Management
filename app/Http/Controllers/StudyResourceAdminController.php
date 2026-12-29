@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Branch;
 use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Models\StudyResource;
@@ -11,6 +12,7 @@ use App\Models\StudyResourceShare;
 use App\Models\Subject;
 use App\Models\User;
 use App\Services\StudyResourceFileService;
+use App\Support\BranchContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -26,7 +28,8 @@ class StudyResourceAdminController extends Controller
     public function index(Request $request): View
     {
         $resources = StudyResource::query()
-            ->with(['category', 'schoolClass', 'subject'])
+            ->manageableBy($request->user())
+            ->with(['category', 'schoolClass', 'subject', 'branch'])
             ->withCount(['files', 'shares', 'items'])
             ->when($request->filled('q'), fn ($q) => $q->where('title', 'like', '%'.$request->query('q').'%'))
             ->when($request->filled('category'), fn ($q) => $q->where('study_resource_category_id', $request->query('category')))
@@ -39,9 +42,19 @@ class StudyResourceAdminController extends Controller
 
         return view('resources.admin.index', [
             'resources' => $resources,
-            'categories' => StudyResourceCategory::orderBy('sort_order')->orderBy('name')->get(),
+            'categories' => StudyResourceCategory::visibleTo($request->user())->orderBy('sort_order')->orderBy('name')->get(),
             'classes' => SchoolClass::ordered()->get(),
         ]);
+    }
+
+    /** A branch manager can only reach their own resources and the head-office ones given to their branch. */
+    private function manage(StudyResource $resource, bool $editing = false): StudyResource
+    {
+        $user = auth()->user();
+        abort_unless($resource->isManageableBy($user), 404);
+        abort_if($editing && ! $resource->isEditableBy($user), 403);
+
+        return $resource;
     }
 
     public function create(): View
@@ -51,17 +64,17 @@ class StudyResourceAdminController extends Controller
 
     public function edit(StudyResource $resource): View
     {
-        return $this->form($resource->load(['files', 'items']));
+        return $this->form($this->manage($resource, true)->load(['files', 'items']));
     }
 
     private function form(StudyResource $resource): View
     {
         return view('resources.admin.form', [
             'resource' => $resource,
-            'categories' => StudyResourceCategory::orderBy('sort_order')->orderBy('name')->get(),
+            'categories' => StudyResourceCategory::visibleTo(auth()->user())->orderBy('sort_order')->orderBy('name')->get(),
             'classes' => SchoolClass::ordered()->get(),
             'subjects' => Subject::orderBy('name')->get(),
-            'bundleChoices' => StudyResource::where('is_package', false)
+            'bundleChoices' => StudyResource::manageableBy(auth()->user())->where('is_package', false)
                 ->when($resource->exists, fn ($q) => $q->whereKeyNot($resource->id))
                 ->orderBy('title')->get(['id', 'title']),
         ]);
@@ -108,6 +121,7 @@ class StudyResourceAdminController extends Controller
 
         $resource = new StudyResource($this->attributes($data, $request));
         $resource->created_by = $request->user()->id;
+        $resource->branch_id = $request->user()->isSuperAdmin() ? null : $request->user()->branch_id;
         $this->applyPublicAssets($request, $resource);
         $resource->save();
 
@@ -122,6 +136,7 @@ class StudyResourceAdminController extends Controller
 
     public function update(Request $request, StudyResource $resource, StudyResourceFileService $service): RedirectResponse
     {
+        $this->manage($resource, true);
         $data = $request->validate($this->rules($request, false));
 
         $resource->fill($this->attributes($data, $request));
@@ -140,6 +155,7 @@ class StudyResourceAdminController extends Controller
 
     public function destroy(StudyResource $resource): RedirectResponse
     {
+        $this->manage($resource, true);
         $resource->deleteFiles();
         $resource->delete();
 
@@ -251,7 +267,8 @@ class StudyResourceAdminController extends Controller
         }
 
         $sync = [];
-        foreach (array_values(array_unique(array_map('intval', $data['items'] ?? []))) as $position => $id) {
+        $allowed = StudyResource::manageableBy(auth()->user())->whereIn('id', $data['items'] ?? [])->pluck('id')->all();
+        foreach (array_values(array_unique(array_map('intval', array_intersect($data['items'] ?? [], $allowed)))) as $position => $id) {
             if ($id !== $resource->id) {
                 $sync[$id] = ['sort_order' => $position];
             }
@@ -261,20 +278,32 @@ class StudyResourceAdminController extends Controller
 
     /* ------------------------------------------------------------- sharing */
 
-    public function share(StudyResource $resource): View
+    public function share(Request $request, StudyResource $resource): View
     {
+        $user = $request->user();
+        $this->manage($resource);
+
         return view('resources.admin.share', [
-            'resource' => $resource->load(['shares.schoolClass', 'shares.section', 'shares.student', 'shares.user']),
+            'resource' => $resource,
+            'shares' => $resource->shares()->with(['schoolClass', 'section', 'student', 'user', 'targetBranch'])
+                ->when(! $user->isSuperAdmin(), fn ($q) => $q->where('branch_id', $user->branch_id))
+                ->get(),
             'classes' => SchoolClass::ordered()->with('sections')->get(),
             'students' => Student::with(['schoolClass', 'section'])->orderBy('school_class_id')->orderBy('roll')->get(),
-            'teachers' => User::where('role', 'teacher')->where('is_active', true)->orderBy('name')->get(),
+            'teachers' => User::where('role', 'teacher')->inMyBranches()->where('is_active', true)->orderBy('name')->get(),
+            'branches' => $user->isSuperAdmin() ? Branch::where('is_active', true)->orderBy('name')->get() : collect(),
         ]);
     }
 
     public function shareStore(Request $request, StudyResource $resource): RedirectResponse
     {
+        $user = $request->user();
+        $this->manage($resource);
+        $scopes = $user->isSuperAdmin() ? array_merge(StudyResourceShare::SCOPES, [StudyResourceShare::BRANCH_SCOPE]) : StudyResourceShare::SCOPES;
         $request->validate([
-            'scope' => 'required|in:'.implode(',', StudyResourceShare::SCOPES),
+            'scope' => 'required|in:'.implode(',', $scopes),
+            'branch_ids' => 'required_if:scope,branch|array',
+            'branch_ids.*' => 'integer|exists:branches,id',
             'class_targets' => 'required_if:scope,class|array',
             'class_targets.*' => ['regex:/^\d+:\d+$/'],
             'student_ids' => 'required_if:scope,student|array',
@@ -289,15 +318,24 @@ class StudyResourceAdminController extends Controller
 
                 return ['school_class_id' => $class, 'section_id' => $section ?: null];
             }),
-            'student' => collect($request->input('student_ids'))->map(fn ($id) => ['student_id' => (int) $id]),
-            'teacher' => User::whereIn('id', $request->input('teacher_ids'))->where('role', 'teacher')->pluck('id')->map(fn ($id) => ['user_id' => $id]),
+            'student' => Student::whereIn('id', $request->input('student_ids'))->pluck('id')->map(fn ($id) => ['student_id' => $id]),
+            'teacher' => User::whereIn('id', $request->input('teacher_ids'))->where('role', 'teacher')->inMyBranches()->pluck('id')->map(fn ($id) => ['user_id' => $id]),
+            'branch' => collect($request->input('branch_ids'))->map(fn ($id) => ['target_branch_id' => (int) $id]),
             default => collect([[]]),
         };
+        if ($request->input('scope') === 'class') {
+            $allowedClasses = SchoolClass::whereIn('id', $targets->pluck('school_class_id'))->pluck('id');
+            $targets = $targets->filter(fn ($t) => $allowedClasses->contains($t['school_class_id']))->values();
+        }
+        $branchId = $user->isSuperAdmin() ? null : (int) $user->branch_id;
+        if ($user->isSuperAdmin() && $request->input('scope') !== 'branch' && BranchContext::picked()) {
+            $branchId = BranchContext::picked()->id;
+        }
 
         $added = 0;
-        DB::transaction(function () use ($resource, $request, $targets, &$added): void {
+        DB::transaction(function () use ($resource, $request, $targets, $branchId, &$added): void {
             foreach ($targets as $target) {
-                $share = $resource->shares()->firstOrCreate(['scope' => $request->input('scope')] + $target);
+                $share = $resource->shares()->firstOrCreate(['scope' => $request->input('scope'), 'branch_id' => $branchId] + $target);
                 $added += $share->wasRecentlyCreated ? 1 : 0;
             }
         });
@@ -308,7 +346,9 @@ class StudyResourceAdminController extends Controller
 
     public function shareDestroy(StudyResource $resource, StudyResourceShare $share): RedirectResponse
     {
+        $this->manage($resource);
         abort_unless($share->study_resource_id === $resource->id, 404);
+        abort_unless(auth()->user()->isSuperAdmin() || (int) $share->branch_id === (int) auth()->user()->branch_id, 404);
         $share->delete();
 
         return redirect()->route('app.resources.share', $resource)->with('ok', __('Access removed.'));
@@ -317,6 +357,7 @@ class StudyResourceAdminController extends Controller
     /** Admin looks at the stored file in the browser. */
     public function source(StudyResource $resource, StudyResourceFile $file)
     {
+        $this->manage($resource);
         abort_unless($file->study_resource_id === $resource->id && Storage::disk('study')->exists($file->file_path), 404);
 
         return Storage::disk('study')->response($file->file_path, $file->file_name, ['Cache-Control' => 'private, no-store'], 'inline');
@@ -327,7 +368,7 @@ class StudyResourceAdminController extends Controller
     public function categories(): View
     {
         return view('resources.admin.categories', [
-            'categories' => StudyResourceCategory::withCount('resources')->orderBy('sort_order')->orderBy('name')->get(),
+            'categories' => StudyResourceCategory::visibleTo(auth()->user())->withCount('resources')->orderBy('sort_order')->orderBy('name')->get(),
         ]);
     }
 
@@ -337,6 +378,7 @@ class StudyResourceAdminController extends Controller
         if (! $request->filled('sort_order')) {
             $data['sort_order'] = (int) StudyResourceCategory::max('sort_order') + 1;
         }
+        $data['branch_id'] = $request->user()->isSuperAdmin() ? null : $request->user()->branch_id;
         StudyResourceCategory::create($data);
 
         return redirect()->route('app.resources.categories')->with('ok', __('Category added.'));
@@ -344,6 +386,7 @@ class StudyResourceAdminController extends Controller
 
     public function categoryUpdate(Request $request, StudyResourceCategory $category): RedirectResponse
     {
+        abort_unless($category->isEditableBy($request->user()), 403);
         $category->update($this->categoryData($request));
 
         return redirect()->route('app.resources.categories')->with('ok', __('Category updated.'));
@@ -351,6 +394,7 @@ class StudyResourceAdminController extends Controller
 
     public function categoryDestroy(StudyResourceCategory $category): RedirectResponse
     {
+        abort_unless($category->isEditableBy(auth()->user()), 403);
         $category->delete();
 
         return redirect()->route('app.resources.categories')->with('ok', __('Category deleted. Its resources are kept without a category.'));

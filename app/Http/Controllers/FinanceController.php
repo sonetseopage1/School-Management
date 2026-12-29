@@ -7,6 +7,7 @@ use App\Models\Fee;
 use App\Models\Payment;
 use App\Models\SchoolClass;
 use App\Models\Student;
+use App\Support\BranchContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -110,13 +111,18 @@ class FinanceController extends Controller
 
     public function expenseStore(Request $request)
     {
-        Expense::create($request->validate([
+        $data = $request->validate([
+            'branch_id' => [BranchContext::mustChoose() ? 'required' : 'nullable', 'exists:branches,id'],
             'title' => 'required|string|max:150',
             'category' => 'required|string|max:60',
             'amount' => 'required|numeric|min:1',
             'spent_on' => 'required|date',
             'note' => 'nullable|string|max:200',
-        ]) + ['created_by' => $request->user()->id]);
+        ]);
+        if (! BranchContext::mustChoose()) {
+            unset($data['branch_id']);
+        }
+        Expense::create($data + ['created_by' => $request->user()->id]);
 
         return back()->with('ok', __('Saved.'));
     }

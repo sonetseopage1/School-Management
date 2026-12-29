@@ -4,30 +4,55 @@ namespace App\Http\Controllers;
 
 use App\Models\TeacherProfile;
 use App\Models\User;
+use App\Support\BranchContext;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
-/** Admin: manage staff and guardian accounts. */
+/** Super admin and branch managers: manage staff and guardian accounts (branch managers only inside their branch). */
 class UserController extends Controller
 {
-    private const MANAGED = ['teacher', 'accounts', 'guardian', 'admin'];
+    private const SUPER_MANAGED = ['teacher', 'accounts', 'guardian', 'branch_manager', 'admin'];
+
+    private const BRANCH_MANAGED = ['teacher', 'accounts', 'guardian'];
+
+    /** Roles the logged-in person may create and edit. */
+    private function managed(): array
+    {
+        return auth()->user()->isSuperAdmin() ? self::SUPER_MANAGED : self::BRANCH_MANAGED;
+    }
+
+    /** A branch manager may only reach accounts of their own branch (and never admins or other managers). */
+    private function authorizeAccount(User $user): void
+    {
+        $me = auth()->user();
+        if ($me->isSuperAdmin()) {
+            return;
+        }
+        abort_unless(in_array($user->role, self::BRANCH_MANAGED, true) && (int) $user->branch_id === (int) $me->branch_id, 404);
+    }
 
     public function index(Request $request)
     {
-        $role = in_array($request->query('role'), self::MANAGED) ? $request->query('role') : 'teacher';
-        $users = User::where('role', $role)
+        $role = in_array($request->query('role'), $this->managed()) ? $request->query('role') : 'teacher';
+        $users = User::where('role', $role)->inMyBranches()->with('branch')
             ->when($request->query('q'), fn ($q, $s) => $q->where(fn ($w) => $w->where('name', 'like', "%$s%")->orWhere('name_bn', 'like', "%$s%")->orWhere('phone', 'like', "%$s%")->orWhere('email', 'like', "%$s%")))
             ->with($role === 'teacher' ? 'profile' : ($role === 'guardian' ? 'children' : []))
             ->orderBy('name')->paginate(20)->withQueryString();
 
-        return view('admin.users.index', ['users' => $users, 'role' => $role, 'roles' => self::MANAGED]);
+        return view('admin.users.index', ['users' => $users, 'role' => $role, 'roles' => $this->managed()]);
     }
 
     public function create(Request $request)
     {
-        $role = in_array($request->query('role'), self::MANAGED) ? $request->query('role') : 'teacher';
+        $role = in_array($request->query('role'), $this->managed()) ? $request->query('role') : 'teacher';
 
-        return view('admin.users.form', ['user' => new User(['role' => $role, 'is_active' => true]), 'profile' => new TeacherProfile(['show_public' => true])]);
+        $branchId = $request->query('branch', BranchContext::picked()?->id ?? auth()->user()->branch_id);
+
+        return view('admin.users.form', [
+            'user' => new User(['role' => $role, 'is_active' => true, 'branch_id' => $branchId]),
+            'profile' => new TeacherProfile(['show_public' => true]),
+            'branches' => BranchContext::choices(),
+        ]);
     }
 
     public function store(Request $request)
@@ -37,6 +62,7 @@ class UserController extends Controller
         if ($request->hasFile('avatar')) {
             $data['avatar'] = store_upload($request->file('avatar'), 'avatars');
         }
+        $data['branch_id'] = $this->branchFor($request, $data['role']);
         $user = User::create($data);
         $this->saveProfile($request, $user);
 
@@ -45,12 +71,22 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
-        return view('admin.users.form', ['user' => $user, 'profile' => $user->profile ?? new TeacherProfile(['show_public' => true])]);
+        $this->authorizeAccount($user);
+
+        return view('admin.users.form', [
+            'user' => $user,
+            'profile' => $user->profile ?? new TeacherProfile(['show_public' => true]),
+            'branches' => BranchContext::choices(),
+        ]);
     }
 
     public function update(Request $request, User $user)
     {
+        $this->authorizeAccount($user);
         $data = $this->validated($request, $user);
+        if ($request->user()->isSuperAdmin() && $user->role !== 'admin') {
+            $data['branch_id'] = $this->branchFor($request, $user->role);
+        }
         if ($request->filled('password')) {
             $data['password'] = $request->validate(['password' => 'string|min:6'])['password'];
         }
@@ -66,6 +102,7 @@ class UserController extends Controller
 
     public function destroy(Request $request, User $user)
     {
+        $this->authorizeAccount($user);
         abort_if($user->id === $request->user()->id, 422, __('You cannot delete your own account.'));
         delete_upload($user->avatar);
         $user->delete();
@@ -73,10 +110,27 @@ class UserController extends Controller
         return back()->with('ok', __('Deleted.'));
     }
 
+    /** Branch of a new/edited account: picked by the super admin, forced to their own branch for a manager. */
+    private function branchFor(Request $request, string $role): ?int
+    {
+        if ($role === 'admin') {
+            return null;
+        }
+
+        $me = $request->user();
+        if (! $me->isSuperAdmin()) {
+            return (int) $me->branch_id;
+        }
+
+        $request->validate(['branch_id' => 'required|exists:branches,id'], ['branch_id.required' => __('Choose a branch for this account.')]);
+
+        return (int) $request->input('branch_id');
+    }
+
     private function validated(Request $request, ?User $user = null): array
     {
         $data = $request->validate([
-            'role' => [$user ? 'prohibited' : 'required', Rule::in(self::MANAGED)],
+            'role' => [$user ? 'prohibited' : 'required', Rule::in($this->managed())],
             'name' => 'required|string|max:120',
             'name_bn' => 'nullable|string|max:120',
             'email' => ['nullable', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user?->id)],

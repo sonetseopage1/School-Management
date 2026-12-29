@@ -15,7 +15,8 @@
         <div id="classBox"><x-field name="school_class_id" :label="__('Class')" :blank="__('Select class')" :options="$classes->mapWithKeys(fn ($c) => [$c->id => $c->t('name')])->all()" :value="$notice->school_class_id" /></div>
         <x-field name="published_at" type="datetime-local" :label="__('Publish at')" :value="($notice->published_at ?? now())->format('Y-m-d\TH:i')" />
         <label class="flex items-center gap-2 text-sm font-bold"><input type="checkbox" name="is_important" value="1" class="h-5 w-5 rounded" @checked(old('is_important', $notice->is_important))> ⚠️ {{ __('Mark as important') }}</label>
-        @if ($me->hasRole('admin'))
+        @if ($me->isSuperAdmin())
+            <x-field name="branch_id" :label="__('Branch')" :blank="__('All branches')" :options="$branches->mapWithKeys(fn ($b) => [$b->id => $b->t('name')])->all()" :value="$notice->exists ? $notice->branch_id : \App\Support\BranchContext::picked()?->id" />
             <label class="flex items-center gap-2 rounded-2xl bg-green-50 p-3 text-sm font-bold text-green-700 sm:col-span-2"><input type="checkbox" name="is_public" value="1" class="h-5 w-5 rounded" @checked(old('is_public', $notice->is_public))> 🌐 {{ __('Broadcast on the public homepage') }}</label>
         @endif
         <div class="flex gap-2 sm:col-span-2"><button class="btn-primary">📢 {{ __('Publish') }}</button><a href="{{ route('app.notices') }}" class="btn-ghost">{{ __('Cancel') }}</a></div>

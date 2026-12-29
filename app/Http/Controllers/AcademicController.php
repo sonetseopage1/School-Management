@@ -6,6 +6,7 @@ use App\Models\SchoolClass;
 use App\Models\Section;
 use App\Models\Subject;
 use App\Models\User;
+use App\Support\BranchContext;
 use Illuminate\Http\Request;
 
 /** Admin: classes, sections and subjects (create / update / remove). */
@@ -24,18 +25,23 @@ class AcademicController extends Controller
 
         return view('admin.classes.show', [
             'class' => $class,
-            'teachers' => User::where('role', 'teacher')->orderBy('name')->get(['id', 'name']),
+            'teachers' => User::where('role', 'teacher')->inMyBranches()->orderBy('name')->get(['id', 'name']),
         ]);
     }
 
     public function storeClass(Request $request)
     {
-        SchoolClass::create($request->validate([
+        $data = $request->validate([
             'name' => 'required|string|max:80',
             'name_bn' => 'nullable|string|max:80',
             'level' => 'required|integer|min:0|max:100',
             'group' => 'nullable|in:science,business,humanities',
-        ]));
+            'branch_id' => [BranchContext::mustChoose() ? 'required' : 'nullable', 'exists:branches,id'],
+        ], ['branch_id.required' => __('Choose a branch for this class.')]);
+        if (! BranchContext::mustChoose()) {
+            unset($data['branch_id']);
+        }
+        SchoolClass::create($data);
 
         return back()->with('ok', __('Class created.'));
     }

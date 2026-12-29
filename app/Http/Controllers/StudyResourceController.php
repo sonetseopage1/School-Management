@@ -22,7 +22,7 @@ class StudyResourceController extends Controller
         $viewers = $student ? collect([$student]) : $user->familyStudents();
 
         $query = $user->hasRole('admin')
-            ? StudyResource::query()
+            ? StudyResource::query()->manageableBy($user)
             : StudyResource::query()->accessibleBy($user, $viewers);
 
         $resources = $query
@@ -36,7 +36,7 @@ class StudyResourceController extends Controller
 
         return view('resources.index', [
             'resources' => $resources,
-            'categories' => StudyResourceCategory::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get(),
+            'categories' => StudyResourceCategory::visibleTo($user)->where('is_active', true)->orderBy('sort_order')->orderBy('name')->get(),
             'student' => $student,
             'students' => $user->familyStudents(),
         ]);

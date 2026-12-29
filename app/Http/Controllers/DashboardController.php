@@ -26,12 +26,12 @@ class DashboardController extends Controller
         $notices = Notice::visibleTo($user)->latest('published_at')->limit(4)->get();
 
         return match ($user->role) {
-            'admin' => view('dashboard.admin', [
+            'admin', 'branch_manager' => view('dashboard.admin', [
                 'notices' => $notices,
                 'counts' => [
                     'students' => Student::active()->count(),
-                    'teachers' => User::where('role', 'teacher')->count(),
-                    'guardians' => User::where('role', 'guardian')->count(),
+                    'teachers' => User::where('role', 'teacher')->inMyBranches()->count(),
+                    'guardians' => User::where('role', 'guardian')->inMyBranches()->count(),
                     'classes' => SchoolClass::count(),
                 ],
                 'attToday' => $this->todayAttendance(),
@@ -40,8 +40,8 @@ class DashboardController extends Controller
                     'expense' => Expense::whereBetween('spent_on', [now()->startOfMonth(), now()->endOfMonth()])->sum('amount'),
                     'due' => Fee::whereIn('status', ['unpaid', 'partial'])->selectRaw('sum(amount - paid) d')->value('d') ?? 0,
                 ],
-                'pendingOpinions' => Opinion::where('is_approved', false)->count(),
-                'newInquiries' => Inquiry::where('is_handled', false)->count(),
+                'pendingOpinions' => $user->isSuperAdmin() ? Opinion::where('is_approved', false)->count() : 0,
+                'newInquiries' => $user->isSuperAdmin() ? Inquiry::where('is_handled', false)->count() : 0,
                 'classes' => SchoolClass::ordered()->withCount('students')->get(),
             ]),
             'accounts' => view('dashboard.accounts', [

@@ -7,6 +7,9 @@
 
     <form id="newClass" method="POST" action="{{ route('app.classes.store') }}" class="card {{ $errors->any() ? '' : 'hidden' }} mb-5 grid gap-3 sm:grid-cols-5">
         @csrf
+        @if (\App\Support\BranchContext::mustChoose())
+            <div class="sm:col-span-5">@include('partials.branch-field', ['branches' => \App\Support\BranchContext::choices()])</div>
+        @endif
         <x-field name="name" :label="__('Class name')" placeholder="Class Six" required />
         <x-field name="name_bn" :label="__('Name (Bangla)')" placeholder="ষষ্ঠ শ্রেণি" />
         <x-field name="level" type="number" min="0" :label="__('Order (level)')" value="1" required :hint="__('Used for ordering and promotion')" />

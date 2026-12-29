@@ -14,6 +14,13 @@
 
     <div class="grid gap-3">
         @forelse ($categories as $c)
+            @if (! $c->isEditableBy(auth()->user()))
+                <div class="card !p-4 flex items-center justify-between gap-3">
+                    <span class="font-black">{{ $c->t('name') }}</span>
+                    <span class="badge bg-slate-100 text-slate-500"><x-icon name="🏢" /> {{ __('Head office') }} · {{ n($c->resources_count) }} {{ __('resources') }}</span>
+                </div>
+                @continue
+            @endif
             <div class="card !p-4">
                 <form method="POST" action="{{ route('app.resources.categories.update', $c) }}" class="grid gap-3 sm:grid-cols-[1fr_1fr_8rem_auto_auto] sm:items-end">
                     @csrf @method('PUT')

@@ -8,6 +8,7 @@ use App\Models\Remark;
 use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Models\User;
+use App\Support\BranchContext;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -35,7 +36,7 @@ class CommunicationController extends Controller
         $notice ??= new Notice(['audience' => $request->user()->hasRole('teacher') ? 'class' : 'all', 'category' => 'general', 'published_at' => now()]);
         $this->authorizeNotice($request->user(), $notice);
 
-        return view('notices.form', ['notice' => $notice, 'classes' => SchoolClass::ordered()->get()]);
+        return view('notices.form', ['notice' => $notice, 'classes' => SchoolClass::ordered()->get(), 'branches' => BranchContext::choices()]);
     }
 
     public function noticeSave(Request $request, ?Notice $notice = null)
@@ -53,9 +54,11 @@ class CommunicationController extends Controller
             'audience' => ['required', Rule::in($user->hasRole('teacher') ? ['class', 'guardians'] : ['all', 'teachers', 'guardians', 'class'])],
             'school_class_id' => 'nullable|required_if:audience,class|exists:school_classes,id',
             'published_at' => 'nullable|date',
+            'branch_id' => 'nullable|exists:branches,id',
         ]);
+        $data['branch_id'] = $user->isSuperAdmin() ? ($data['branch_id'] ?? BranchContext::picked()?->id) : $user->branch_id;
         $data['is_important'] = $request->boolean('is_important');
-        $data['is_public'] = $user->hasRole('admin') && $request->boolean('is_public');
+        $data['is_public'] = $user->isSuperAdmin() && $request->boolean('is_public');
         $data['published_at'] = $data['published_at'] ?? now();
         if ($data['audience'] !== 'class') {
             $data['school_class_id'] = null;
@@ -79,9 +82,15 @@ class CommunicationController extends Controller
     private function authorizeNotice(User $user, Notice $notice): void
     {
         abort_unless($user->hasRole('admin', 'teacher', 'accounts'), 403);
-        if ($notice->exists && ! $user->hasRole('admin')) {
-            abort_unless($notice->created_by === $user->id, 403);
+        if (! $notice->exists || $user->isSuperAdmin()) {
+            return;
         }
+        if ($user->role === 'branch_manager') {
+            abort_unless((int) $notice->branch_id === (int) $user->branch_id, 403);
+
+            return;
+        }
+        abort_unless($notice->created_by === $user->id, 403);
     }
 
     // ---- messages --------------------------------------------------------
@@ -139,12 +148,16 @@ class CommunicationController extends Controller
     private function recipients(User $me)
     {
         $roles = match ($me->role) {
-            'admin' => ['teacher', 'accounts', 'guardian', 'student'],
-            'teacher' => ['admin', 'guardian', 'student'],
-            'accounts' => ['admin', 'guardian'],
-            default => ['teacher', 'admin'],
+            'admin', 'branch_manager' => ['teacher', 'accounts', 'guardian', 'student', 'branch_manager'],
+            'teacher' => ['admin', 'branch_manager', 'guardian', 'student'],
+            'accounts' => ['admin', 'branch_manager', 'guardian'],
+            default => ['teacher', 'admin', 'branch_manager'],
         };
         $q = User::whereIn('role', $roles)->where('is_active', true)->where('id', '!=', $me->id);
+        $branchIds = $me->branchIds();
+        if ($branchIds !== null) {
+            $q->where(fn ($b) => $b->where('role', 'admin')->orWhereIn('branch_id', $branchIds));
+        }
         if ($me->hasRole('teacher')) {
             $q->orderByRaw("field(role,'admin','guardian','student')");
         }
@@ -168,6 +181,7 @@ class CommunicationController extends Controller
             'rating' => 'nullable|integer|min:1|max:5',
             'body' => 'required|string|max:1500',
         ]);
+        abort_unless(Student::whereKey($student->id)->exists(), 404);
         $student->remarks()->create($data + ['teacher_id' => $request->user()->id]);
 
         return back()->with('ok', __('Remark added.'));

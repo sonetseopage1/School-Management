@@ -7,8 +7,27 @@ window.Swal = Swal;
 
 // Confirm dialogs for destructive actions: <form data-confirm="Message">
 document.addEventListener('submit', (e) => {
-    const msg = e.target.dataset?.confirm;
-    if (msg && !window.confirm(msg)) e.preventDefault();
+    const form = e.target;
+    const msg = form.dataset?.confirm;
+    if (!msg || form.dataset.confirmed) return;
+    e.preventDefault();
+    const bn = document.documentElement.lang === 'bn';
+    Swal.fire({
+        title: msg,
+        icon: form.dataset.confirmIcon || 'warning',
+        showCancelButton: true,
+        confirmButtonText: form.dataset.confirmYes || (bn ? 'হ্যাঁ' : 'Yes'),
+        cancelButtonText: bn ? 'বাতিল' : 'Cancel',
+        confirmButtonColor: '#17315C',
+        cancelButtonColor: '#94a3b8',
+        reverseButtons: true,
+        focusCancel: true,
+    }).then((r) => {
+        if (r.isConfirmed) {
+            form.dataset.confirmed = '1';
+            form.submit();
+        }
+    });
 });
 
 // Generic toggles: <button data-toggle="#id">
@@ -80,3 +99,35 @@ document.addEventListener('click', (e) => {
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
+
+// Show / hide toggle on every password field.
+const EYE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.1 10.1 0 0 1 12 19c-6.4 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 5c6.4 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19M1 1l22 22"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/></svg>';
+
+function addPasswordToggles(root = document) {
+    const bn = document.documentElement.lang === 'bn';
+    root.querySelectorAll('input[type="password"]:not([data-has-toggle])').forEach((input) => {
+        input.dataset.hasToggle = '1';
+        const wrap = document.createElement('div');
+        wrap.className = 'relative';
+        input.parentNode.insertBefore(wrap, input);
+        wrap.appendChild(input);
+        input.classList.add('pr-12');
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.tabIndex = -1;
+        btn.className = 'absolute inset-y-0 right-0 flex w-12 items-center justify-center text-slate-400 hover:text-brand';
+        btn.setAttribute('aria-label', bn ? 'পাসওয়ার্ড দেখান' : 'Show password');
+        btn.innerHTML = EYE;
+        btn.addEventListener('click', () => {
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.innerHTML = show ? EYE_OFF : EYE;
+            btn.setAttribute('aria-label', show ? (bn ? 'পাসওয়ার্ড লুকান' : 'Hide password') : (bn ? 'পাসওয়ার্ড দেখান' : 'Show password'));
+        });
+        wrap.appendChild(btn);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => addPasswordToggles());

@@ -12,6 +12,9 @@
         <form method="POST" action="{{ route('app.expenses.store') }}" class="card space-y-3 self-start">
             @csrf
             <h2 class="font-black">➕ {{ __('Add expense') }}</h2>
+            @if (\App\Support\BranchContext::mustChoose())
+                @include('partials.branch-field', ['branches' => \App\Support\BranchContext::choices()])
+            @endif
             <x-field name="title" :label="__('Title')" required />
             <x-field name="category" :label="__('Category')" :options="collect(['salary', 'utilities', 'maintenance', 'supplies', 'events', 'general'])->mapWithKeys(fn ($c) => [$c => __(ucfirst($c))])->all()" />
             <div class="grid grid-cols-2 gap-3">

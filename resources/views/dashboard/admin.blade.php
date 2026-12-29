@@ -56,8 +56,10 @@
             <div class="mt-2">@include('partials.notice-list', ['notices' => $notices])</div>
         </div>
         <div class="space-y-3">
+            @if (auth()->user()->isSuperAdmin())
             <x-stat icon="💬" tone="yellow" :label="__('Opinions awaiting approval')" :value="n($pendingOpinions)" :href="route('app.site.opinions')" />
             <x-stat icon="✉️" tone="red" :label="__('New inquiries')" :value="n($newInquiries)" :href="route('app.site.inquiries')" />
+            @endif
             <div class="card !p-4">
                 <h2 class="mb-3 font-black">🏫 {{ __('Students by class') }}</h2>
                 @php $max = max(1, $classes->max('students_count')); @endphp

@@ -120,15 +120,15 @@
     </footer>
 
     {{-- Mobile bottom navigation --}}
-    <nav class="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-slate-100 bg-white/95 backdrop-blur-xl lg:hidden">
+    <nav class="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t-2 border-sunshine bg-brand text-white shadow-[0_-10px_30px_-12px_rgba(15,23,42,0.45)] lg:hidden">
         <div class="mx-auto grid max-w-lg grid-cols-5">
             @foreach ($mobile as [$route, $label, $pattern, $icon])
-                <a href="{{ route($route) }}" class="flex flex-col items-center gap-0.5 py-2 text-[11px] font-extrabold {{ $active($pattern) ? 'text-brand' : 'text-slate-400' }}">
-                    <span class="flex h-8 w-12 items-center justify-center rounded-full text-xl {{ $active($pattern) ? 'bg-blue-50' : '' }}"><x-icon :name="$icon" /></span>{{ __($label) }}
+                <a href="{{ route($route) }}" class="flex flex-col items-center gap-0.5 py-2 text-[11px] font-extrabold {{ $active($pattern) ? 'text-sunshine' : 'text-white/60' }}">
+                    <span class="flex h-8 w-12 items-center justify-center rounded-full text-xl {{ $active($pattern) ? 'bg-white/15' : '' }}"><x-icon :name="$icon" /></span>{{ __($label) }}
                 </a>
             @endforeach
-            <a href="{{ $portal }}" class="flex flex-col items-center gap-0.5 py-2 text-[11px] font-extrabold {{ $active('login') ? 'text-brand' : 'text-slate-400' }}">
-                <span class="flex h-8 w-12 items-center justify-center rounded-full text-xl {{ $active('login') ? 'bg-blue-50' : '' }}"><x-icon name="🔐" /></span>{{ auth()->check() ? __('Portal') : __('Login') }}
+            <a href="{{ $portal }}" class="flex flex-col items-center gap-0.5 py-2 text-[11px] font-extrabold {{ $active('login') ? 'text-sunshine' : 'text-white/60' }}">
+                <span class="flex h-8 w-12 items-center justify-center rounded-full text-xl {{ $active('login') ? 'bg-white/15' : '' }}"><x-icon name="🔐" /></span>{{ auth()->check() ? __('Portal') : __('Login') }}
             </a>
         </div>
     </nav>

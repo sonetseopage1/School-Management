@@ -33,7 +33,7 @@
                     <a href="{{ route('locale', 'en') }}" class="{{ app()->getLocale() === 'en' ? 'btn-primary' : 'btn-ghost' }}">English</a>
                 </div>
             </div>
-            <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn-danger w-full">🚪 {{ __('Logout') }}</button></form>
+            <form method="POST" action="{{ route('logout') }}" data-confirm="{{ __('Do you want to log out?') }}" data-confirm-icon="question" data-confirm-yes="{{ __('Logout') }}">@csrf<button class="btn-danger w-full">🚪 {{ __('Logout') }}</button></form>
         </div>
     </div>
 @endsection
