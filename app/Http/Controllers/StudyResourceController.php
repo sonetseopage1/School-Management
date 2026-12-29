@@ -5,9 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\StudyResource;
 use App\Models\StudyResourceCategory;
 use App\Models\StudyResourceFile;
+use App\Models\User;
 use App\Services\StudyResourceFileService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -77,6 +80,34 @@ class StudyResourceController extends Controller
         }
 
         return response()->download(Storage::disk('study')->path($file->file_path), $file->file_name);
+    }
+
+    /** A 10-minute signed link for one file, used by the phone app to open it outside the web view. */
+    public function link(Request $request, StudyResource $resource, StudyResourceFile $file): JsonResponse
+    {
+        $this->authorizeFile($request, $resource, $file);
+        $mode = $request->query('mode') === 'download' ? 'download' : 'view';
+
+        return response()->json(['url' => URL::temporarySignedRoute('resources.file.signed', now()->addMinutes(10), [
+            'resource' => $resource->id, 'file' => $file->id, 'mode' => $mode, 'u' => $request->user()->id,
+        ])]);
+    }
+
+    public function signed(Request $request, StudyResource $resource, StudyResourceFile $file, string $mode): StreamedResponse|BinaryFileResponse
+    {
+        $user = User::findOrFail((int) $request->query('u'));
+        abort_unless($file->study_resource_id === $resource->id && StudyResource::canOpen($resource, $user), 403);
+        abort_unless(Storage::disk('study')->exists($file->file_path), 404);
+
+        if ($mode === 'download') {
+            if (! $user->hasRole('admin')) {
+                $resource->increment('downloads');
+            }
+
+            return response()->download(Storage::disk('study')->path($file->file_path), $file->file_name);
+        }
+
+        return Storage::disk('study')->response($file->file_path, $file->file_name, ['Cache-Control' => 'private, no-store'], 'inline');
     }
 
     private function authorizeOpen(Request $request, StudyResource $resource): void

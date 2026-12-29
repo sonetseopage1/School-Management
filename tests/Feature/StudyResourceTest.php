@@ -109,6 +109,31 @@ class StudyResourceTest extends TestCase
             ->assertSessionHasErrors('items');
     }
 
+    public function test_phone_app_gets_a_short_lived_signed_link_for_a_shared_file(): void
+    {
+        $resource = $this->makeResource();
+        $this->share($resource, ['scope' => 'class', 'school_class_id' => $this->student->school_class_id]);
+        $file = $resource->files()->first();
+
+        $url = $this->actingAs($this->student->user)
+            ->getJson(route('app.resources.file.link', [$resource, $file, 'mode' => 'download']))
+            ->assertOk()->json('url');
+
+        auth()->logout();
+        $this->get($url)->assertOk()->assertDownload('chapter.pdf');
+        $this->assertSame(1, $resource->fresh()->downloads);
+        $this->get($url.'x')->assertForbidden();
+        $this->get(str_replace('download', 'view', $url))->assertForbidden();
+    }
+
+    public function test_signed_link_is_refused_for_someone_without_access(): void
+    {
+        $resource = $this->makeResource();
+        $file = $resource->files()->first();
+
+        $this->actingAs($this->student->user)->getJson(route('app.resources.file.link', [$resource, $file]))->assertForbidden();
+    }
+
     public function test_only_admin_can_manage_resources(): void
     {
         foreach (['teacher@school.test', 'student@school.test', 'accounts@school.test'] as $email) {

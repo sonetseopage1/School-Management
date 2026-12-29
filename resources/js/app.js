@@ -288,3 +288,21 @@ document.querySelectorAll('[data-live-refresh]').forEach((el) => {
     }
     window.addEventListener('resize', () => { if (root.classList.contains('typing')) window.dispatchEvent(new Event('keyboard:change')); });
 })();
+
+// Study files: the web view cannot show or save them, so hand a short-lived signed link to the system browser.
+if (nativeApp) {
+    document.addEventListener('click', async (e) => {
+        const a = e.target.closest?.('a[href*="/app/resources/"]');
+        const m = a?.getAttribute('href').match(/\/app\/resources\/(\d+)\/files\/(\d+)\/(view|download)(?:\?|$)/);
+        if (!m) return;
+        e.preventDefault();
+        try {
+            const res = await fetch(`/app/resources/${m[1]}/files/${m[2]}/link?mode=${m[3]}`, { headers: { Accept: 'application/json' } });
+            const { url } = await res.json();
+            const browser = nativeApp.Plugins.Browser;
+            if (browser?.open) browser.open({ url }); else window.open(url, '_system');
+        } catch {
+            window.location.href = a.href;
+        }
+    });
+}

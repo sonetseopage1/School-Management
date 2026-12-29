@@ -54,6 +54,9 @@ Route::get('/mobile/download', [AppReleaseController::class, 'download'])->name(
 /* ---------------------------------------------------------------- portal */
 Route::get('/r/{exam}/{student}', ResultLinkController::class)->middleware('auth')->name('result.link');
 
+// short-lived signed link so the phone app can hand a study file to the system browser (which has no login session)
+Route::get('/files/{resource}/{file}/{mode}', [Resource::class, 'signed'])->whereNumber(['resource', 'file'])->whereIn('mode', ['view', 'download'])->middleware('signed')->name('resources.file.signed');
+
 Route::middleware('auth')->prefix('app')->name('app.')->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
 
@@ -105,6 +108,7 @@ Route::middleware('auth')->prefix('app')->name('app.')->group(function () {
         Route::get('/{resource}', [Resource::class, 'show'])->name('show');
         Route::get('/{resource}/files/{file}/view', [Resource::class, 'view'])->name('file.view');
         Route::get('/{resource}/files/{file}/download', [Resource::class, 'download'])->name('file.download');
+        Route::get('/{resource}/files/{file}/link', [Resource::class, 'link'])->name('file.link');
     });
     // opinions (guardians & teachers share feedback)
     Route::middleware('role:guardian,teacher')->group(function () {
