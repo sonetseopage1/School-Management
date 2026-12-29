@@ -2,11 +2,6 @@ name: Deploy to live
 
 on:
   workflow_dispatch:
-    inputs:
-      create_manager:
-        description: 'Also create the live branch manager account (one-off)'
-        type: boolean
-        default: false
 
 
 jobs:
@@ -61,25 +56,3 @@ jobs:
       - name: Check the live site
         run: |
           curl -sS -o /dev/null -w "login page status %{http_code}\n" --max-time 30 https://proyashcoaching.com/login
-
-      - name: Create the live branch manager
-        if: ${{ inputs.create_manager }}
-        env:
-          CPANEL_API_TOKEN: ${{ secrets.CPANEL_API_TOKEN }}
-          MANAGER_PASSWORD: ${{ secrets.MANAGER_PASSWORD }}
-        run: |
-          key=$(openssl rand -hex 16); name="mk_$(openssl rand -hex 8).php"
-          echo "::add-mask::$key"; echo "::add-mask::$name"
-          printf '%s\n' '<?php' \
-            "if (! hash_equals('$key', \$_POST['key'] ?? '')) { http_response_code(404); exit; }" \
-            '@unlink(__FILE__);' \
-            "require __DIR__.'/../vendor/autoload.php';" \
-            "\$app = require __DIR__.'/../bootstrap/app.php';" \
-            "\$app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap();" \
-            "\$email = 'manager@proyashcoaching.com';" \
-            "if (App\\Models\\User::where('email', \$email)->exists()) { exit('exists'); }" \
-            "App\\Models\\User::create(['name' => 'Branch Manager', 'email' => \$email, 'password' => \$_POST['pw'], 'role' => 'branch_manager', 'branch_id' => App\\Models\\Branch::mainId(), 'is_active' => true]);" \
-            "echo 'created';" > "$name"
-          curl -sS -H "Authorization: cpanel $CPANEL_USER:$CPANEL_API_TOKEN" -F "dir=$REPO_ROOT/public" -F "overwrite=1" -F "file-1=@$name" "$CPANEL_HOST/execute/Fileman/upload_files" | jq -r '.data.succeeded'
-          curl -sS --max-time 60 --data-urlencode "key=$key" --data-urlencode "pw=$MANAGER_PASSWORD" "https://proyashcoaching.com/$name"; echo
-          echo "script removed itself (should be 404): $(curl -s -o /dev/null -w '%{http_code}' https://proyashcoaching.com/$name)"
