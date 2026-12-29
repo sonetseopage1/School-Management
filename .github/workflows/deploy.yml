@@ -53,4 +53,5 @@ jobs:
           upload "" public/build/manifest.json
 
       - name: Check the live site
-        run: curl -sS -o /dev/null -w "login page: %{http_code}\n" --max-time 30 https://proyashcoaching.com/login
+        run: |
+          curl -sS -o /dev/null -w "login page status %{http_code}\n" --max-time 30 https://proyashcoaching.com/login
