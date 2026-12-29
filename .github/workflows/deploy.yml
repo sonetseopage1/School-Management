@@ -35,6 +35,7 @@ jobs:
         run: |
           api() { curl -sS --max-time 120 -H "Authorization: cpanel $CPANEL_USER:$CPANEL_API_TOKEN" "$@"; }
           update=$(api "$CPANEL_HOST/execute/VersionControl/update?repository_root=$REPO_ROOT&branch=$BRANCH")
+          echo "$update" | head -c 300; echo
           echo "$update" | jq -r '.data.last_update.identifier // "no commit id"'
           [ "$(echo "$update" | jq -r '.status')" = "1" ] || { echo "$update" | jq '.errors'; exit 1; }
           deploy=$(api "$CPANEL_HOST/execute/VersionControlDeployment/create?repository_root=$REPO_ROOT")
