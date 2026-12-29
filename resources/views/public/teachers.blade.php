@@ -9,6 +9,14 @@
         </div>
     </section>
     <section class="py-14">
+        @if ($branches->count() > 1)
+            <div class="mx-auto mb-8 flex max-w-7xl flex-wrap justify-center gap-2 px-5 lg:px-8">
+                <a href="{{ route('teachers') }}" class="rounded-full px-4 py-2 text-sm font-extrabold {{ $branch ? 'bg-white text-slate-500 shadow-sm' : 'bg-brand text-white shadow-md' }}">{{ __('All branches') }}</a>
+                @foreach ($branches as $b)
+                    <a href="{{ route('teachers', ['branch' => $b->id]) }}" class="rounded-full px-4 py-2 text-sm font-extrabold {{ $branch?->id === $b->id ? 'bg-brand text-white shadow-md' : 'bg-white text-slate-500 shadow-sm' }}">{{ $b->t('name') }}</a>
+                @endforeach
+            </div>
+        @endif
         <div class="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-5 sm:gap-6 lg:grid-cols-4 lg:px-8">
             @forelse ($teachers as $p)
                 @include('public.partials.teacher-card', ['p' => $p, 'full' => true])

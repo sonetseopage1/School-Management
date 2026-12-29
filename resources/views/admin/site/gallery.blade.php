@@ -15,7 +15,7 @@
     <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
         @forelse ($items as $g)
             <div class="group relative aspect-square overflow-hidden rounded-3xl bg-slate-100">
-                <img src="{{ media($g->image) }}" class="h-full w-full object-cover" alt="" loading="lazy">
+                <img src="{{ media($g->image, asset('images/placeholder.svg')) }}" class="h-full w-full object-cover" alt="" loading="lazy">
                 <div class="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 to-transparent p-3 pt-8 text-xs font-bold text-white">{{ $g->t('title') }}</div>
                 <form method="POST" action="{{ route('app.site.gallery.destroy', $g) }}" data-confirm="{{ __('Delete this photo?') }}" class="absolute right-2 top-2">@csrf @method('DELETE')<button class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/90 shadow">🗑️</button></form>
             </div>

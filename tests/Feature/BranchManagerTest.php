@@ -7,6 +7,7 @@ use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Models\StudyResource;
 use App\Models\StudyResourceShare;
+use App\Models\TeacherProfile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
@@ -52,6 +53,15 @@ class BranchManagerTest extends TestCase
     {
         $this->actingAs($this->manager)->get(route('app.dashboard'))
             ->assertOk()->assertSee('Branch Class')->assertDontSee('No student is linked')->assertDontSee('Opinions awaiting approval');
+    }
+
+    public function test_public_teachers_page_shows_branch_names_and_filters_by_branch(): void
+    {
+        $teacher = User::create(['name' => 'Branch Teacher', 'email' => 'bt@branch.test', 'password' => 'password', 'role' => 'teacher', 'branch_id' => $this->other->id, 'is_active' => true]);
+        TeacherProfile::create(['user_id' => $teacher->id, 'designation' => 'Tester', 'show_public' => true]);
+
+        $this->get(route('teachers'))->assertOk()->assertSee('Branch Teacher')->assertSee('Test Branch')->assertSee('Sarah Ahmed');
+        $this->get(route('teachers', ['branch' => $this->other->id]))->assertSee('Branch Teacher')->assertDontSee('Sarah Ahmed');
     }
 
     public function test_branch_manager_creates_data_inside_their_branch(): void

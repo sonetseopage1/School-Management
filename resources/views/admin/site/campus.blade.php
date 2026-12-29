@@ -37,7 +37,7 @@
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         @forelse ($facilities as $facility)
             <div class="card !p-3">
-                <img src="{{ media($facility->image) }}" alt="" class="aspect-video w-full rounded-xl object-cover" loading="lazy">
+                <img src="{{ media($facility->image, asset('images/placeholder.svg')) }}" alt="" class="aspect-video w-full rounded-xl object-cover" loading="lazy">
                 <div class="mt-2 truncate font-black">{{ $facility->t('title') }}</div>
                 <form method="POST" action="{{ route('app.site.facilities.destroy', $facility) }}" data-confirm="{{ __('Delete this photo?') }}" class="mt-2">
                     @csrf @method('DELETE')

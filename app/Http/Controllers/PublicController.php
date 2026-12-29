@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Branch;
 use App\Models\CampusFacility;
 use App\Models\CampusSection;
 use App\Models\Faq;
@@ -11,6 +12,7 @@ use App\Models\Inquiry;
 use App\Models\Notice;
 use App\Models\Opinion;
 use App\Models\TeacherProfile;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class PublicController extends Controller
@@ -22,7 +24,7 @@ class PublicController extends Controller
             'campus' => CampusSection::firstOrNew(),
             'facilities' => CampusFacility::ordered()->get(),
             'notices' => Notice::published()->where('is_public', true)->latest('published_at')->limit(3)->get(),
-            'teachers' => TeacherProfile::with('user')->where('show_public', true)->orderBy('sort_order')->limit(4)->get(),
+            'teachers' => TeacherProfile::with('user.branch')->where('show_public', true)->orderBy('sort_order')->limit(4)->get(),
             'gallery' => GalleryItem::orderBy('sort_order')->orderByDesc('id')->limit(5)->get(),
             'faqs' => Faq::where('is_active', true)->orderBy('sort_order')->get(),
             'opinions' => Opinion::with('user')->where('is_approved', true)->latest()->limit(6)->get(),
@@ -56,10 +58,17 @@ class PublicController extends Controller
         ], 200, ['Content-Type' => 'application/manifest+json']);
     }
 
-    public function teachers()
+    public function teachers(Request $request)
     {
+        $branches = Branch::where('is_active', true)->whereIn('id', User::where('role', 'teacher')->whereIn('id', TeacherProfile::where('show_public', true)->select('user_id'))->select('branch_id'))->orderBy('name')->get();
+        $branch = $branches->firstWhere('id', (int) $request->query('branch'));
+
         return view('public.teachers', [
-            'teachers' => TeacherProfile::with('user')->where('show_public', true)->orderBy('sort_order')->get(),
+            'teachers' => TeacherProfile::with('user.branch')->where('show_public', true)
+                ->when($branch, fn ($q) => $q->whereHas('user', fn ($u) => $u->where('branch_id', $branch->id)))
+                ->orderBy('sort_order')->get(),
+            'branches' => $branches,
+            'branch' => $branch,
         ]);
     }
 

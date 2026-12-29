@@ -122,7 +122,7 @@
                     <div class="mt-4 grid grid-cols-4 gap-3">
                         @foreach ($facilities as $facility)
                             <figure class="text-center">
-                                <img src="{{ media($facility->image) }}" alt="" class="aspect-86/55 w-full rounded-xl object-cover" loading="lazy">
+                                <img src="{{ media($facility->image, asset('images/placeholder.svg')) }}" alt="{{ $facility->t('title') }}" class="aspect-86/55 w-full rounded-xl object-cover" loading="lazy">
                                 <figcaption class="mt-2 text-[11px] font-semibold">{{ $facility->t('title') }}</figcaption>
                             </figure>
                         @endforeach
@@ -222,7 +222,7 @@
             <div class="mt-6 grid auto-rows-[150px] grid-cols-2 gap-3 md:auto-rows-[190px] md:grid-cols-4">
                 @foreach ($gallery as $g)
                     <figure class="group relative overflow-hidden rounded-2xl {{ $loop->first ? 'col-span-2 row-span-2' : '' }}">
-                        <img class="h-full w-full object-cover transition duration-500 group-hover:scale-105" src="{{ media($g->image) }}" alt="{{ $g->t('title') }}" loading="lazy">
+                        <img class="h-full w-full object-cover transition duration-500 group-hover:scale-105" src="{{ media($g->image, asset('images/placeholder.svg')) }}" alt="{{ $g->t('title') }}" loading="lazy">
                         @if ($g->t('title'))
                             <figcaption class="absolute inset-x-0 bottom-0 bg-linear-to-t from-brand/90 to-transparent p-3 pt-10 text-sm font-bold text-white">{{ $g->t('title') }}</figcaption>
                         @endif

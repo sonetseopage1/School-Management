@@ -131,3 +131,24 @@ function addPasswordToggles(root = document) {
 }
 
 document.addEventListener('DOMContentLoaded', () => addPasswordToggles());
+
+// A photo that fails to load (missing file, dead link, offline) is swapped for a placeholder once.
+const PLACEHOLDER = '/images/placeholder.svg';
+
+function useFallback(img) {
+    if (img.dataset.fallbackDone || img.hasAttribute('data-no-fallback')) return;
+    img.dataset.fallbackDone = '1';
+    img.removeAttribute('srcset');
+    img.src = PLACEHOLDER;
+}
+
+document.addEventListener('error', (e) => {
+    if (e.target instanceof HTMLImageElement) useFallback(e.target);
+}, true);
+
+// Images that already failed before this script ran.
+window.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('img').forEach((img) => {
+        if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) useFallback(img);
+    });
+});

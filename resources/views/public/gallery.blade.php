@@ -11,7 +11,7 @@
         <div class="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-5 md:grid-cols-3 md:gap-4 lg:grid-cols-4 lg:px-8">
             @forelse ($items as $g)
                 <button type="button" data-full="{{ media($g->image) }}" class="gal group relative aspect-square overflow-hidden rounded-3xl text-left">
-                    <img class="h-full w-full object-cover transition duration-500 group-hover:scale-105" src="{{ media($g->image) }}" alt="{{ $g->t('title') }}" loading="lazy">
+                    <img class="h-full w-full object-cover transition duration-500 group-hover:scale-105" src="{{ media($g->image, asset('images/placeholder.svg')) }}" alt="{{ $g->t('title') }}" loading="lazy">
                     @if ($g->t('title'))
                         <div class="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 to-transparent p-4 pt-10 text-sm font-black text-white">{{ $g->t('title') }}</div>
                     @endif
