@@ -8,6 +8,7 @@ use App\Models\Remark;
 use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Models\User;
+use App\Services\PushNotifier;
 use App\Support\BranchContext;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -43,6 +44,7 @@ class CommunicationController extends Controller
     {
         $user = $request->user();
         $notice ??= new Notice;
+        $isNew = ! $notice->exists;
         $this->authorizeNotice($user, $notice);
 
         $data = $request->validate([
@@ -67,6 +69,10 @@ class CommunicationController extends Controller
             $data['created_by'] = $user->id;
         }
         $notice->fill($data)->save();
+
+        if ($isNew && $notice->published_at <= now()) {
+            dispatch(fn () => app(PushNotifier::class)->notice($notice))->afterResponse();
+        }
 
         return redirect()->route('app.notices')->with('ok', __('Notice published.'));
     }
@@ -139,7 +145,8 @@ class CommunicationController extends Controller
         ]);
         abort_unless($this->recipients($me)->contains('id', (int) $data['recipient_id'])
             || Message::where('sender_id', $data['recipient_id'])->where('recipient_id', $me->id)->exists(), 403);
-        Message::create($data + ['sender_id' => $me->id]);
+        $message = Message::create($data + ['sender_id' => $me->id]);
+        dispatch(fn () => app(PushNotifier::class)->message($message->load('sender')))->afterResponse();
 
         return redirect()->route('app.messages.thread', $data['recipient_id']);
     }

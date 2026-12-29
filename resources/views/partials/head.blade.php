@@ -23,4 +23,5 @@
     ];
 @endphp
 <script>window.__cropText = {!! json_encode($cropText, JSON_UNESCAPED_UNICODE) !!};</script>
+@auth<meta name="auth-user" content="{{ auth()->id() }}">@endauth
 @vite(['resources/css/app.css', 'resources/js/app.js'])

@@ -23,6 +23,7 @@ class Nav
                 ],
                 'more' => [
                     $i('app.branches.index', 'Branches', '🏢', 'app.branches.*'),
+                    $i('app.releases.index', 'App updates', '📱', 'app.releases.*'),
                     $i('app.users.index', 'People', '👥', 'app.users.*'),
                     $i('app.classes.index', 'Classes', '🏫', 'app.classes.*'),
                     $i('app.promotions.index', 'Promotion', '⬆️', 'app.promotions.*'),

@@ -28,6 +28,11 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Firebase Cloud Messaging (push to the Android app): path of the service-account JSON, kept out of git.
+    'fcm' => [
+        'credentials' => env('FCM_CREDENTIALS', storage_path('app/private/fcm-service-account.json')),
+    ],
+
     'sms' => [
         'key' => env('SMS_API_KEY'),
         'url' => env('SMS_API_URL', 'https://api.sms.net.bd/sendsms'),

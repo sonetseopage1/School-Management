@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\AcademicController;
+use App\Http\Controllers\AppReleaseController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BranchController;
 use App\Http\Controllers\CommunicationController as Comm;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DeviceTokenController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\ExamSmsController;
 use App\Http\Controllers\FamilyController;
@@ -45,11 +47,19 @@ Route::middleware('guest')->group(function () {
 });
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
+// Android app: which build should be running, and where to download the newest one
+Route::get('/mobile/version.json', [AppReleaseController::class, 'version'])->name('mobile.version')->middleware('throttle:60,1');
+Route::get('/mobile/download', [AppReleaseController::class, 'download'])->name('mobile.download');
+
 /* ---------------------------------------------------------------- portal */
 Route::get('/r/{exam}/{student}', ResultLinkController::class)->middleware('auth')->name('result.link');
 
 Route::middleware('auth')->prefix('app')->name('app.')->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
+
+    // push notification token of the phone
+    Route::post('/device-token', [DeviceTokenController::class, 'store'])->name('device-token.store');
+    Route::delete('/device-token', [DeviceTokenController::class, 'destroy'])->name('device-token.destroy');
 
     // profile
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
@@ -208,6 +218,7 @@ Route::middleware('auth')->prefix('app')->name('app.')->group(function () {
     Route::middleware('role:super')->group(function () {
         Route::resource('branches', BranchController::class)->except('show');
         Route::post('/branch/switch', [BranchController::class, 'switch'])->name('branches.switch');
+        Route::resource('releases', AppReleaseController::class)->only(['index', 'store', 'destroy']);
         Route::get('/site/settings', [Site::class, 'settings'])->name('site.settings');
         Route::put('/site/settings', [Site::class, 'settingsUpdate'])->name('site.settings.update');
         Route::get('/site/hero', [Site::class, 'hero'])->name('site.hero');

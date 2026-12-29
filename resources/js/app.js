@@ -152,3 +152,100 @@ window.addEventListener('DOMContentLoaded', () => {
         if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) useFallback(img);
     });
 });
+
+// ---------------------------------------------------------------------------
+// Android app (Capacitor shell around this site): forced updates and push token.
+// Capacitor injects window.Capacitor with the native plugins; in a normal browser none of this runs.
+// ---------------------------------------------------------------------------
+const nativeApp = window.Capacitor?.isNativePlatform?.() ? window.Capacitor : null;
+
+if (nativeApp) {
+    document.addEventListener('DOMContentLoaded', () => initNativeApp(nativeApp.Plugins));
+}
+
+async function initNativeApp(plugins) {
+    document.documentElement.classList.add('is-app');
+    const bn = document.documentElement.lang === 'bn';
+    const t = {
+        forceTitle: bn ? 'নতুন সংস্করণ আবশ্যক' : 'Update required',
+        forceText: bn ? 'অ্যাপটি ব্যবহার চালিয়ে যেতে সর্বশেষ সংস্করণ ইনস্টল করুন।' : 'Please install the latest version to keep using the app.',
+        softTitle: bn ? 'নতুন সংস্করণ এসেছে' : 'A new version is available',
+        update: bn ? 'আপডেট করুন' : 'Update now',
+        later: bn ? 'পরে' : 'Later',
+        hint: bn ? 'ডাউনলোড শেষে ফাইলটি খুলে "ইনস্টল" চাপুন।' : 'When the download finishes, open the file and tap Install.',
+    };
+
+    const info = await plugins.App?.getInfo?.().catch(() => null);
+    const code = parseInt(info?.build, 10) || 0;
+    let dialogOpen = false;
+
+    const openUrl = (url) => (plugins.Browser?.open ? plugins.Browser.open({ url }) : window.open(url, '_system'));
+
+    async function checkVersion() {
+        if (dialogOpen || !code) return;
+        let v;
+        try {
+            v = await (await fetch(`/mobile/version.json?code=${code}`, { cache: 'no-store' })).json();
+        } catch {
+            return;
+        }
+        if (!v.update) return;
+        if (!v.force && sessionStorage.getItem('updateSkipped') === String(v.latest_code)) return;
+
+        const notes = (bn ? v.notes_bn || v.notes : v.notes || v.notes_bn) || '';
+        dialogOpen = true;
+        const result = await Swal.fire({
+            icon: v.force ? 'warning' : 'info',
+            title: v.force ? t.forceTitle : t.softTitle,
+            html: `<div style="text-align:left"><p>${v.force ? t.forceText : ''}</p>${notes ? `<p style="white-space:pre-line;margin-top:8px"><b>v${v.latest_name}</b><br>${notes.replace(/</g, '&lt;')}</p>` : ''}<p style="margin-top:8px;font-size:12px;opacity:.7">${t.hint}</p></div>`,
+            confirmButtonText: t.update,
+            confirmButtonColor: '#17315C',
+            showCancelButton: !v.force,
+            cancelButtonText: t.later,
+            allowOutsideClick: !v.force,
+            allowEscapeKey: !v.force,
+            // A forced update keeps the dialog open after the download starts, so the app stays blocked.
+            preConfirm: v.force ? () => { openUrl(v.url); return false; } : undefined,
+        });
+        dialogOpen = false;
+        if (result.isConfirmed) openUrl(v.url);
+        else sessionStorage.setItem('updateSkipped', String(v.latest_code));
+    }
+
+    checkVersion();
+    plugins.App?.addListener?.('resume', checkVersion);
+
+    setupPush(plugins, info?.version);
+}
+
+async function setupPush(plugins, appVersion) {
+    const push = plugins.PushNotifications;
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+    if (!push || !csrf || !document.querySelector('meta[name="auth-user"]')) return;
+
+    const remember = (token) => {
+        localStorage.setItem('deviceToken', token);
+        document.querySelectorAll('form[action$="/logout"]').forEach((form) => {
+            if (form.querySelector('input[name="device_token"]')) return;
+            const input = Object.assign(document.createElement('input'), { type: 'hidden', name: 'device_token', value: token });
+            form.appendChild(input);
+        });
+        fetch('/app/device-token', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, Accept: 'application/json' },
+            body: JSON.stringify({ token, app_version: appVersion }),
+        }).catch(() => {});
+    };
+
+    push.addListener('registration', (r) => remember(r.value));
+    push.addListener('pushNotificationReceived', (n) => window.toast?.('info', [n.title, n.body].filter(Boolean).join(': ')));
+    push.addListener('pushNotificationActionPerformed', (a) => {
+        const url = a.notification?.data?.url;
+        if (url && url.startsWith(location.origin)) location.href = url;
+    });
+
+    let permission = await push.checkPermissions();
+    if (permission.receive === 'prompt') permission = await push.requestPermissions();
+    if (permission.receive === 'granted') push.register();
+}

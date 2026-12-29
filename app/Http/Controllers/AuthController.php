@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DeviceToken;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -50,6 +51,9 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        if ($request->filled('device_token')) {
+            DeviceToken::where('user_id', $request->user()->id)->where('token', $request->input('device_token'))->delete();
+        }
         Auth::logout();
         $locale = $request->session()->get('locale');
         $request->session()->invalidate();
