@@ -43,7 +43,19 @@
 
     <div class="lg:pl-64">
         {{-- Top app bar --}}
-        <header class="no-print sticky top-0 z-30 border-b border-slate-100 bg-white/95 backdrop-blur-xl">
+        @hasSection('hero')
+            {{-- phones: a navy top bar that stays put while the page scrolls (the hero below continues it) --}}
+            <div class="no-print sticky top-0 z-30 flex items-center justify-end gap-2 bg-[#0a2a5e] px-4 py-2.5 text-white lg:hidden">
+                <div class="on-navy min-w-0 flex-1">@include('partials.branch-switch', ['onNavy' => true])</div>
+                @include('partials.lang-switch')
+                <a href="{{ route('app.messages') }}" class="relative flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-lg" aria-label="{{ __('Messages') }}">
+                    <x-icon name="🔔" />
+                    @if ($unread)<span class="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-black text-white">{{ n($unread) }}</span>@endif
+                </a>
+                <a href="{{ route('app.profile') }}" class="shrink-0"><img src="{{ $me->avatarUrl() }}" class="h-10 w-10 rounded-full border-2 border-white/60 object-cover" alt=""></a>
+            </div>
+        @endif
+        <header class="no-print sticky top-0 z-30 @hasSection('hero') max-lg:hidden @endif border-b border-slate-100 bg-white/95 backdrop-blur-xl">
             <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 lg:px-8">
                 <a href="{{ route('app.dashboard') }}" class="shrink-0 lg:hidden">
                     <x-school-logo class="h-10 w-10"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand text-sunshine text-xl shadow-md"><x-icon name="🎓" /></span></x-school-logo>
@@ -89,29 +101,37 @@
     </nav>
 
     {{-- "More" bottom sheet --}}
+    @php $chipTones = ['bg-sky-100 text-sky-600', 'bg-violet-100 text-violet-600', 'bg-emerald-100 text-emerald-600', 'bg-amber-100 text-amber-600', 'bg-rose-100 text-rose-500', 'bg-orange-100 text-orange-500']; @endphp
     <div id="moreSheet" class="no-print fixed inset-0 z-50 hidden lg:hidden">
-        <div class="absolute inset-0 bg-ink/50" data-close="#moreSheet"></div>
-        <div class="safe-bottom absolute inset-x-0 bottom-0 max-h-[80vh] overflow-y-auto rounded-t-[2rem] bg-white p-5 shadow-2xl">
-            <div class="mx-auto mb-4 h-1.5 w-12 rounded-full bg-slate-200"></div>
-            <div class="mb-4 flex items-center gap-3">
-                <img src="{{ $me->avatarUrl() }}" class="h-12 w-12 rounded-2xl object-cover" alt="">
-                <div class="min-w-0">
-                    <div class="truncate font-black">{{ $me->displayName() }}</div>
-                    <div class="text-xs font-bold text-slate-400">{{ $me->roleLabel() }}</div>
+        <div class="absolute inset-0 bg-ink/50 backdrop-blur-[2px]" data-close="#moreSheet"></div>
+        <div class="absolute inset-x-0 bottom-0 flex max-h-[85vh] flex-col rounded-t-[2rem] bg-cream shadow-[0_-20px_50px_-20px_rgba(10,42,94,.6)]">
+            <div class="shrink-0 px-5 pt-3">
+                <div class="mx-auto mb-3 h-1.5 w-12 rounded-full bg-slate-300"></div>
+                <div class="flex items-center gap-3 rounded-3xl bg-brand p-3 text-white">
+                    <img src="{{ $me->avatarUrl() }}" class="h-12 w-12 rounded-full border-2 border-white/60 object-cover" alt="">
+                    <div class="min-w-0 flex-1">
+                        <div class="truncate font-black">{{ $me->displayName() }}</div>
+                        <div class="text-xs font-bold text-blue-100">{{ $me->roleLabel() }}</div>
+                    </div>
+                    <a href="{{ route('app.profile') }}" class="rounded-full bg-white/15 px-3 py-1.5 text-xs font-extrabold">{{ __('Profile') }}</a>
                 </div>
             </div>
-            <div class="grid grid-cols-3 gap-3 sm:grid-cols-4">
-                @foreach ($nav['more'] as $item)
-                    <a href="{{ route($item['route']) }}" class="flex flex-col items-center gap-1.5 rounded-2xl p-3 text-center text-xs font-extrabold {{ $isActive($item) ? 'bg-blue-50 text-brand' : 'bg-slate-50 text-slate-600' }}">
-                        <span class="text-2xl"><x-icon :name="$item['icon']" /></span>
-                        <span class="leading-tight">{{ $item['label'] }}</span>
+            <div class="flex-1 overflow-y-auto px-5 pb-2 pt-4">
+                <div class="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+                    @foreach ($nav['more'] as $item)
+                        <a href="{{ route($item['route']) }}" class="flex flex-col items-center gap-2 rounded-2xl border p-3 text-center text-[11px] font-extrabold shadow-sm transition active:scale-95 {{ $isActive($item) ? 'border-brand bg-blue-50 text-brand' : 'border-slate-100 bg-white text-slate-600' }}">
+                            <span class="flex h-10 w-10 items-center justify-center rounded-xl text-xl {{ $chipTones[$loop->index % count($chipTones)] }}"><x-icon :name="$item['icon']" /></span>
+                            <span class="leading-tight">{{ $item['label'] }}</span>
+                        </a>
+                    @endforeach
+                    <a href="{{ route('home') }}" class="flex flex-col items-center gap-2 rounded-2xl border border-slate-100 bg-white p-3 text-center text-[11px] font-extrabold text-slate-600 shadow-sm transition active:scale-95">
+                        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-xl text-slate-500"><x-icon name="🌐" /></span><span>{{ __('Website') }}</span>
                     </a>
-                @endforeach
-                <a href="{{ route('home') }}" class="flex flex-col items-center gap-1.5 rounded-2xl bg-slate-50 p-3 text-center text-xs font-extrabold text-slate-600"><span class="text-2xl"><x-icon name="🌐" /></span><span>{{ __('Website') }}</span></a>
+                </div>
             </div>
-            <form method="POST" action="{{ route('logout') }}" data-confirm="{{ __('Do you want to log out?') }}" data-confirm-icon="question" data-confirm-yes="{{ __('Logout') }}" class="mt-4">
+            <form method="POST" action="{{ route('logout') }}" data-confirm="{{ __('Do you want to log out?') }}" data-confirm-icon="question" data-confirm-yes="{{ __('Logout') }}" class="shrink-0 px-5 pt-3" style="padding-bottom: calc(1.25rem + env(safe-area-inset-bottom))">
                 @csrf
-                <button class="btn-danger w-full">🚪 {{ __('Logout') }}</button>
+                <button class="flex w-full items-center gap-3 rounded-2xl border border-red-100 bg-white p-2.5 text-left shadow-sm transition active:scale-[.98]"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-xl text-red-500"><x-icon name="🚪" /></span><span class="flex-1 text-sm font-black text-red-600">{{ __('Logout') }}</span><span class="pr-2 text-lg font-black text-red-300">›</span></button>
             </form>
         </div>
     </div>

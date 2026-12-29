@@ -7,7 +7,7 @@
     @if (! $student)
         <x-empty icon="🎓" :text="__('No student is linked to this account yet. Please contact the school office.')" />
     @else
-        <div class="rounded-3xl border-b-4 border-sunshine bg-brand p-5 text-white shadow-xl">
+        <div class="dash-hero">
             <div class="flex items-center gap-4">
                 <img src="{{ $student->photoUrl() }}" class="h-16 w-16 rounded-2xl border-2 border-white/60 object-cover" alt="">
                 <div class="min-w-0">

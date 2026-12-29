@@ -2,10 +2,11 @@
 @section('title', $other->displayName())
 @section('subtitle', $other->roleLabel())
 @section('content')
-    <x-head :back="route('app.messages')" />
-    <div class="mx-auto max-w-2xl overflow-hidden rounded-3xl border border-slate-200 bg-[#efeae2] shadow-sm">
+    <div class="hidden lg:block"><x-head :back="route('app.messages')" /></div>
+    <div id="chatPage" class="mx-auto flex max-w-2xl flex-col overflow-hidden bg-[#efeae2] max-lg:min-h-[calc(100dvh-4.1rem-4rem-env(safe-area-inset-bottom))] lg:min-h-0 lg:rounded-3xl lg:border lg:border-slate-200 lg:shadow-sm">
         {{-- Contact bar --}}
         <div class="flex items-center gap-3 bg-[#f0f2f5] px-4 py-2.5">
+            <a href="{{ route('app.messages') }}" class="-ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xl font-black text-slate-600 active:bg-slate-200 lg:hidden" aria-label="{{ __('Back') }}">←</a>
             <img src="{{ $other->avatarUrl() }}" class="h-10 w-10 rounded-full object-cover" alt="">
             <div class="min-w-0">
                 <div class="truncate font-black leading-tight">{{ $other->displayName() }}</div>
@@ -13,14 +14,14 @@
             </div>
         </div>
 
-        <div id="chat" class="min-h-[55vh] space-y-1.5 bg-[#efeae2] bg-[length:260px_260px] px-3 py-4" style="background-image:url('{{ asset('images/chat-bg.svg') }}')">
+        <div id="chat" class="min-h-[55vh] flex-1 space-y-1.5 bg-[#efeae2] bg-[length:260px_260px] px-3 py-4" style="background-image:url('{{ asset('images/chat-bg.svg') }}')">
             @if ($messages->isEmpty())
                 <div id="chatEmpty" class="flex justify-center pt-10"><span class="rounded-xl bg-[#fff5c4] px-4 py-2 text-center text-xs font-bold text-slate-600 shadow-sm">{{ __('Say hello to :name', ['name' => $other->displayName()]) }}</span></div>
             @endif
             @include('messages._items', ['messages' => $messages, 'previous' => null])
         </div>
 
-        <form id="chatForm" method="POST" action="{{ route('app.messages.send') }}" class="safe-bottom sticky bottom-16 z-20 bg-[#f0f2f5] p-2.5 lg:bottom-0">
+        <form id="chatForm" method="POST" action="{{ route('app.messages.send') }}" class="safe-bottom sticky bottom-16 z-20 bg-[#f0f2f5] p-2.5 pb-4 lg:bottom-0 lg:pb-2.5">
             @csrf
             <input type="hidden" name="recipient_id" value="{{ $other->id }}">
             @if ($students->count())

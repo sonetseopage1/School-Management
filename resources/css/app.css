@@ -146,3 +146,42 @@
     .typing #chatForm { position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); }
     .typing #chat { padding-bottom: 6rem; }
 }
+
+/* dashboards */
+.dash-hero {
+    position: relative; overflow: hidden; border-radius: 1.75rem; padding: 1.15rem; color: #fff;
+    background: radial-gradient(circle at 88% 0%, rgb(70 120 255 / .5), transparent 55%), linear-gradient(135deg, #0a2a5e, #17315c 62%, #0f2344);
+    box-shadow: 0 18px 36px -18px rgb(10 42 94 / .7);
+}
+.dash-hero::after { content: ''; position: absolute; right: -2.5rem; top: -2.5rem; height: 9rem; width: 9rem; border-radius: 9999px; background: rgb(255 255 255 / .06); }
+.hero-pill { white-space: nowrap;
+    position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: .4rem; border-radius: 1rem;
+    padding: .7rem .3rem; font-size: .72rem; gap: .3rem; font-weight: 800; line-height: 1.15; text-align: center; color: #fff; background: rgb(255 255 255 / .14);
+    border: 1px solid rgb(255 255 255 / .12); transition: transform .15s;
+}
+.hero-pill:active { transform: scale(.97); }
+.hero-pill:nth-child(3n+1) { background: rgb(34 160 100 / .55); }
+.hero-pill:nth-child(3n+2) { background: rgb(40 90 200 / .6); }
+.hero-pill:nth-child(3n) { background: rgb(110 80 210 / .6); }
+.card { box-shadow: 0 10px 26px -18px rgb(23 49 92 / .35); }
+.ico-chip { display: inline-flex; height: 2rem; width: 2rem; align-items: center; justify-content: center; border-radius: .75rem; font-size: 1.1rem; }
+.card h2 { font-family: var(--font-sans); }
+/* phones: the hero is the top bar, flush with the screen edges and the status bar */
+@media (max-width: 1023px) {
+    .dash-hero-docked { margin: -1.25rem -1rem 0; border-radius: 0 0 2rem 2rem; padding: .6rem 1rem 1.3rem; background: radial-gradient(circle at 88% 70%, rgb(70 120 255 / .45), transparent 55%), linear-gradient(180deg, #0a2a5e, #17315c 70%, #0f2344); }
+    .dash-hero-docked::after { top: 1.5rem; }
+}
+
+/* branch picker on the navy phone top bar */
+.on-navy #branchSwitch {
+    appearance: none; height: 2.5rem; border-radius: 9999px; border: 1px solid rgb(255 255 255 / .18); color: #fff; font-weight: 800;
+    background: rgb(255 255 255 / .12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E") no-repeat right .65rem center / 1rem;
+    padding: 0 2rem 0 .9rem; max-width: 100%; --tw-ring-shadow: 0 0 #0000;
+}
+.on-navy #branchSwitch option { color: #1b2233; background: #fff; }
+
+/* chat: use the whole screen on phones */
+@media (max-width: 1023px) {
+    main:has(#chatPage) { padding: 0 0 calc(4rem + env(safe-area-inset-bottom)); }
+    .typing #chatForm { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+}

@@ -1,16 +1,13 @@
 @extends('layouts.app')
 @section('title', __('Dashboard'))
 @section('subtitle', dfmt(now(), 'l, d F Y'))
+@section('hero', '1')
 @section('content')
-    <div class="rounded-3xl border-b-4 border-sunshine bg-brand p-6 text-white shadow-xl">
-        <div class="text-sm font-bold text-blue-100">{{ __('Welcome back') }} 👋</div>
-        <div class="mt-1 text-2xl font-black">{{ auth()->user()->displayName() }}</div>
-        <div class="mt-4 flex flex-wrap gap-2">
-            <a href="{{ route('app.attendance.index') }}" class="rounded-xl bg-white/20 px-4 py-2 text-sm font-extrabold hover:bg-white/30">✅ {{ __('Take attendance') }}</a>
-            <a href="{{ route('app.notices.create') }}" class="rounded-xl bg-white/20 px-4 py-2 text-sm font-extrabold hover:bg-white/30">📢 {{ __('Send notification') }}</a>
-            <a href="{{ route('app.messages.new') }}" class="rounded-xl bg-white/20 px-4 py-2 text-sm font-extrabold hover:bg-white/30">💌 {{ __('New message') }}</a>
-        </div>
-    </div>
+    <x-hero docked :title="auth()->user()->displayName()">
+        <a href="{{ route('app.attendance.index') }}" class="hero-pill"><x-icon name="✅" class="text-base max-[375px]:hidden" /> <span>{{ __('Take attendance') }}</span></a>
+        <a href="{{ route('app.notices.create') }}" class="hero-pill"><x-icon name="📢" class="text-base max-[375px]:hidden" /> <span>{{ __('Send notification') }}</span></a>
+        <a href="{{ route('app.messages.new') }}" class="hero-pill"><x-icon name="💌" class="text-base max-[375px]:hidden" /> <span>{{ __('New message') }}</span></a>
+    </x-hero>
 
     <div class="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <x-stat icon="✅" tone="green" :label="__('Present today')" :value="$attToday['taken'] ? n($attToday['percent']).'%' : '—'" :href="route('app.attendance.index')" />
