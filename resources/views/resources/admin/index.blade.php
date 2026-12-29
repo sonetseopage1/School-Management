@@ -48,7 +48,7 @@
                                     <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-2xl">{{ $r->is_package ? '🎁' : '📚' }}</span>
                                 @endif
                                 <div class="min-w-0">
-                                    <div class="font-black">{{ $r->title }}</div>
+                                    <a href="{{ route('app.resources.show', $r) }}" class="font-black hover:text-brand hover:underline">{{ $r->title }}</a>
                                     <div class="mt-0.5 flex flex-wrap gap-1">
                                         <span class="badge bg-slate-100 text-slate-500"><x-icon name="🏢" /> {{ $r->branch?->t('name') ?? __('Head office') }}</span>
                                         @if ($r->is_package)<span class="badge bg-amber-50 text-amber-600">🎁 {{ __('Package') }} · {{ n($r->items_count) }}</span>@endif
@@ -69,6 +69,7 @@
                         <td>{{ n($r->downloads) }}</td>
                         <td>
                             <div class="flex items-stretch justify-end gap-1 whitespace-nowrap">
+                                <a href="{{ route('app.resources.show', $r) }}" class="btn-soft btn-sm">👁️ {{ __('View') }}</a>
                                 <a href="{{ route('app.resources.share', $r) }}" class="btn-soft btn-sm">🔗 {{ __('Share') }}</a>
                                 @if ($r->isEditableBy(auth()->user()))
                                     <a href="{{ route('app.resources.edit', $r) }}" class="btn-soft btn-sm">✏️</a>
