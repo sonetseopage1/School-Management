@@ -1,24 +1,23 @@
 name: Deploy to live
 
-# Manual only: run it from the Actions tab (or `gh workflow run deploy.yml --ref modern_design`).
 on:
   workflow_dispatch:
 
-concurrency: deploy-live
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-live
     env:
       CPANEL_HOST: https://proyashcoaching.com:2083
       CPANEL_USER: proyashc
       REPO_ROOT: /home/proyashc/public_html
       BRANCH: modern_design
-      CPANEL_API_TOKEN: ${{ secrets.CPANEL_API_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.BRANCH }}
+          ref: modern_design
 
       - uses: actions/setup-node@v4
         with:
@@ -31,6 +30,8 @@ jobs:
           npm run build
 
       - name: Pull the branch on the server and run the deployment
+        env:
+          CPANEL_API_TOKEN: ${{ secrets.CPANEL_API_TOKEN }}
         run: |
           api() { curl -sS --max-time 120 -H "Authorization: cpanel $CPANEL_USER:$CPANEL_API_TOKEN" "$@"; }
           update=$(api "$CPANEL_HOST/execute/VersionControl/update?repository_root=$REPO_ROOT&branch=$BRANCH")
@@ -40,6 +41,8 @@ jobs:
           [ "$(echo "$deploy" | jq -r '.status')" = "1" ] || { echo "$deploy" | jq '.errors'; exit 1; }
 
       - name: Upload the built assets
+        env:
+          CPANEL_API_TOKEN: ${{ secrets.CPANEL_API_TOKEN }}
         run: |
           upload() {
             res=$(curl -sS --max-time 120 -H "Authorization: cpanel $CPANEL_USER:$CPANEL_API_TOKEN" \
