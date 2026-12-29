@@ -1,0 +1,53 @@
+name: Deploy to live
+
+# Manual only: run it from the Actions tab (or `gh workflow run deploy.yml --ref modern_design`).
+on:
+  workflow_dispatch:
+
+concurrency: deploy-live
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CPANEL_HOST: https://proyashcoaching.com:2083
+      CPANEL_USER: proyashc
+      REPO_ROOT: /home/proyashc/public_html
+      BRANCH: modern_design
+      CPANEL_API_TOKEN: ${{ secrets.CPANEL_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BRANCH }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Pull the branch on the server and run the deployment
+        run: |
+          api() { curl -sS --max-time 120 -H "Authorization: cpanel $CPANEL_USER:$CPANEL_API_TOKEN" "$@"; }
+          update=$(api "$CPANEL_HOST/execute/VersionControl/update?repository_root=$REPO_ROOT&branch=$BRANCH")
+          echo "$update" | jq -r '.data.last_update.identifier // "no commit id"'
+          [ "$(echo "$update" | jq -r '.status')" = "1" ] || { echo "$update" | jq '.errors'; exit 1; }
+          deploy=$(api "$CPANEL_HOST/execute/VersionControlDeployment/create?repository_root=$REPO_ROOT")
+          [ "$(echo "$deploy" | jq -r '.status')" = "1" ] || { echo "$deploy" | jq '.errors'; exit 1; }
+
+      - name: Upload the built assets
+        run: |
+          upload() {
+            res=$(curl -sS --max-time 120 -H "Authorization: cpanel $CPANEL_USER:$CPANEL_API_TOKEN" \
+              -F "dir=$REPO_ROOT/public/build$1" -F "overwrite=1" -F "file-1=@$2" "$CPANEL_HOST/execute/Fileman/upload_files")
+            [ "$(echo "$res" | jq -r '.data.succeeded')" = "1" ] || { echo "Upload failed: $2"; echo "$res" | jq '.errors'; exit 1; }
+          }
+          for f in public/build/assets/*; do upload /assets "$f"; done
+          upload "" public/build/manifest.json
+
+      - name: Check the live site
+        run: curl -sS -o /dev/null -w "login page: %{http_code}\n" --max-time 30 https://proyashcoaching.com/login
