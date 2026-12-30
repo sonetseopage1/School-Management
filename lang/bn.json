@@ -998,5 +998,7 @@
   "Yesterday": "গতকাল",
   "Seen": "দেখা হয়েছে",
   "Send": "পাঠান",
-  "Message could not be sent. Check your connection.": "মেসেজ পাঠানো যায়নি। ইন্টারনেট সংযোগ দেখুন।"
+  "Message could not be sent. Check your connection.": "মেসেজ পাঠানো যায়নি। ইন্টারনেট সংযোগ দেখুন।",
+  "Student phone (login)": "শিক্ষার্থীর ফোন (লগইন)",
+  "Result SMS goes to this number.": "ফলাফলের SMS এই নম্বরে যাবে।"
 }

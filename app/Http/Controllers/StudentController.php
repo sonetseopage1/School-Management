@@ -84,6 +84,7 @@ class StudentController extends Controller
                 $data['user_id'] = $this->makeLogin($request, $data)->id;
             }
             $student->update($data);
+            $this->updateLoginPhone($request, $student);
         });
 
         return redirect()->route('app.students.show', $student)->with('ok', __('Saved.'));
@@ -153,6 +154,22 @@ class StudentController extends Controller
         }
 
         return null;
+    }
+
+    /** The phone of the student's login is where the result SMS goes. */
+    private function updateLoginPhone(Request $request, Student $student): void
+    {
+        $user = $student->user;
+        if (! $user || ! $request->has('student_phone')) {
+            return;
+        }
+
+        $phone = $request->validate([
+            'student_phone' => ['nullable', 'string', 'max:30', Rule::unique('users', 'phone')->ignore($user->id)],
+        ])['student_phone'];
+
+        abort_if(blank($phone) && blank($user->email), 422, __('Provide an email or a phone number to log in.'));
+        $user->update(['phone' => filled($phone) ? $phone : null]);
     }
 
     private function makeLogin(Request $request, array $data): User

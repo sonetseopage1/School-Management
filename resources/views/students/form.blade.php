@@ -52,6 +52,11 @@
                 </div>
             </div>
         @endunless
+        @if ($student->user_id)
+            <div class="card space-y-4">
+                <x-field name="student_phone" :label="__('Student phone (login)')" :value="$student->user?->phone" :hint="__('Result SMS goes to this number.')" />
+            </div>
+        @endif
 
         <div class="flex gap-2">
             <button class="btn-primary">💾 {{ __('Save') }}</button>
