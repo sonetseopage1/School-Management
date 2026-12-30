@@ -62,6 +62,41 @@ class ExamResultSmsTest extends TestCase
         Http::assertSentCount(4);
     }
 
+    public function test_every_student_and_guardian_of_the_class_gets_a_message(): void
+    {
+        config(['services.sms.key' => 'test-key']);
+        Http::fake(['api.sms.net.bd/*' => Http::response(['error' => 0, 'msg' => 'ok'])]);
+        $first = $this->studentWithPhones('01711000001', '01811000002');
+        $second = Student::active()->where('school_class_id', $first->school_class_id)->whereNotNull('guardian_id')->whereKeyNot($first->id)->firstOrFail();
+        $second->guardian->update(['phone' => '01811000003']);
+        $exam = $this->classTestFor($first);
+        $subject = $first->schoolClass->subjects()->firstOrFail();
+        Mark::create(['exam_id' => $exam->id, 'subject_id' => $subject->id, 'student_id' => $second->id, 'marks' => 12]);
+        $admin = User::where('email', 'admin@school.test')->firstOrFail();
+
+        $this->actingAs($admin)->post(route('app.exams.sms.send', $exam))->assertSessionHas('ok');
+
+        Http::assertSent(fn (Request $r) => $r['to'] === '8801811000002');
+        Http::assertSent(fn (Request $r) => $r['to'] === '8801811000003');
+        $this->assertGreaterThanOrEqual(3, SmsLog::where('exam_id', $exam->id)->count());
+    }
+
+    public function test_only_the_selected_rows_are_sent(): void
+    {
+        config(['services.sms.key' => 'test-key']);
+        Http::fake(['api.sms.net.bd/*' => Http::response(['error' => 0, 'msg' => 'ok'])]);
+        $student = $this->studentWithPhones('01711000001', '01811000002');
+        $exam = $this->classTestFor($student);
+        $admin = User::where('email', 'admin@school.test')->firstOrFail();
+
+        $this->actingAs($admin)->post(route('app.exams.sms.send', $exam), ['selection' => 1, 'pick' => [$student->id.'|guardian']]);
+        Http::assertSentCount(1);
+        Http::assertSent(fn (Request $r) => $r['to'] === '8801811000002');
+
+        $this->post(route('app.exams.sms.send', $exam), ['selection' => 1]);
+        Http::assertSentCount(1);
+    }
+
     public function test_failed_messages_are_logged_and_retried(): void
     {
         config(['services.sms.key' => 'test-key']);

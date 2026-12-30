@@ -45,7 +45,13 @@ class ExamSmsController extends Controller
             ? (int) SmsLog::where('exam_id', $exam->id)->where('subject_id', $examSubject?->subject_id)->max('id')
             : ($request->filled('after') ? $request->integer('after') : null);
 
-        $batch = $this->items($exam, $examSubject, $after)->where('sent', false)->sortBy('attempted')->take(self::BATCH);
+        $items = $this->items($exam, $examSubject, $after);
+        if ($request->boolean('selection')) {
+            $picked = array_map('strval', (array) $request->input('pick', []));
+            $batch = $items->filter(fn (array $item) => in_array($item['student']->id.'|'.$item['recipient'], $picked, true))->take(self::BATCH);
+        } else {
+            $batch = $items->where('sent', false)->sortBy('attempted')->take(self::BATCH);
+        }
         $sent = 0;
         $failed = 0;
         set_time_limit(120);
@@ -134,7 +140,7 @@ class ExamSmsController extends Controller
                         'attempted' => $mine->isNotEmpty() ? 1 : 0,
                         'failed' => $mine->last()?->status === SmsLog::FAILED,
                     ];
-                });
+                })->values();
             })
             ->values();
     }

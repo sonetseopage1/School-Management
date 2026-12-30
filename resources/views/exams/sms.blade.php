@@ -24,13 +24,15 @@
             <div class="font-black">📱 {{ __(':n messages waiting', ['n' => n($pending)]) }}</div>
             <div class="text-sm text-slate-500">{{ __('Each student and each guardian gets one SMS. A number used by both gets only one. At most :b are sent per click.', ['b' => n(40)]) }}</div>
         </div>
-        <form method="POST" action="{{ route('app.exams.sms.send', $exam) }}" class="flex flex-wrap items-center gap-3" data-confirm="{{ __('Send the SMS now? This uses your SMS balance.') }}">
+        <form id="smsForm" method="POST" action="{{ route('app.exams.sms.send', $exam) }}" class="flex flex-wrap items-center gap-3" data-confirm="{{ __('Send the SMS now? This uses your SMS balance.') }}">
             @csrf
+            <input type="hidden" name="selection" value="1">
             @if ($examSubject)<input type="hidden" name="subject" value="{{ $examSubject->id }}">@endif
             @if ($after !== null)<input type="hidden" name="after" value="{{ $after }}">@endif
             @if ($after === null && $items->where('sent', true)->count())
                 <label class="flex items-center gap-2 text-sm font-bold"><input type="checkbox" name="resend" value="1"> {{ __('Send again to everyone') }}</label>
             @endif
+            <span class="text-sm font-bold text-slate-500">{{ __('Selected') }}: <span id="smsCount">0</span></span>
             <button class="btn-primary" @disabled(! $configured || ! $items->count() || ($after !== null && ! $pending))>📤 {{ __('Send SMS') }}</button>
         </form>
     </div>
@@ -38,11 +40,12 @@
     <div class="card mt-5 overflow-x-auto !p-0">
         <table class="w-full text-left text-sm">
             <thead class="bg-slate-50 text-xs font-black uppercase text-slate-500">
-                <tr><th class="p-3">{{ __('Student') }}</th><th class="p-3">{{ __('To') }}</th><th class="p-3">{{ __('Message') }}</th><th class="p-3">{{ __('Status') }}</th></tr>
+                <tr><th class="w-10 p-3"><input type="checkbox" id="smsAll" class="h-4 w-4" title="{{ __('Select all') }}" checked></th><th class="p-3">{{ __('Student') }}</th><th class="p-3">{{ __('To') }}</th><th class="p-3">{{ __('Message') }}</th><th class="p-3">{{ __('Status') }}</th></tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
                 @forelse ($items as $item)
                     <tr>
+                        <td class="p-3"><input type="checkbox" name="pick[]" form="smsForm" value="{{ $item['student']->id }}|{{ $item['recipient'] }}" class="sms-pick h-4 w-4" @checked(! $item['sent'])></td>
                         <td class="p-3 font-bold">{{ $item['student']->t('name') }}</td>
                         <td class="p-3"><span class="badge bg-slate-100 text-slate-600">{{ $item['recipient'] === 'guardian' ? __('Guardian') : __('Student') }}</span><div class="mt-1 text-xs text-slate-500">{{ $item['phone'] }}</div></td>
                         <td class="p-3 text-xs text-slate-600">{{ $item['message'] }}</td>
@@ -57,7 +60,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="4" class="p-6 text-center text-slate-400">{{ __('No marks entered yet, or no phone numbers found.') }}</td></tr>
+                    <tr><td colspan="5" class="p-6 text-center text-slate-400">{{ __('No marks entered yet, or no phone numbers found.') }}</td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -69,4 +72,19 @@
             <p class="mt-1 text-slate-600">{{ $withoutPhone->map(fn ($s) => $s->t('name'))->join(', ') }}</p>
         </div>
     @endif
+
+    <script>
+        (function () {
+            var all = document.getElementById('smsAll'), count = document.getElementById('smsCount');
+            var picks = Array.prototype.slice.call(document.querySelectorAll('.sms-pick'));
+            function refresh() {
+                var n = picks.filter(function (c) { return c.checked; }).length;
+                if (count) { count.textContent = n; }
+                if (all) { all.checked = n === picks.length && n > 0; }
+            }
+            if (all) { all.addEventListener('change', function () { picks.forEach(function (c) { c.checked = all.checked; }); refresh(); }); }
+            picks.forEach(function (c) { c.addEventListener('change', refresh); });
+            refresh();
+        })();
+    </script>
 @endsection
