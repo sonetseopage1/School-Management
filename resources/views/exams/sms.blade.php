@@ -29,9 +29,6 @@
             <input type="hidden" name="selection" value="1">
             @if ($examSubject)<input type="hidden" name="subject" value="{{ $examSubject->id }}">@endif
             @if ($after !== null)<input type="hidden" name="after" value="{{ $after }}">@endif
-            @if ($after === null && $items->where('sent', true)->count())
-                <label class="flex items-center gap-2 text-sm font-bold"><input type="checkbox" name="resend" value="1"> {{ __('Send again to everyone') }}</label>
-            @endif
             <span class="text-sm font-bold text-slate-500">{{ __('Selected') }}: <span id="smsCount">0</span></span>
             <button class="btn-primary" @disabled(! $configured || ! $items->count() || ($after !== null && ! $pending))>📤 {{ __('Send SMS') }}</button>
         </form>
@@ -47,7 +44,7 @@
             <div class="card !p-0 overflow-hidden">
                 <div class="flex items-center gap-3 bg-slate-50 p-3">
                     <input type="checkbox" class="sms-group h-4 w-4" title="{{ __('Select all') }}">
-                    <div class="font-black">{{ $student->t('name') }}@if ($student->roll) <span class="text-xs font-bold text-slate-400">· {{ __('Roll') }} {{ n($student->roll) }}</span>@endif</div>
+                    <div class="font-black"><a href="{{ route('app.students.show', $student) }}" class="hover:text-brand hover:underline">{{ $student->t('name') }}</a>@if ($student->roll) <span class="text-xs font-bold text-slate-400">· {{ __('Roll') }} {{ n($student->roll) }}</span>@endif</div>
                 </div>
                 <div class="divide-y divide-slate-100">
                     @foreach ($group->sortBy(fn ($item) => $item['recipient'] === 'guardian' ? 1 : 0) as $item)
@@ -55,7 +52,10 @@
                             <input type="checkbox" name="pick[]" form="smsForm" value="{{ $student->id }}|{{ $item['recipient'] }}" class="sms-pick h-4 w-4" @checked(! $item['sent'])>
                             <div class="min-w-0 flex-1">
                                 <span class="badge bg-slate-100 text-slate-600">{{ $item['recipient'] === 'guardian' ? __('Guardian') : __('Student') }}</span>
-                                <span class="ml-1 text-xs text-slate-500">{{ $item['phone'] }}</span>
+                                @if ($item['recipient'] === 'guardian' && $student->guardian)
+                                    <a href="{{ route('app.users.edit', $student->guardian) }}" class="ml-1 text-sm font-bold hover:text-brand hover:underline">{{ $student->guardian->t('name') }}</a>
+                                @endif
+                                <div class="mt-0.5 text-xs text-slate-500">{{ $item['phone'] }}</div>
                             </div>
                             @if ($item['sent'])
                                 <span class="badge bg-green-50 text-green-600">✅ {{ __('Sent') }}</span>
