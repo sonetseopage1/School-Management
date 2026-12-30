@@ -37,19 +37,26 @@
         </form>
     </div>
 
-    <div class="card mt-5 overflow-x-auto !p-0">
-        <table class="w-full text-left text-sm">
-            <thead class="bg-slate-50 text-xs font-black uppercase text-slate-500">
-                <tr><th class="w-10 p-3"><input type="checkbox" id="smsAll" class="h-4 w-4" title="{{ __('Select all') }}" checked></th><th class="p-3">{{ __('Student') }}</th><th class="p-3">{{ __('To') }}</th><th class="p-3">{{ __('Message') }}</th><th class="p-3">{{ __('Status') }}</th></tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-                @forelse ($items as $item)
-                    <tr>
-                        <td class="p-3"><input type="checkbox" name="pick[]" form="smsForm" value="{{ $item['student']->id }}|{{ $item['recipient'] }}" class="sms-pick h-4 w-4" @checked(! $item['sent'])></td>
-                        <td class="p-3 font-bold">{{ $item['student']->t('name') }}</td>
-                        <td class="p-3"><span class="badge bg-slate-100 text-slate-600">{{ $item['recipient'] === 'guardian' ? __('Guardian') : __('Student') }}</span><div class="mt-1 text-xs text-slate-500">{{ $item['phone'] }}</div></td>
-                        <td class="p-3 text-xs text-slate-600">{{ $item['message'] }}</td>
-                        <td class="p-3">
+    <div class="mt-3 flex items-center gap-2 px-1">
+        <label class="flex items-center gap-2 text-sm font-bold"><input type="checkbox" id="smsAll" class="h-4 w-4" checked> {{ __('Select all') }}</label>
+    </div>
+
+    <div class="mt-2 grid gap-3 lg:grid-cols-2">
+        @forelse ($items->groupBy(fn ($item) => $item['student']->id) as $group)
+            @php($student = $group->first()['student'])
+            <div class="card !p-0 overflow-hidden">
+                <div class="flex items-center gap-3 bg-slate-50 p-3">
+                    <input type="checkbox" class="sms-group h-4 w-4" title="{{ __('Select all') }}">
+                    <div class="font-black">{{ $student->t('name') }}@if ($student->roll) <span class="text-xs font-bold text-slate-400">· {{ __('Roll') }} {{ n($student->roll) }}</span>@endif</div>
+                </div>
+                <div class="divide-y divide-slate-100">
+                    @foreach ($group->sortBy(fn ($item) => $item['recipient'] === 'guardian' ? 1 : 0) as $item)
+                        <label class="flex items-center gap-3 p-3">
+                            <input type="checkbox" name="pick[]" form="smsForm" value="{{ $student->id }}|{{ $item['recipient'] }}" class="sms-pick h-4 w-4" @checked(! $item['sent'])>
+                            <div class="min-w-0 flex-1">
+                                <span class="badge bg-slate-100 text-slate-600">{{ $item['recipient'] === 'guardian' ? __('Guardian') : __('Student') }}</span>
+                                <span class="ml-1 text-xs text-slate-500">{{ $item['phone'] }}</span>
+                            </div>
                             @if ($item['sent'])
                                 <span class="badge bg-green-50 text-green-600">✅ {{ __('Sent') }}</span>
                             @elseif ($item['failed'])
@@ -57,13 +64,15 @@
                             @else
                                 <span class="badge bg-yellow-50 text-yellow-700">⏳ {{ __('Waiting') }}</span>
                             @endif
-                        </td>
-                    </tr>
-                @empty
-                    <tr><td colspan="5" class="p-6 text-center text-slate-400">{{ __('No marks entered yet, or no phone numbers found.') }}</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+                        </label>
+                    @endforeach
+                </div>
+                <div class="border-t border-slate-100 p-3 text-xs text-slate-600">{{ $group->first()['message'] }}</div>
+            </div>
+        @empty
+            <div class="card p-6 text-center text-slate-400 lg:col-span-2">{{ __('No marks entered yet, or no phone numbers found.') }}</div>
+        @endforelse
+    </div>
     </div>
 
     @if ($withoutPhone->count())
@@ -80,9 +89,16 @@
             function refresh() {
                 var n = picks.filter(function (c) { return c.checked; }).length;
                 if (count) { count.textContent = n; }
-                if (all) { all.checked = n === picks.length && n > 0; }
+                document.querySelectorAll(".sms-group").forEach(function (g) {
+                var kids = g.closest(".card").querySelectorAll(".sms-pick");
+                g.checked = kids.length > 0 && Array.prototype.every.call(kids, function (c) { return c.checked; });
+            });
+            if (all) { all.checked = n === picks.length && n > 0; }
             }
             if (all) { all.addEventListener('change', function () { picks.forEach(function (c) { c.checked = all.checked; }); refresh(); }); }
+            document.querySelectorAll(".sms-group").forEach(function (g) {
+                g.addEventListener("change", function () { g.closest(".card").querySelectorAll(".sms-pick").forEach(function (c) { c.checked = g.checked; }); refresh(); });
+            });
             picks.forEach(function (c) { c.addEventListener('change', refresh); });
             refresh();
         })();
